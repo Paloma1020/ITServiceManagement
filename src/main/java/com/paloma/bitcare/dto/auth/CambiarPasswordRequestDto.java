@@ -1,0 +1,21 @@
+package com.paloma.bitcare.dto.auth;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class CambiarPasswordRequestDto {
+    @NotBlank(message = "La contraseña es obligatioria")
+    @Size(min = 6, message = "La contraseña debe tener minimo 6 caracteres")
+    String currentPassword;
+    @NotBlank(message = "La contraseña es obligatioria")
+    @Size(min = 6, message = "La nueva contraseña debe tener minimo 6 caracteres")
+    String newPassword;
+}

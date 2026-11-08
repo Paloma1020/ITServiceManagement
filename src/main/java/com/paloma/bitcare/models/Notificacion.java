@@ -1,0 +1,20 @@
+package com.paloma.bitcare.models;
+
+import jakarta.persistence.*;
+import lombok.*;
+import java.time.LocalDate;
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@Entity
+@Table(name = "notificacion")
+public class Notificacion {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String mensaje;
+    private LocalDate fecha;
+    private boolean leida; // (true,false)
+}

@@ -1,0 +1,75 @@
+package com.paloma.bitcare.service;
+
+import com.paloma.bitcare.dto.auth.RegisterRequestDto;
+import com.paloma.bitcare.dto.cliente.DetalleClienteDto;
+import com.paloma.bitcare.dto.empleado.DetalleEmpleadoDto;
+import com.paloma.bitcare.dto.empleado.RegistroEmpleadoDto;
+import com.paloma.bitcare.exception.EmailAlreadyExistsException;
+import com.paloma.bitcare.exception.NotFoundException;
+import com.paloma.bitcare.mappers.EmpleadoMapper;
+import com.paloma.bitcare.models.Empleado;
+import com.paloma.bitcare.models.Role;
+import com.paloma.bitcare.models.Usuario;
+import com.paloma.bitcare.repository.EmpleadoRepository;
+import com.paloma.bitcare.repository.UsuarioRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+public class EmpleadoService {
+
+    @Autowired
+    private EmpleadoRepository empleadoRepository;
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    // Listar empleados
+    public List<DetalleEmpleadoDto> findAll(){
+        return empleadoRepository.findAll().stream()
+                .map(EmpleadoMapper::convertToDTO)
+                .collect(Collectors.toList());
+    }
+    // Ver empleado por id
+    public DetalleEmpleadoDto findById(Long id){
+        Empleado empleado = empleadoRepository.findById(id).orElseThrow(() -> new NotFoundException("Empleado no encontrado"));
+        return EmpleadoMapper.convertToDTO(empleado);
+    }
+
+    // Agregar empleado
+    public DetalleEmpleadoDto registrarEmpleado(RegistroEmpleadoDto register){
+        // Validar que el usuario no exista
+        if(usuarioRepository.findByEmail(register.getEmail()).isPresent()){
+            throw new EmailAlreadyExistsException("El email ya está registrado");
+        }
+        Usuario usuario = new Usuario();
+        usuario.setEmail(register.getEmail());
+        usuario.setPassword(passwordEncoder.encode(register.getPassword()));
+        usuario.setRoles(register.getRoles());
+        usuario.setEnabled(true);
+
+        Usuario empleadoGuardado = usuarioRepository.save(usuario);
+
+        Empleado empleado = new Empleado();
+        empleado.setNombre(register.getNombre());
+        empleado.setApellidos(register.getApellidos());
+        empleado.setTelefono(register.getTelefono());
+        empleado.setUsuario(empleadoGuardado);
+
+        return EmpleadoMapper.convertToDTO(empleadoRepository.save(empleado));
+    }
+
+    // Actualizar empleado, perfil de empleado
+
+
+
+    // Eliminar empleado
+
+}
