@@ -40,7 +40,14 @@ public class AuthService {
             );
 
             String token = jwtService.generateToken(authentication);
-            return new LoginResponseDto(token);
+            Role role = authentication.getAuthorities()
+                    .stream()
+                    .findFirst()
+                    .map(authority -> Role.valueOf(
+                            authority.getAuthority().replace("ROLE_", "")
+                    ))
+                    .orElseThrow(() -> new IllegalStateException("Usuario sin rol asignado"));
+            return new LoginResponseDto(token, role);
 
         } catch (BadCredentialsException e) {
             throw new InvalidCredentialsException("Credenciales incorrectas");
@@ -73,41 +80,9 @@ public class AuthService {
         return new RegisterResponseDto("Usuario registrado correctamente");
 
     }
-
-    // Ver perfil
-    public PerfilDto obtenerPerfilPorEmail(String email){
-        Usuario usuario = usuarioRepository.findByEmail(email)
-                .orElseThrow(()-> new NotFoundException("Usuario no encontrado"));
-
-        PerfilDto dto = new PerfilDto();
-        dto.setEmail(usuario.getEmail());
-        dto.setRole(usuario.getRoles().name());
-
-        switch (usuario.getRoles()){
-            case Role.CLIENTE:
-                Cliente cliente = clienteRepository.findById(usuario.getId())
-                        .orElseThrow(() -> new NotFoundException("Datos de cliente no encontrados"));
-                dto.setNombre(cliente.getNombre());
-                dto.setApellidos(cliente.getApellidos());
-                dto.setTelefono(cliente.getTelefono());
-                break;
-            case Role.EMPLOYEE:
-            case Role.ADMIN:
-                Empleado empleado = empleadoRepository.findById(usuario.getId())
-                        .orElseThrow(() -> new NotFoundException("Datos de usuario no econtrados"));
-                dto.setNombre(empleado.getNombre());
-                dto.setApellidos(empleado.getApellidos());
-                dto.setTelefono(empleado.getTelefono());
-                dto.setDepartamento(empleado.getDepartamento());
-                dto.setEspecialidad(empleado.getEspecialidad());
-                break;
-        }
-        return dto;
-    }
-
     // Cambiar la contraseña
-    public void cambiarPassword(String email, CambiarPasswordRequestDto dto){
-        Usuario usuario = usuarioRepository.findByEmail(email)
+    public void cambiarPassword(Long idUsuario, CambiarPasswordRequestDto dto){
+        Usuario usuario = usuarioRepository.findById(idUsuario)
                 .orElseThrow(() -> new NotFoundException("Usuario no econtrado"));
 
         if(!passwordEncoder.matches(dto.getCurrentPassword(), usuario.getPassword())){
@@ -117,4 +92,6 @@ public class AuthService {
         usuario.setPassword(passwordEncoder.encode(dto.getNewPassword()));
         usuarioRepository.save(usuario);
     }
+
+
 }

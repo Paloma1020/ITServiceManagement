@@ -87,6 +87,7 @@ public class ClienteService {
         dispositivoRepository.save(dispositivo);
         // Devolver el DTO
         DispositivoDto response = new DispositivoDto();
+        response.setId(dispositivo.getId());
         response.setMarca(dispositivo.getMarca());
         response.setModelo(dispositivo.getModelo());
         response.setNumSerie(dispositivo.getNumSerie());
@@ -120,8 +121,22 @@ public class ClienteService {
     }
 
     // Actualizar cliente
-
+    @Transactional
+    public DetalleClienteDto actualizarCliente(Long id, DetalleClienteDto dto){
+        Cliente cliente = clienteRepository.findById(id).orElseThrow(()-> new NotFoundException("El cliente no existe"));
+        cliente.setNombre(dto.getNombre());
+        cliente.setApellidos(dto.getApellidos());
+        cliente.setFechaNacimiento(dto.getFechaNacimiento());
+        cliente.setDireccion(dto.getDireccion());
+        cliente.setTelefono(dto.getTelefono());
+        cliente.setTelefonoEmpresa(dto.getTelefonoEmpresa());
+        return ClienteMapper.convertoDTO(clienteRepository.save(cliente));
+    }
     // Eliminar cliente
+    public void eliminarCliente(Long id){
+        Cliente cliente = clienteRepository.findById(id).orElseThrow(()-> new NotFoundException("El cliente no existe"));
+        clienteRepository.delete(cliente);
+    }
 
     // Darse de baja como cliente
 

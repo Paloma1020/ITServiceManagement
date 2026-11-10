@@ -67,9 +67,20 @@ public class EmpleadoService {
     }
 
     // Actualizar empleado, perfil de empleado
-
-
+    public DetalleEmpleadoDto actualizarEmpleado(Long id, DetalleEmpleadoDto dto){
+        Empleado empleado = empleadoRepository.findById(id).orElseThrow(()-> new NotFoundException(("Empleado no encontrado")));
+        empleado.setNombre(dto.getNombre());
+        empleado.setApellidos(dto.getApellidos());
+        empleado.setTelefono(dto.getTelefono());
+        empleado.setEspecialidad(dto.getEspecialidad());
+        empleado.setDepartamento(dto.getDepartamento());
+        return EmpleadoMapper.convertToDTO(empleadoRepository.save(empleado));
+    }
 
     // Eliminar empleado
+    public void eliminarEmpleado(Long id){
+        Empleado empleado = empleadoRepository.findById(id).orElseThrow(()-> new NotFoundException("Empleado no encontrado"));
+        empleadoRepository.delete(empleado);
+    }
 
 }

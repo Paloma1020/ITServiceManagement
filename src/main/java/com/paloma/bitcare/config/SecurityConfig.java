@@ -28,20 +28,20 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+                .cors(cors -> {})
+
                 .csrf(csrf -> csrf.disable())
 
                 .authorizeHttpRequests(auth -> auth
                         //.anyRequest().permitAll()
                         .requestMatchers("/auth/**").permitAll()
                         // roles del sistema
-                        .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/client/**").hasRole("CLIENT")
-                        .requestMatchers("/employee/**").hasRole("EMPLOYEE")
+                        .requestMatchers("/admin/**").hasAuthority("ADMIN")
+                        .requestMatchers("/empleado/**").hasAnyAuthority("EMPLOYEE","ADMIN")
                         .anyRequest().authenticated()              // Todas las demás rutas requieren autenticación
 
 
                 )
-
                 // Configurar validación automática de tokens JWT
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt
@@ -54,6 +54,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 );
+
 
         return http.build();
     }
@@ -87,4 +88,6 @@ public class SecurityConfig {
         // Validate email/password at login
         return authConfig.getAuthenticationManager();
     }
+
+
 }
