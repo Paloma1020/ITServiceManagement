@@ -21,14 +21,14 @@ public class EmpleadoController {
     @GetMapping("/listarempleados")
     @PreAuthorize("hasAnyAuthority('ADMIN', 'EMPLOYEE')")
     public ResponseEntity <List<DetalleEmpleadoDto>> getAllEmpleados(){
-        List<DetalleEmpleadoDto> empleados = empleadoService.findAll();
+        List<DetalleEmpleadoDto> empleados = empleadoService.listarEmpleados();
         return ResponseEntity.ok(empleados);
     }
 
     @GetMapping("/verempleado/{id}")
     @PreAuthorize("hasAnyAuthority('ADMIN', 'EMPLOYEE')")
     public ResponseEntity<DetalleEmpleadoDto> findEmpleado(@PathVariable Long id){
-        return ResponseEntity.ok(empleadoService.findById(id));
+        return ResponseEntity.ok(empleadoService.verEmpleadoById(id));
     }
 
     @PostMapping("/registarempleado")

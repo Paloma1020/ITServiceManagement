@@ -23,13 +23,13 @@ public class ClienteController {
     @GetMapping("/listaclientes")
     @PreAuthorize("hasAnyAuthority('ADMIN', 'EMPLOYEE')")
     public ResponseEntity <List<DetalleClienteDto>> getAllClientes(){
-        List<DetalleClienteDto> clientes = clienteService.findAll();
+        List<DetalleClienteDto> clientes = clienteService.listarClientes();
         return ResponseEntity.ok(clientes);
     }
     // Ver cliente por id
     @GetMapping("/vercliente/{id}")
     public ResponseEntity<DetalleClienteDto> findCliente(@PathVariable Long id){
-        return ResponseEntity.ok(clienteService.findById(id));
+        return ResponseEntity.ok(clienteService.verClienteById(id));
     }
 
     @PostMapping("/registrarcliente")

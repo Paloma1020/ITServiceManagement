@@ -1,25 +1,20 @@
 package com.paloma.bitcare.service;
 
-import com.paloma.bitcare.dto.auth.RegisterRequestDto;
 import com.paloma.bitcare.dto.cliente.DetalleClienteDto;
 import com.paloma.bitcare.dto.cliente.RegistroClienteDto;
 import com.paloma.bitcare.dto.dispositivo.DispositivoDto;
-import com.paloma.bitcare.dto.empleado.DetalleEmpleadoDto;
 import com.paloma.bitcare.exception.EmailAlreadyExistsException;
 import com.paloma.bitcare.exception.NotFoundException;
 import com.paloma.bitcare.mappers.ClienteMapper;
-import com.paloma.bitcare.mappers.EmpleadoMapper;
 import com.paloma.bitcare.models.*;
 import com.paloma.bitcare.repository.ClienteRepository;
 import com.paloma.bitcare.repository.DispositivoRepository;
-import com.paloma.bitcare.repository.EmpleadoRepository;
 import com.paloma.bitcare.repository.UsuarioRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 @Service
 public class ClienteService {
@@ -32,13 +27,13 @@ public class ClienteService {
     private DispositivoRepository dispositivoRepository;
 
     // ListarCLientes
-    public List<DetalleClienteDto> findAll(){
+    public List<DetalleClienteDto> listarClientes(){
         return clienteRepository.findAll().stream()
                 .map(ClienteMapper::convertoDTO)
                 .collect(Collectors.toList());
     }
     // Ver cliente por id
-    public DetalleClienteDto findById(Long id){
+    public DetalleClienteDto verClienteById(Long id){
         Cliente cliente = clienteRepository.findById(id).orElseThrow(() -> new NotFoundException("Cliente no encontrado"));
         return ClienteMapper.convertoDTO(cliente);
     }

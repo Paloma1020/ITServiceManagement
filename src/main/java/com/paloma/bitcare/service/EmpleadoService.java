@@ -1,14 +1,11 @@
 package com.paloma.bitcare.service;
 
-import com.paloma.bitcare.dto.auth.RegisterRequestDto;
-import com.paloma.bitcare.dto.cliente.DetalleClienteDto;
 import com.paloma.bitcare.dto.empleado.DetalleEmpleadoDto;
 import com.paloma.bitcare.dto.empleado.RegistroEmpleadoDto;
 import com.paloma.bitcare.exception.EmailAlreadyExistsException;
 import com.paloma.bitcare.exception.NotFoundException;
 import com.paloma.bitcare.mappers.EmpleadoMapper;
 import com.paloma.bitcare.models.Empleado;
-import com.paloma.bitcare.models.Role;
 import com.paloma.bitcare.models.Usuario;
 import com.paloma.bitcare.repository.EmpleadoRepository;
 import com.paloma.bitcare.repository.UsuarioRepository;
@@ -32,13 +29,13 @@ public class EmpleadoService {
     private PasswordEncoder passwordEncoder;
 
     // Listar empleados
-    public List<DetalleEmpleadoDto> findAll(){
+    public List<DetalleEmpleadoDto> listarEmpleados(){
         return empleadoRepository.findAll().stream()
                 .map(EmpleadoMapper::convertToDTO)
                 .collect(Collectors.toList());
     }
     // Ver empleado por id
-    public DetalleEmpleadoDto findById(Long id){
+    public DetalleEmpleadoDto verEmpleadoById(Long id){
         Empleado empleado = empleadoRepository.findById(id).orElseThrow(() -> new NotFoundException("Empleado no encontrado"));
         return EmpleadoMapper.convertToDTO(empleado);
     }
