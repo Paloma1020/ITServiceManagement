@@ -6,6 +6,7 @@ import com.paloma.bitcare.dto.dispositivo.DispositivoDto;
 import com.paloma.bitcare.exception.EmailAlreadyExistsException;
 import com.paloma.bitcare.exception.NotFoundException;
 import com.paloma.bitcare.mappers.ClienteMapper;
+import com.paloma.bitcare.mappers.DispositivoMapper;
 import com.paloma.bitcare.models.*;
 import com.paloma.bitcare.repository.ClienteRepository;
 import com.paloma.bitcare.repository.DispositivoRepository;
@@ -42,7 +43,6 @@ public class ClienteService {
         if (usuarioRepository.findByEmail(register.getEmail()).isPresent()){
             throw new EmailAlreadyExistsException("El email ya está registrado");
         }
-
         Usuario usuario = new Usuario();
         usuario.setEmail(register.getEmail());
         usuario.setPassword(register.getPassword());
@@ -57,6 +57,9 @@ public class ClienteService {
         cliente.setTelefono(register.getTelefono());
         cliente.setTelefonoEmpresa(register.getTelefonoEmpresa());
         cliente.setDireccion(register.getDireccion());
+        cliente.setNumeroCliente(
+                String.format("OT-%05d", clienteGuardado.getId())
+        );
 
         return ClienteMapper.convertoDTO(clienteRepository.save(cliente));
     }
@@ -79,40 +82,28 @@ public class ClienteService {
         // Añadir dispositivo a la lista del cliente
         cliente.getDispositivos().add(dispositivo);
 
-        dispositivoRepository.save(dispositivo);
-        // Devolver el DTO
-        DispositivoDto response = new DispositivoDto();
-        response.setId(dispositivo.getId());
-        response.setMarca(dispositivo.getMarca());
-        response.setModelo(dispositivo.getModelo());
-        response.setNumSerie(dispositivo.getNumSerie());
-        response.setDescripcion(dispositivo.getDescripcion());
-
-        return response;
+        Dispositivo dispositivoGuardado = dispositivoRepository.save(dispositivo);
+        dispositivoGuardado.setNumeroDispositivo(
+                String.format("OT-%05d", dispositivoGuardado.getId())
+        );
+        return DispositivoMapper.convertoDispositivoDTO(dispositivoGuardado);
     }
 
     // Eliminar dispositivo
     @Transactional
     public void eliminarDispositivo(Long idCliente, Long idDispositivo) {
-
-        Cliente cliente = clienteRepository.findById(idCliente)
-                .orElseThrow(() ->
+        Cliente cliente = clienteRepository.findById(idCliente).orElseThrow(() ->
                         new NotFoundException("No se encuentra este cliente")
                 );
-
-        Dispositivo dispositivo = dispositivoRepository.findById(idDispositivo)
-                .orElseThrow(() ->
+        Dispositivo dispositivo = dispositivoRepository.findById(idDispositivo).orElseThrow(() ->
                         new NotFoundException("No se encuentra este dispositivo")
                 );
 
         if (!dispositivo.getCliente().getId().equals(idCliente)) {
-            throw new NotFoundException(
-                    "Este dispositivo no pertenece a este cliente"
-            );
+            throw new NotFoundException("Este dispositivo no pertenece a este cliente");
         }
 
         cliente.getDispositivos().remove(dispositivo);
-        dispositivoRepository.delete(dispositivo);
     }
 
     // Actualizar cliente

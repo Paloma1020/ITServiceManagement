@@ -18,6 +18,8 @@ import java.util.List;
 public class Cliente {
     @Id
     private Long id;
+    @Column (unique = true)
+    private String numeroCliente;
     @Column(nullable = false)
     private String nombre;
     @Column(nullable = false)
@@ -25,6 +27,7 @@ public class Cliente {
     @Column(nullable = false)
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate fechaNacimiento;
+    @Column(nullable = false)
     private String telefono;
     private String telefonoEmpresa;
     private String direccion;

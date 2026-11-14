@@ -1,6 +1,6 @@
 package com.paloma.bitcare.dto.empleado;
 
-import com.paloma.bitcare.models.Operacion;
+import com.paloma.bitcare.dto.operacion.OperacionDto;
 import com.paloma.bitcare.models.Role;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -14,7 +14,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class DetalleEmpleadoDto {
-    private Long id;
+    private String numeroEmpleado;
     private String email;
     private String nombre;
     private String apellidos;
@@ -22,6 +22,6 @@ public class DetalleEmpleadoDto {
     private String especialidad;
     private String departamento;
     private Role roles;
-    private List<Operacion> operacion;
+    private List<OperacionDto> operacion;
 
 }

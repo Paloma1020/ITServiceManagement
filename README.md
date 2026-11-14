@@ -1,578 +1,160 @@
-# Gestion de servicios Informaticos
+# BitCare
 
-Backend de una aplicacón de gestión integral de servicios informáricos, desarrollado con Java y Spring Boot.
-El proyecto proporciona una API RESTs encargada de gestionar los diferentes recursos y procesos de una empresas de servicios informáticos,
-centralizando la administración de clientes, empleados, dispositivos, ordenes de trabajo, operaciones y notificaciones.
-Su objetivos es optimizar la eficiencia operativa, mejorar la comunicación entre los diferentes actores y garantizar un seguimiento efectivo de los servicios prestados.
+API REST para gestionar clientes, empleados, dispositivos, órdenes de trabajo y operaciones de un servicio técnico. Está desarrollada con Java y Spring Boot y utiliza PostgreSQL para persistir los datos.
 
-## Funcionalidades
-- Gestión de usuarios y roles (Cliente, Empleado, Admin)
-- Registro y autenticación de usuarios con JWT.
-- Gestión de clientes, incluyendo información personal y dispositivos asociados.
-- Gestión de empleados, incluyendo información personal, especialidades y departamentos.
-- Gestión de dispositivos, incluyendo información técnica y estado.
-- Gestion de ordenes de trabajo, incluyendo descripción, fecha de entrega y estado.
-- Gestión de operaciones, asignadas a empleados y asociadas a ordenes de trabajo.
-- Gestión de notificaciones para informar a los clientes sobre el estado de sus dispositivos y servicios.
+## Tecnologías
 
-## Tecnologías utilizadas
 - Java 21
 - Spring Boot 4.1.1
-- Spring Security, JWT (JSON Web Tokens)
-- Spring Data JPA
-- Hibernate
+- Spring Web MVC
+- Spring Data JPA e Hibernate
+- Spring Security y JWT
 - PostgreSQL
 - Maven
 - Lombok
-- JUnit 5
-## Arquitectura
 
+## Estructura del proyecto
 
-## Código HTTP
---------
-| Código HTTP | Descripción                                                                       |
-|-------------|-----------------------------------------------------------------------------------|
-|     200     | OK - Operación correcta                                                           |
-|     201     | Created - Recurso creado correctamente                                            |
-|     204     | No Content - Recurso eliminado correctamente                                      |
-|     400     | Bad Request - Solicitud incorrecta o datos inválidos                              |
-|     401     | Unauthorized - No autorizado, credenciales inválidas o token JWT no válido        |
-|     403     | Forbidden - Acceso denegado, el usuario no tiene permisos para realizar la acción |
-|     404     | Not Found - Recuso no encontrado                                                  |
-|     500     | Internal Server Error - Error interno del servidor.                               |
+El código de la aplicación está en `src/main/java/com/paloma/bitcare`:
 
-## Models
-### Usuario
-El modelo usuario representa a los usuarios del sistema, que pueden ser clientes, empleados o administradores.
-Es responsable de almacenar la información de autenticación y autorización, incluyendo el correo electrónico, la contraseña, el rol y el estado de habilitación.
-```java
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
-@Entity
-@Table(name = "usuarios")
-@EntityListeners(AuditingEntityListener.class)
-public class Usuario implements UserDetails {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    @Column(unique = true, nullable = false)
-    private String email;
-    @Column(nullable = false)
-    private String password;
+| Paquete | Responsabilidad |
+|---|---|
+| `config` | Seguridad, CORS e inicialización de datos |
+| `controllers` | Endpoints REST |
+| `dto` | Datos de entrada y salida de la API |
+| `exception` | Excepciones y manejador global de errores |
+| `mappers` | Conversión entre entidades y DTOs |
+| `models` | Entidades JPA y enums |
+| `repository` | Acceso a datos con Spring Data JPA |
+| `security` | Autenticación, carga de usuarios y JWT |
+| `service` | Lógica de negocio |
 
-    @CreatedDate
-    @Column(nullable = false, updatable = false)
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private LocalDate dateRegister;
+Las pruebas se encuentran en `src/test`.
 
-    @UpdateTimestamp
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private LocalDate dateUpdate;
-    @Enumerated(EnumType.STRING)
-    private Role roles;
-    private Boolean enabled;
+## Requisitos
 
-    @OneToOne(mappedBy = "usuario")
-    private Cliente cliente;
+- JDK 21
+- PostgreSQL
+- Maven Wrapper incluido en el repositorio
 
-    @OneToOne(mappedBy = "usuario")
-    private Empleado empleado;
+## Configuración y ejecución
 
-    @Override
-    public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority(roles.name()));
-    }
+1. Crea una base de datos PostgreSQL llamada `tech_db`.
+2. Configura usuario y contraseña de PostgreSQL en `src/main/resources/application.properties` (`spring.datasource.username` y `spring.datasource.password`).
+3. Inicia la aplicación desde la raíz del proyecto:
 
-    @Override
-    public String getUsername() {return email;}
-
-    @Override
-    public boolean isAccountNonExpired() {return true;}
-
-    @Override
-    public boolean isAccountNonLocked() {return true;}
-
-    @Override
-    public boolean isCredentialsNonExpired() {return true;}
-
-    @Override
-    public boolean isEnabled() {
-        return enabled;
-    }
-}
+```bash
+./mvnw spring-boot:run
 ```
 
-- Enum: Role
-Utilizamos un enum para definir los roles de usuario en el sistema, que son CLIENTE, EMPLOYEE y ADMIN. De esta manera, podemos asignar diferentes permisos y funcionalidades a cada tipo de usuario según su rol. 
-```java
-public enum Role {
-    CLIENTE,
-    EMPLOYEE,       
-    ADMIN
-}
+La aplicación utiliza `spring.jpa.hibernate.ddl-auto=update`; Hibernate actualiza el esquema al arrancar. La URL de conexión configurada por defecto es `jdbc:postgresql://localhost:5432/tech_db`.
+
+Para ejecutar las pruebas:
+
+```bash
+./mvnw test
 ```
 
-### Cliente
-La clase Cliente representa a los clientes del sistema, que son los usuarios que solicitan servicios informáticos.
-Cada cliente tiene información personal, como nombre, apellidos, fecha de nacimiento, teléfono y dirección, asi como una relación con la clase Usuario, que almacena sus credenciales de acceso y rol.
-```java
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
-@Entity
-@Table(name = "cliente")
-public class Cliente {
-  @Id
-  private Long id;
-  @Column(nullable = false)
-  private String nombre;
-  @Column(nullable = false)
-  private String apellidos;
-  @Column(nullable = false)
-  @JsonFormat(pattern = "yyyy-MM-dd")
-  private LocalDate fechaNacimiento;
-  private String telefono;
-  private String telefonoEmpresa;
-  private String direccion;
-  @OneToOne
-  @MapsId
-  @JoinColumn(name = "usuario_id", referencedColumnName = "id", nullable = false, unique = true)
-  private Usuario usuario;
+## Datos de prueba
 
-  @OneToMany(mappedBy = "cliente")
-  private List<Dispositivo> dispositivos = new ArrayList<>();
+En el primer arranque, `DataInitializer` crea cuatro usuarios con contraseña `123456`:
 
-}
+| Email | Rol |
+|---|---|
+| `empleado1@bitcare.com` | `ADMIN` |
+| `empleado2@bitcare.com` | `EMPLOYEE` |
+| `cliente1@bitcare.com` | `CLIENTE` |
+| `cliente2@bitcare.com` | `CLIENTE` |
 
-```
-### Empleado
-La clase Empleado representa a los empleados del sistema, que son los usuarios que realizan las operaciones y gestionan las ordenes de trabajo.
-Cada empleado tiene información personal, como nombre, apellidos, teléfono, especialidad y departamento, asi como una relación con la clase Usuario, que almacena sus credenciales de acceso y rol.
-```java
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
-@Entity
-@Table(name = "empleado")
-public class Empleado {
-  @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private Long id;
-  @Column(nullable = false)
-  private String nombre;
-  @Column(nullable = false)
-  private String apellidos;
-  private String telefono;
-  private String especialidad;
-  private String departamento;
+También crea dos dispositivos para cada cliente y una orden de trabajo con una operación para cada dispositivo. Estas credenciales son únicamente para desarrollo local; cambia o elimina los datos de prueba antes de usar la aplicación en un entorno real.
 
-  @OneToOne
-  @MapsId
-  @JoinColumn(name = "usuario_id", referencedColumnName = "id", nullable = false, unique = true)
-  private Usuario usuario;
+## Autenticación y autorización
 
-  @OneToMany(mappedBy = "empleado")
-  private List<Operacion> operaciones = new ArrayList<>();
+Las rutas `/auth/**` son públicas. El resto de solicitudes requiere autenticación mediante JWT. Para iniciar sesión, envía `email` y `password` a `POST /auth/login` y utiliza el token recibido en las solicitudes protegidas:
 
-}
-```
-### Dispositivo
-La clase Dispositivo representa a los dispositivos que los clientes traen para ser reparados o mantenidos.
-Cada dispositivo tiene información técnica, como tipo, marca, modelo, número de serie y descripción.
-```java
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
-@Entity
-@Table(name = "dispositivo")
-public class Dispositivo {
-  @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private Long id;
-  @Column(nullable = false)
-  private String tipo;
-  private String marca;
-  private String modelo;
-  @Column(unique = true)
-  private String numSerie;
-  private String descripcion;
-  @CreatedDate
-  @Column(nullable = false, updatable = false)
-  private LocalDate fechaRegistro;
-
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "cliente_id", nullable = false)
-  private Cliente cliente;
-  // Un dispositivo puede tener múltiples órdenes de trabajo históricas
-  @OneToMany(mappedBy = "dispositivo", cascade = CascadeType.ALL, orphanRemoval = true)
-  private List<OrdenTrabajo> ordenTrabajos = new ArrayList<>();
-}
-
-```
-### OrdenTrabajo
-La clase OrdenTrabajo representa a las ordenes de trabajo que se generan para reparar o mantener los dipositivos de los clientes.
-Cada orden de trabajo tiene información como descripción, fecha de entrega, estado y una relación con la clase Dispositivo.
-Un orden de trabajo puede tener varias operaciones que son asignadas a cada empleado.
-Si todas las operaciones que tiene abiertas pasan ha estar finalizadas, el estado de orden trabajo pasa a estar finalizado,
-y manda una notificación al cliente informando que ya se encuentra el dispositivos arregaldo y listo para recoger. 
-```java
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
-@Entity
-@Table(name = "ordenTrabajo")
-public class OrdenTrabajo {
-  @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private Long id;
-  @Column(nullable = false)
-  private String descripcion;
-  private LocalDate fechaEntrega;
-
-  @Enumerated(EnumType.STRING)
-  @Column(nullable = false)
-  private Estado estado;
-  // Dispositivo
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "dispositivo_id", nullable = false)
-  private Dispositivo dispositivo;
-
-  @OneToMany(mappedBy = "ordenTrabajo", cascade = CascadeType.ALL, orphanRemoval = true)
-  private List<Operacion> operaciones = new ArrayList<>();
-
-  // Notificacion
-}
-```
-- Enum: Estado
-El enum Estado representa los posibles estados de una orden de trabajo o una operación, que son PENDIENTE, EN_PROCESO, FINALIZADA y CANCELADA.
-```java
-public enum Estado {
-    PENDIENTE,
-    EN_PROCESO,
-    FINALIZADA,
-    CANCELADA
-}
+```http
+Authorization: Bearer <token>
 ```
 
-### Operación
-La clase Operación representa a las operaciones que se realizan sobre los dispositivos de los clientes, dentro de una orden de trabajo.
-Cada operación tiene información como descripción, estado y una relación con la clase Empleado que la realiza. 
-```java
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
-@Entity
-@Table(name = "operacion")
-public class Operacion {
-  @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private Long id;
-  @Column(nullable = false)
-  private String descripcion;
-  @Enumerated(EnumType.STRING)
-  @Column(nullable = false)
-  private Estado estado;
+El registro público crea usuarios con rol `CLIENTE`. Las comprobaciones de rol se aplican tanto en la configuración de seguridad como en los métodos marcados con `@PreAuthorize`; por ejemplo, la gestión de empleados requiere permisos de administrador para registrar, actualizar o eliminar.
 
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "empleado_id")
-  private Empleado empleado;
+## Endpoints disponibles
 
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "orden_trabajo_id", nullable = false)
-  private OrdenTrabajo ordenTrabajo;
+Las rutas listadas se combinan con el prefijo indicado en cada sección. Salvo las rutas de autenticación, requieren un token JWT.
 
-  // Estado
-}
-```
+### Autenticación — `/auth`
 
-### Notificación
-La clase Notificación representa a las notificaciones que se envian a los clientes para informarles sobre el estado de sus dipositivos y servicios.
-Cada notificación tiene información como mensaje, fecha y si ha sido leida o no. 
-```java
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
-@Entity
-@Table(name = "notificacion")
-public class Notificacion {
-    private Long id;
-    private String mensaje;
-    private LocalDate fecha;
-    private boolean leida; // (true,false)
-}
-```
-## Repository
-- ClienteRepository
-- DispositivoRepository
-- EmpleadoRepository
-- NotificacionRepository
-- OperacionRepository
-- OrdenTrabajoRepository
-- UsuarioRepository 
-## Service
-### ClienteService
-- Admin o Employee
-  - Puede ver listar a todos los cliente
-  - Puede ver los datos de un cliente con detalle( incluido los dispositivos que tiene y en que estado están)
-  - Registrar cliente
-  - Asignar dispositivo al cliente
-  - Actualizar cliente
-  - Eliminar cliente
-- Cliente
-  - Darse de baja como cliente
-  - AgregarDispositivo
-### DispotivoService
-- Admin
-  - Listar dispositivos (segun su estado)
-  - Ver dispositivo por id( Sale de que cliente es)
-  - Eliminar dispositivo
-  - Actualizar dispositivo
-- Cliente
-  - Listar sus dispositivos
-  - Ver con detalle cada uno
-  - Eliminar dispositivo
-  - Actualizar dispositivo
+| Método | Ruta | Descripción | Respuesta de éxito |
+|---|---|---|---|
+| `POST` | `/login` | Inicia sesión y devuelve un JWT y el rol | `200 OK` |
+| `POST` | `/register` | Registra un cliente | `201 Created` |
+| `PUT` | `/cambiarpassword/{id}` | Cambia la contraseña del usuario indicado | `200 OK` |
 
-### EmpleadoService
-- Admin
-  - Listar empleados
-  - Encontrar usuarios por id, nombre, etc
-  - Registar Empleado
-  - Actualizar perfil empleado
-  - Eliminar empleado
+### Clientes — `/cliente`
 
-### NotificacionService
-- Lo tengo pendiente, la notificación sirve para mandar mensajes de actualización de estado al cliente. 
+| Método | Ruta | Descripción | Respuesta de éxito |
+|---|---|---|---|
+| `GET` | `/listaclientes` | Lista clientes (ADMIN o EMPLOYEE) | `200 OK` |
+| `GET` | `/vercliente/{id}` | Consulta un cliente por ID | `200 OK` |
+| `POST` | `/registrarcliente` | Crea un cliente | `201 Created` |
+| `PUT` | `/actualizarcliente/{id}` | Actualiza los datos del cliente | `200 OK` |
+| `DELETE` | `/eliminarcliente/{id}` | Elimina un cliente | `204 No Content` |
+| `POST` | `/registrardispositivo/{idCliente}/dispositivo` | Añade un dispositivo al cliente | `201 Created` |
+| `DELETE` | `/eliminardispositivo/{idCliente}/dispositivo/{idDispositivo}` | Elimina un dispositivo del cliente | `204 No Content` |
 
-### OperacionService
-- Admin
-  - Listar operaciones
-  - Ver operaciones por id
-  - Crear operación 
-  - Asignar a un empleado a la operación(esto puede realizarse mientras se crea la operación o despúes, incluso se puede cambiar)
-  - Actualizar operación
-  - Eliminar operación
-- Employee
-  - Listar sus operaciones unicamente.
-  - Ver con detalle la operación ( Cuando ves una operación puede ver a que Orden de trabajo esta asignada)
-  - Cambiar estado de la operación
-### OrdenTrabajoService
-- Admin
-  - Listar Ordenes de trabajo
-  - Ver orden de trabajo
-  - Crear Orden de trabajo
-  - Añadir Operación a Orden de trabajo (por lo tanto se añade al modulo operación)
-  - Eliminar Operaciónd e Orden de trabajo(por lo tanto tambien se elimina en el modulo operacion)
-  - Actualizar Orden de trabajo
-  - Actualizar estado de Orden de trabajo(cuando todas las operaciones esta en estado finalizado, cambia a estado finalizado y manda notificación al cliente)
+### Empleados — `/empleado`
 
-## Exception
-Por ahora tengo estas excepciones personalizadas, si se puede incluir alguna más para que quede más limpio no pasa nada. 
-| Excepción Personalizada     | Código HTTP       | Descripción | Caso de Uso   |
-| ----------------------------| ------------------|-------------| --------------|
-| BadRequestException         | `400 Bad Request` |             |               |
-| EmailAlreadyExistsException | `400 Bad Request` |             |               |
-| InvalidCredentialsException | `401 Unauthorized`|             |               |
-| NotFoundException           | `404 Not Found`   |             |               |
+| Método | Ruta | Descripción | Respuesta de éxito |
+|---|---|---|---|
+| `GET` | `/listarempleados` | Lista empleados (ADMIN o EMPLOYEE) | `200 OK` |
+| `GET` | `/verempleado/{id}` | Consulta un empleado (ADMIN o EMPLOYEE) | `200 OK` |
+| `POST` | `/registarempleado` | Registra un empleado (ADMIN) | `201 Created` |
+| `PUT` | `/actualizarempleado/{id}` | Actualiza un empleado (ADMIN) | `200 OK` |
+| `DELETE` | `/eliminarempleado/{id}` | Elimina un empleado (ADMIN) | `204 No Content` |
 
-## DTOs
-### Auth
-- LoginRequestDto
-- LoginResponseDto
-- RegisterRequestDto
-- RegisterResponseDto
-- PerfilDto
-- CambiarPasswordRequestDto
-- RemoveProfileRequestDto
-### Cliente
-- DetalleClienteDto
-- RegistroClienteDto
-### Dispositivo
-- DispositivoDto
-### Empleado
-- DetalleEmpleadoDto
-- RegistroEmpleadoDto
-### Error
-- ErrorResponseDto
-### Notificación
-- NotificacionDto
-### Operación
-- OperacionDto
-### OrdenTrabajo
-- OrdenTrabajoDto
-## Mappers
-- AuthMapper
-- ClienteMapper
-- EmpleadoMapper
-- UsuarioMapper
+### Dispositivos — `/dispositivo`
 
-## Security
-### AuthService
-- Login
-Puede ser tanto empleado, admin, cliente, dependiendo de su rol podrá ver una view diferentes.
-```java
-public LoginResponseDto login (LoginRequestDto loginRequest){
-        try {
-            Authentication authentication = authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(loginRequest.email(), loginRequest.password())
-            );
+| Método | Ruta | Descripción | Respuesta de éxito |
+|---|---|---|---|
+| `GET` | `/listardispositivos` | Lista dispositivos | `200 OK` |
+| `GET` | `/verdispositivo/{id}` | Consulta el detalle de un dispositivo | `200 OK` |
+| `PUT` | `/actualizardispositivo/{id}` | Actualiza un dispositivo | `200 OK` |
 
-            String token = jwtService.generateToken(authentication);
-            return new LoginResponseDto(token);
+### Perfil — `/perfil`
 
-        } catch (BadCredentialsException e) {
-            throw new InvalidCredentialsException("Credenciales incorrectas");
-        }
-    }
-```
-- Register
-Solo se puede registar el cliente, los empleados son añadidos por el administador. 
-Cuando se registra un cliente, se añade al modulo usuario y al cliente. 
-```java
-@Transactional
-    public RegisterResponseDto register(RegisterRequestDto registerRequest){
-        if (usuarioRepository.findByEmail(registerRequest.email()).isPresent()) {
-            throw new EmailAlreadyExistsException("El email ya está registrado");
-        }
-        Usuario usuario = new Usuario();
-        usuario.setEmail(registerRequest.email());
-        usuario.setPassword(passwordEncoder.encode(registerRequest.password()));
-        usuario.setRoles(Role.CLIENTE);
-        usuario.setEnabled(true);
-        usuario.setDateRegister(LocalDate.now());
-        Usuario usuarioGuardado =  usuarioRepository.save(usuario);
+| Método | Ruta | Descripción | Respuesta de éxito |
+|---|---|---|---|
+| `GET` | `/actual` | Consulta el perfil del usuario autenticado | `200 OK` |
+| `PUT` | `/actualizarperfil/{idUsuario}` | Actualiza los datos de perfil | `200 OK` |
 
-        Cliente cliente = new Cliente();
-        cliente.setNombre(registerRequest.nombre());
-        cliente.setApellidos(registerRequest.apellidos());
-        cliente.setDireccion(registerRequest.direccion());
-        cliente.setFechaNacimiento(registerRequest.fechaNacimiento());
-        cliente.setTelefono(registerRequest.telefono());
-        cliente.setTelefonoEmpresa(registerRequest.telefonoEmpresa());
-        cliente.setUsuario(usuarioGuardado);
+### Órdenes de trabajo — `/ordenTrabajo`
 
-        clienteRepository.save(cliente);
+| Método | Ruta | Descripción | Respuesta de éxito |
+|---|---|---|---|
+| `GET` | `/listarordentrabajo` | Lista órdenes de trabajo | `200 OK` |
+| `GET` | `/verordentrabajo/{id}` | Consulta una orden por ID | `200 OK` |
+| `POST` | `/crearordentrabajo?clienteId={id}&dispositivoId={id}&empleadoId={id}` | Crea una orden asociada a un cliente, dispositivo y empleado | `201 Created` |
+| `PATCH` | `/{id}/estado` | Actualiza el estado de una orden | `200 OK` |
+| `POST` | `/registraropertacion/{idOrdenTrabajo}/operacion` | Añade una operación a una orden | `201 Created` |
+| `DELETE` | `/{idOrdenTrabajo}/operacion/{idOperacion}` | Elimina una operación de una orden | `204 No Content` |
 
-        return new RegisterResponseDto("Usuario registrado correctamente");
+El cuerpo de `PATCH /{id}/estado` es un JSON con la propiedad `estado`, cuyo valor debe ser `PENDIENTE`, `EN_PROCESO`, `FINALIZADA` o `CANCELADA`.
 
-    }
-```
+### Operaciones — `/operacion`
 
-- ObtenerPerfilPorEmail
-Dependiento del rol, te sale unos datos u otros.
-```java
-public PerfilDto obtenerPerfilPorEmail(String email){
-        Usuario usuario = usuarioRepository.findByEmail(email)
-                .orElseThrow(()-> new NotFoundException("Usuario no encontrado"));
+| Método | Ruta | Descripción | Respuesta de éxito |
+|---|---|---|---|
+| `GET` | `/listaroperaciones` | Lista operaciones | `200 OK` |
+| `GET` | `/veroperacion/{id}` | Consulta una operación por ID | `200 OK` |
 
-        PerfilDto dto = new PerfilDto();
-        dto.setEmail(usuario.getEmail());
-        dto.setRole(usuario.getRoles().name());
+## Modelos y estados
 
-        switch (usuario.getRoles()){
-            case Role.CLIENTE:
-                Cliente cliente = clienteRepository.findById(usuario.getId())
-                        .orElseThrow(() -> new NotFoundException("Datos de cliente no encontrados"));
-                dto.setNombre(cliente.getNombre());
-                dto.setApellidos(cliente.getApellidos());
-                dto.setTelefono(cliente.getTelefono());
-                break;
-            case Role.EMPLOYEE:
-            case Role.ADMIN:
-                Empleado empleado = empleadoRepository.findById(usuario.getId())
-                        .orElseThrow(() -> new NotFoundException("Datos de usuario no econtrados"));
-                dto.setNombre(empleado.getNombre());
-                dto.setApellidos(empleado.getApellidos());
-                dto.setTelefono(empleado.getTelefono());
-                dto.setDepartamento(empleado.getDepartamento());
-                dto.setEspecialidad(empleado.getEspecialidad());
-                break;
-        }
-        return dto;
-    }
-```
-- Cambiar la contraseña.
-```java
-public void cambiarPassword(String email, CambiarPasswordRequestDto dto){
-        Usuario usuario = usuarioRepository.findByEmail(email)
-                .orElseThrow(() -> new NotFoundException("Usuario no econtrado"));
+Los modelos principales son `Usuario`, `Cliente`, `Empleado`, `Dispositivo`, `OrdenTrabajo` y `Operacion`. Los roles disponibles son `CLIENTE`, `EMPLOYEE` y `ADMIN`. Las órdenes y operaciones comparten los estados `PENDIENTE`, `EN_PROCESO`, `FINALIZADA` y `CANCELADA`.
 
-        if(!passwordEncoder.matches(dto.getCurrentPassword(), usuario.getPassword())){
-            throw new BadRequestException("La contraseña actual es incorrecta");
-        }
+## Errores
 
-        usuario.setPassword(passwordEncoder.encode(dto.getNewPassword()));
-        usuarioRepository.save(usuario);
-    }
-```
+El manejador global transforma errores de validación en `400 Bad Request`, recursos inexistentes en `404 Not Found`, credenciales incorrectas en `401 Unauthorized` y excepciones no específicas en `500 Internal Server Error`.
 
-## Controllers
-### AuthController
-| Método |   Endpoint       | Descripción | Parámetros | Respuesta |
-|--------|------------------|-------------|------------|-----------|
-| POST   | `/auth/login`    |             |            | `200 OK`  |
-| POST   | `/auth/register` |             |            | `200 OK`  |
-|        |                  |             |            |           |
-|        |                  |             |            |           |
-### ClienteController
-| Método | Endpoint | Descripción | Parámetros | Respuesta |
-|--------|----------|-------------|------------|-----------|
-|        |          |             |            |           |
-|        |          |             |            |           |
-|        |          |             |            |           |
-|        |          |             |            |           |
-### EmpleadoController
-| Método | Endpoint | Descripción | Parámetros | Respuesta |
-|--------|----------|-------------|------------|-----------|
-|        |          |             |            |           |
-|        |          |             |            |           |
-|        |          |             |            |           |
-|        |          |             |            |           |
-### DispositivoController
-| Método | Endpoint | Descripción | Parámetros | Respuesta |
-|--------|----------|-------------|------------|-----------|
-|        |          |             |            |           |
-|        |          |             |            |           |
-|        |          |             |            |           |
-|        |          |             |            |           |
-### OrdenTrabajoController
-| Método | Endpoint | Descripción | Parámetros | Respuesta |
-|--------|----------|-------------|------------|-----------|
-|        |          |             |            |           |
-|        |          |             |            |           |
-|        |          |             |            |           |
-|        |          |             |            |           |
-### OperacionController
-| Método | Endpoint | Descripción | Parámetros | Respuesta |
-|--------|----------|-------------|------------|-----------|
-|        |          |             |            |           |
-|        |          |             |            |           |
-|        |          |             |            |           |
-|        |          |             |            |           |
-### NotificacionController
-| Método | Endpoint | Descripción | Parámetros | Respuesta |
-|--------|----------|-------------|------------|-----------|
-|        |          |             |            |           |
-|        |          |             |            |           |
-|        |          |             |            |           |
-|        |          |             |            |           |
+## Funcionalidad pendiente
 
-
-
-
-
+Existe el modelo y DTO de notificación, pero actualmente no hay endpoints REST ni lógica de servicio implementada para gestionarlas. Tampoco se implementa todavía la actualización automática del estado de una orden al finalizar sus operaciones.

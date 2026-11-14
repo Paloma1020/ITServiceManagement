@@ -9,6 +9,7 @@ import com.paloma.bitcare.models.Empleado;
 import com.paloma.bitcare.models.Usuario;
 import com.paloma.bitcare.repository.EmpleadoRepository;
 import com.paloma.bitcare.repository.UsuarioRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -41,6 +42,7 @@ public class EmpleadoService {
     }
 
     // Agregar empleado
+    @Transactional
     public DetalleEmpleadoDto registrarEmpleado(RegistroEmpleadoDto register){
         // Validar que el usuario no exista
         if(usuarioRepository.findByEmail(register.getEmail()).isPresent()){
@@ -52,13 +54,16 @@ public class EmpleadoService {
         usuario.setRoles(register.getRoles());
         usuario.setEnabled(true);
 
-        Usuario empleadoGuardado = usuarioRepository.save(usuario);
+        Usuario usuarioGuardado = usuarioRepository.save(usuario);
 
         Empleado empleado = new Empleado();
         empleado.setNombre(register.getNombre());
         empleado.setApellidos(register.getApellidos());
         empleado.setTelefono(register.getTelefono());
-        empleado.setUsuario(empleadoGuardado);
+        empleado.setUsuario(usuarioGuardado);
+        empleado.setNumeroEmpleado(
+                String.format("OT-%05d", usuarioGuardado.getId())
+        );
 
         return EmpleadoMapper.convertToDTO(empleadoRepository.save(empleado));
     }

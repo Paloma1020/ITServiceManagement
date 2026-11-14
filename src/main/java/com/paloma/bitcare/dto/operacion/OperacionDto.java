@@ -1,8 +1,6 @@
 package com.paloma.bitcare.dto.operacion;
 
-import com.paloma.bitcare.models.Empleado;
 import com.paloma.bitcare.models.Estado;
-import com.paloma.bitcare.models.OrdenTrabajo;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -13,9 +11,13 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class OperacionDto {
+    private String numeroOperacion;
     private String descripcion;
-    private Empleado empleado;
+    private Long empleadoId;
+    private String numeroEmpleado;
+    private String nombreEmpleado;
     private Estado estado;
-    private OrdenTrabajo ordenTrabajo;
+    private Long ordenTrabajoId;
+    private String numeroOrden;
 
 }

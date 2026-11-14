@@ -17,6 +17,8 @@ public class Empleado {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(unique = true)
+    private String numeroEmpleado;
     @Column(nullable = false)
     private String nombre;
     @Column(nullable = false)

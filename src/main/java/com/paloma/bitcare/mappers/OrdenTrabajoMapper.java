@@ -7,12 +7,24 @@ public class OrdenTrabajoMapper {
     public static OrdenTrabajoDto convertToDTO(OrdenTrabajo ordenTrabajo){
         OrdenTrabajoDto dto = new OrdenTrabajoDto();
 
-        dto.setId(ordenTrabajo.getId());
-        dto.setDescipcion(ordenTrabajo.getDescripcion());
+        dto.setNumeroOrden(ordenTrabajo.getNumeroOrden());
+        dto.setDescripcion(ordenTrabajo.getDescripcion());
         dto.setFechaEntrega(ordenTrabajo.getFechaEntrega());
         dto.setEstado(ordenTrabajo.getEstado());
-        dto.setDispositivo(ordenTrabajo.getDispositivo());
-        dto.setOperaciones(ordenTrabajo.getOperaciones());
+        if (ordenTrabajo.getDispositivo() != null) {
+            dto.setDispositivo(DispositivoMapper.convertoDispositivoDTO(ordenTrabajo.getDispositivo()));
+            if (ordenTrabajo.getDispositivo().getCliente() != null) {
+                dto.setNumeroCliente(ordenTrabajo.getDispositivo().getCliente().getNumeroCliente());
+                dto.setNombreCliente(ordenTrabajo.getDispositivo().getCliente().getNombre());
+            }
+        }
+        if (ordenTrabajo.getEmpleado() != null) {
+            dto.setNumeroEmpleado(ordenTrabajo.getEmpleado().getNumeroEmpleado());
+            dto.setNombreEmpleado(ordenTrabajo.getEmpleado().getNombre());
+        }
+        dto.setOperaciones(ordenTrabajo.getOperaciones().stream()
+                .map(OperacionMapper::convertDTO)
+                .toList());
         return dto;
     }
 }

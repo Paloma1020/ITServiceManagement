@@ -15,6 +15,7 @@ public class RegistroEmpleadoDto {
     private String email;
     private String password;
     private Role roles;
+    private String numeroEmpleado;
     private String nombre;
     private String apellidos;
     private String telefono;

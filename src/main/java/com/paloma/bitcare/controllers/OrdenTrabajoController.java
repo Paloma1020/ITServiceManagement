@@ -1,5 +1,6 @@
 package com.paloma.bitcare.controllers;
 
+import com.paloma.bitcare.dto.enums.ActualizarEstadoDto;
 import com.paloma.bitcare.dto.operacion.OperacionDto;
 import com.paloma.bitcare.dto.ordentrabajo.OrdenTrabajoDto;
 import com.paloma.bitcare.service.OrdenTrabajoService;
@@ -24,14 +25,37 @@ public class OrdenTrabajoController {
         return ResponseEntity.ok(ordenTrabajo);
     }
 
-    @GetMapping("/verordentrabajo")
+    @GetMapping("/verordentrabajo/{id}")
     public ResponseEntity<OrdenTrabajoDto> verOrdenTrabajo(@PathVariable Long id){
         return ResponseEntity.ok(ordenTrabajoService.verOrdenTrabajoId(id));
     }
 
     @PostMapping("/crearordentrabajo")
-    public ResponseEntity<OrdenTrabajoDto> crearOrdenTrabajo(@Valid @RequestBody OrdenTrabajoDto dto){
-        return ResponseEntity.status((HttpStatus.CREATED)).body(ordenTrabajoService.crearOrdenTrabajo(dto));
+    public ResponseEntity<OrdenTrabajoDto> crearOrdenTrabajo(
+            @Valid @RequestBody OrdenTrabajoDto ordenTrabajoDto,
+            @RequestParam Long clienteId,
+            @RequestParam Long dispositivoId,
+            @RequestParam Long empleadoId) {
+        OrdenTrabajoDto ordenCreada =
+                ordenTrabajoService.crearOrdenTrabajo(
+                        ordenTrabajoDto,
+                        dispositivoId,
+                        clienteId,
+                        empleadoId
+                );
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ordenCreada);
+    }
+    @PatchMapping("/{id}/estado")
+    public ResponseEntity<OrdenTrabajoDto> actualizarEstado(
+            @PathVariable Long id,
+            @Valid @RequestBody ActualizarEstadoDto estadoDto) {
+        OrdenTrabajoDto ordenActualizada =
+                ordenTrabajoService.actualizarEstado(
+                        id,
+                        estadoDto.getEstado()
+                );
+        return ResponseEntity.ok(ordenActualizada);
     }
 
     @PostMapping("/registraropertacion/{idOrdenTrabajo}/operacion")
@@ -39,5 +63,10 @@ public class OrdenTrabajoController {
         OperacionDto response = ordenTrabajoService.crearOperacionOrdenTrabajo(idOrdenTrabajo,dto);
         return ResponseEntity.status((HttpStatus.CREATED)).body(response);
     }
-}
 
+    @DeleteMapping("/{idOrdenTrabajo}/operacion/{idOperacion}")
+    public ResponseEntity<Void> eliminarOperacionOrdenTrabajo(@PathVariable Long idOrdenTrabajo, @PathVariable Long idOperacion) {
+        ordenTrabajoService.eliminarOperacionOrdenTrabajo(idOrdenTrabajo, idOperacion);
+        return ResponseEntity.noContent().build();
+    }
+}

@@ -22,9 +22,9 @@ public class UsuarioService {
     private EmpleadoRepository empleadoRepository;
 
     // Ver perfil
-    public PerfilDto obtenerPerfilPorId(Long idUsuario){
-        Usuario usuario = usuarioRepository.findById(idUsuario)
-                .orElseThrow(()-> new NotFoundException("Usuario no encontrado"));
+    public PerfilDto obtenerPerfilActual(String email){
+        Usuario usuario = usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new NotFoundException("Usuario no encontrado"));
 
         PerfilDto dto = new PerfilDto();
         dto.setEmail(usuario.getEmail());

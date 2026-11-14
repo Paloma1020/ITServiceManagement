@@ -14,6 +14,8 @@ public class Notificacion {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(unique = true)
+    private String numeroNotificacion;
     private String mensaje;
     private LocalDate fecha;
     private boolean leida; // (true,false)

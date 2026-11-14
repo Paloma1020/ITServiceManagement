@@ -1,8 +1,9 @@
 package com.paloma.bitcare.dto.ordentrabajo;
 
-import com.paloma.bitcare.models.Dispositivo;
+import com.paloma.bitcare.dto.cliente.DetalleClienteDto;
+import com.paloma.bitcare.dto.dispositivo.DispositivoDto;
+import com.paloma.bitcare.dto.operacion.OperacionDto;
 import com.paloma.bitcare.models.Estado;
-import com.paloma.bitcare.models.Operacion;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -16,14 +17,18 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class OrdenTrabajoDto {
-    private Long id;
-    private String descipcion;
+    private String numeroOrden;
+    private String descripcion;
     private LocalDate fechaEntrega;
-
     private Estado estado;
-    private Dispositivo dispositivo;
-    private List<Operacion> operaciones;
+    // Cliente
+    private String numeroCliente;
+    private String nombreCliente;
 
+    // Empleado
+    private String numeroEmpleado;
+    private String nombreEmpleado;
 
-
+    private DispositivoDto dispositivo;
+    private List<OperacionDto> operaciones;
 }

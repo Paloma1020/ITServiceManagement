@@ -38,7 +38,7 @@ public class ClienteController {
     }
 
     @PutMapping("/actualizarcliente/{id}")
-    public ResponseEntity<DetalleClienteDto> actualizarCliente(@PathVariable Long id, @RequestBody DetalleClienteDto dto){
+    public ResponseEntity<DetalleClienteDto> actualizarCliente(@PathVariable Long id, @Valid @RequestBody DetalleClienteDto dto){
         return ResponseEntity.ok(clienteService.actualizarCliente(id,dto));
     }
 
@@ -54,7 +54,7 @@ public class ClienteController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    @DeleteMapping("/eliminardispositivo/({idCliente}/dispositivo/{idDispositivo}")
+    @DeleteMapping("/eliminardispositivo/{idCliente}/dispositivo/{idDispositivo}")
     public ResponseEntity<Void> eliminarDispositivo(@PathVariable Long idCliente, @PathVariable Long idDispositivo){
         clienteService.eliminarDispositivo(idCliente,idDispositivo);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();

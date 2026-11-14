@@ -19,6 +19,8 @@ public class Dispositivo {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(unique = true)
+    private String numeroDispositivo;
     @Column(nullable = false)
     private String tipo;
     private String marca;

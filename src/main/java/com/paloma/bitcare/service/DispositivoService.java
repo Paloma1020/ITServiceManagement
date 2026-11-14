@@ -43,21 +43,11 @@ public class DispositivoService {
                 .orElseThrow(() ->
                         new NotFoundException("No se encuentra este dispositivo")
                 );
-
         dispositivo.setMarca(request.getMarca());
         dispositivo.setModelo(request.getModelo());
         dispositivo.setNumSerie(request.getNumSerie());
         dispositivo.setDescripcion(request.getDescripcion());
 
-        dispositivoRepository.save(dispositivo);
-
-        DispositivoDto dto = new DispositivoDto();
-
-        dto.setMarca(dispositivo.getMarca());
-        dto.setModelo(dispositivo.getModelo());
-        dto.setNumSerie(dispositivo.getNumSerie());
-        dto.setDescripcion(dispositivo.getDescripcion());
-
-        return dto;
+        return DispositivoMapper.convertoDispositivoDTO(dispositivoRepository.save(dispositivo));
     }
 }

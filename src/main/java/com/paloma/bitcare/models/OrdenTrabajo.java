@@ -17,8 +17,13 @@ public class OrdenTrabajo {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(unique = true)
+    private String numeroOrden;
+
     @Column(nullable = false)
     private String descripcion;
+
     private LocalDate fechaEntrega;
 
     @Enumerated(EnumType.STRING)
@@ -28,6 +33,10 @@ public class OrdenTrabajo {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "dispositivo_id", nullable = false)
     private Dispositivo dispositivo;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "empleado_id", nullable = false)
+    private Empleado empleado;
 
     @OneToMany(mappedBy = "ordenTrabajo", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Operacion> operaciones = new ArrayList<>();

@@ -1,6 +1,6 @@
 package com.paloma.bitcare.dto.cliente;
 
-import com.paloma.bitcare.models.Dispositivo;
+import com.paloma.bitcare.dto.dispositivo.DispositivoDto;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -14,12 +14,12 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class DetalleClienteDto {
-    private Long id;
+    private String numeroCliente;
     private String nombre;
     private String apellidos;
     private LocalDate fechaNacimiento;
     private String telefono;
     private String telefonoEmpresa;
     private String direccion;
-    private List<Dispositivo> dispositivos;
+    private List<DispositivoDto> dispositivos;
 }

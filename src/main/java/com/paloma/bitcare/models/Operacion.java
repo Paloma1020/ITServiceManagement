@@ -14,6 +14,8 @@ public class Operacion {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(unique = true)
+    private String numeroOperacion;
     @Column(nullable = false)
     private String descripcion;
     @Enumerated(EnumType.STRING)
@@ -28,5 +30,4 @@ public class Operacion {
     @JoinColumn(name = "orden_trabajo_id", nullable = false)
     private OrdenTrabajo ordenTrabajo;
 
-    // Estado
 }
