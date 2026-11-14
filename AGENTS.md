@@ -27,7 +27,7 @@ Las rutas cargan páginas de forma diferida con `loadComponent`. Los paneles tie
 - Se reemplazó la pantalla placeholder de Angular por una página de inicio en español, con acceso a login y registro.
 - Se añadieron formularios reactivos de login y registro con validación, mensajes de error, carga y confirmación de registro.
 - El registro incluye email, contraseña, nombre, apellidos, dirección, fecha de nacimiento, teléfono y teléfono empresarial opcional.
-- Se añadieron dashboards diferenciados para administración, empleados y clientes, con navegación futura deshabilitada hasta que sus funcionalidades existan.
+- Se añadieron dashboards diferenciados para administración, empleados y clientes. ADMIN y EMPLOYEE conservan tarjetas de navegación; el dashboard de CLIENT presenta directamente los dispositivos que tiene asignados.
 - Se aplicaron estilos CSS responsive y variables globales para colores, espacios, radios y sombras.
 - Se actualizaron el idioma y título del documento HTML.
 
@@ -99,6 +99,14 @@ La base, rutas y métodos de login/registro son valores configurables del fronte
 - `OrdenesTrabajoPage` lista y permite abrir `/ordenes-trabajo/:numeroOrden`; muestra en un mismo bloque la orden, el empleado asignado, el dispositivo y sus operaciones.
 - ADMIN y EMPLOYEE pueden acceder a la interfaz. El endpoint configurado como marcador `[WORK_ORDERS_ENDPOINT]` debe devolver todas las órdenes a ADMIN y solo las asignadas al empleado autenticado a EMPLOYEE, derivando el usuario del JWT en Spring Security. El frontend no filtra por identificadores de perfil ni sustituye la autorización del backend.
 - La lista tiene búsqueda local por número y descripción de orden, cliente, empleado, dispositivo y operaciones; ignora mayúsculas y diacríticos.
+
+## Dispositivos del cliente
+
+- En `src/app/shared/components/dashboard/dashboard.page.ts`, el dashboard CLIENT no muestra el encabezado «Tu espacio de trabajo» ni las tarjetas de ADMIN/EMPLOYEE. En su lugar presenta los dispositivos asignados al cliente autenticado, con estados de carga, error/reintento y lista vacía.
+- Las tarjetas usan los campos de `DispositivoDetalleDto` del punto 8 de `PROMPT.md`: número, tipo, marca, modelo, número de serie, descripción, fecha de registro e información de cliente.
+- `DispositivosRepository.getAssignedToCurrentClient()` y `DispositivosHttpRepository` consultan la lista sin recibir un ID de cliente. La autorización del alcance debe identificar al cliente desde el JWT en Spring Security.
+- El DTO del punto 8 no incluye estado de dispositivo; no se debe inventar ni derivar ese estado de la orden de trabajo. La interfaz indica que queda pendiente de confirmar con el backend.
+- La URL y método del endpoint requieren confirmación. `ApiConfig.clientDevices` está actualmente configurado como `GET /cliente/vercliente/{id}`, pero el repositorio no sustituye `{id}` ni envía un ID. Esta ruta no es compatible con la llamada actual hasta confirmar que el backend ignora esa variable y resuelve el cliente autenticado, o acordar una ruta sin ID. No presentar esa configuración como integración funcional confirmada.
 
 ## Ajuste de `tsconfig.spec.json`
 

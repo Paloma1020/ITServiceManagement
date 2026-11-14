@@ -11,6 +11,7 @@ const apiConfig: ApiConfig = {
   login: { url: '/auth/login', method: 'POST', responseKind: 'json' },
   register: { url: '/auth/register', method: 'POST', responseKind: 'json' },
   clients: { url: '/clientes', method: 'GET', responseKind: 'json' },
+  clientDevices: { url: '[CLIENT_DEVICES_ENDPOINT]', method: null, responseKind: 'json' },
   employees: { url: '[EMPLOYEES_ENDPOINT]', method: null, responseKind: 'json' },
   workOrders: { url: '[WORK_ORDERS_ENDPOINT]', method: null, responseKind: 'json' },
   logout: { url: '[LOGOUT_ENDPOINT]', method: null },

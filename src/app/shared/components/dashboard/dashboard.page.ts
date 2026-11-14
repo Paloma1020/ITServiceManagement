@@ -1,7 +1,10 @@
-import { Component, inject, Input, signal } from '@angular/core';
+import { Component, inject, Input, OnInit, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../../core/auth/services/auth.service';
 import { SessionService } from '../../../core/auth/services/session.service';
+import { DispositivoDetalle } from '../../../domain/entities/dispositivo-detalle';
+import { DispositivosRepository } from '../../../domain/repositories/dispositivos.repository';
 import { UserRole } from '../../../domain/enums/user-role';
 
 type DashboardSection = 'admin' | 'employee' | 'client';
@@ -16,6 +19,49 @@ interface DashboardItem {
   selector: 'app-dashboard',
   standalone: true,
   imports: [RouterLink, RouterLinkActive],
+  styles: [
+    `
+      .devices-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+        gap: 1rem;
+      }
+
+      .device-card {
+        padding: 1.25rem;
+        border: 1px solid var(--color-border);
+        border-radius: 0.875rem;
+        background: #fff;
+        box-shadow: var(--shadow-card);
+      }
+
+      .device-card h3 {
+        margin: 0 0 0.35rem;
+      }
+
+      .device-card > p {
+        margin: 0 0 1rem;
+        color: var(--color-muted);
+      }
+
+      .device-card dl {
+        display: grid;
+        grid-template-columns: minmax(7rem, auto) 1fr;
+        gap: 0.65rem 0.85rem;
+        margin: 0;
+        font-size: 0.85rem;
+      }
+
+      .device-card dt {
+        color: var(--color-muted);
+      }
+
+      .device-card dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+    `,
+  ],
   template: `
     <div class="dashboard-shell">
       <aside class="sidebar">
@@ -126,42 +172,139 @@ interface DashboardItem {
               <span>+</span><span>✦</span><span>•</span>
             </div>
           </section>
-          <div class="dashboard-section-heading">
-            <div>
-              <h2>Tu espacio de trabajo</h2>
-              <p>Accede directamente a las herramientas disponibles.</p>
+          @if (section !== 'client') {
+            <div class="dashboard-section-heading">
+              <div>
+                <h2>Tu espacio de trabajo</h2>
+                <p>Accede directamente a las herramientas disponibles.</p>
+              </div>
             </div>
-          </div>
+          }
 
-          <div class="feature-grid">
-            @for (item of futureItems; track item.label) {
-              <a class="feature-card" [routerLink]="item.route">
-                <span class="feature-icon">{{ item.icon }}</span>
-
+          @if (section === 'client') {
+            <section aria-labelledby="client-devices-title">
+              <div class="dashboard-section-heading">
                 <div>
-                  <h3>{{ item.label }}</h3>
-                  <p>{{ item.description }}</p>
+                  <h2 id="client-devices-title">Dispositivos</h2>
+                  <p>
+                    Consulta la información de tus dispositivos.
+                    @if (!devicesLoading() && !devicesError()) {
+                      {{ clientDevices().length }} registrados.
+                    }
+                  </p>
                 </div>
+                <button
+                  class="records-retry"
+                  type="button"
+                  (click)="loadClientDevices()"
+                  [disabled]="devicesLoading()"
+                >
+                  {{ devicesLoading() ? 'Cargando…' : 'Actualizar' }}
+                </button>
+              </div>
 
-                <span class="feature-arrow">↗</span>
-              </a>
-            }
-          </div>
+              @if (devicesError()) {
+                <div class="notice notice-error records-error" role="alert">
+                  <span>{{ devicesError() }}</span>
+                  <button
+                    class="records-retry"
+                    type="button"
+                    (click)="loadClientDevices()"
+                    [disabled]="devicesLoading()"
+                  >
+                    Reintentar
+                  </button>
+                </div>
+              } @else if (devicesLoading()) {
+                <p class="records-state" role="status">Cargando dispositivos…</p>
+              } @else {
+                <p class="notice" role="note">
+                  El contrato actual de dispositivos no incluye un campo de estado. Se mostrará
+                  cuando el backend confirme ese dato.
+                </p>
+                <div class="devices-list">
+                  @for (device of clientDevices(); track device.numeroDispositivo) {
+                    <article class="device-card">
+                      <h3>{{ device.tipo }} · {{ device.numeroDispositivo }}</h3>
+                      <p>
+                        {{ device.marca || 'Marca no indicada' }}
+                        {{ device.modelo || '' }}
+                      </p>
+                      <dl>
+                        <dt>Número de serie</dt>
+                        <dd>{{ device.numSerie || '—' }}</dd>
+                        <dt>Cliente</dt>
+                        <dd>{{ device.nombreCliente }} · {{ device.idCliente }}</dd>
+                        <dt>Descripción</dt>
+                        <dd>{{ device.descripcion || '—' }}</dd>
+                        <dt>Fecha de registro</dt>
+                        <dd>{{ device.fechaRegistro }}</dd>
+                      </dl>
+                    </article>
+                  } @empty {
+                    <p class="records-state">No tienes dispositivos registrados.</p>
+                  }
+                </div>
+              }
+            </section>
+          } @else {
+            <div class="feature-grid">
+              @for (item of futureItems; track item.label) {
+                <a class="feature-card" [routerLink]="item.route">
+                  <span class="feature-icon">{{ item.icon }}</span>
+
+                  <div>
+                    <h3>{{ item.label }}</h3>
+                    <p>{{ item.description }}</p>
+                  </div>
+
+                  <span class="feature-arrow">↗</span>
+                </a>
+              }
+            </div>
+          }
         </main>
       </section>
     </div>
   `,
 })
-export class DashboardPage {
+export class DashboardPage implements OnInit {
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
   private readonly session = inject(SessionService);
+  private readonly devicesRepository = inject(DispositivosRepository);
   readonly profile = this.session.profile;
   @Input({ required: true }) title!: string;
   @Input({ required: true }) section!: DashboardSection;
   readonly icons = ['◎', '⌘', '↗'];
   readonly loading = signal(false);
   readonly error = signal('');
+  readonly clientDevices = signal<DispositivoDetalle[]>([]);
+  readonly devicesLoading = signal(false);
+  readonly devicesError = signal('');
+
+  ngOnInit(): void {
+    if (this.section === 'client') {
+      this.loadClientDevices();
+    }
+  }
+
+  async loadClientDevices(): Promise<void> {
+    this.devicesLoading.set(true);
+    this.devicesError.set('');
+    try {
+      this.clientDevices.set(
+        await firstValueFrom(this.devicesRepository.getAssignedToCurrentClient()),
+      );
+    } catch (error: unknown) {
+      this.devicesError.set(
+        error instanceof Error ? error.message : 'No se pudieron cargar tus dispositivos.',
+      );
+    } finally {
+      this.devicesLoading.set(false);
+    }
+  }
+
   get roleLabel(): string {
     switch (this.session.role()) {
       case UserRole.ADMIN:
@@ -237,20 +380,7 @@ export class DashboardPage {
         },
       ],
 
-      client: [
-        {
-          label: 'Mi perfil',
-          icon: '◎',
-          description: 'Consulta y actualiza tus datos personales.',
-          route: ['/client/profile'],
-        },
-        {
-          label: 'Dispositivos',
-          icon: '▤',
-          description: 'Consulta el estado de tus dispositivos',
-          route: ['/client/orders'],
-        },
-      ],
+      client: [],
     };
     return items[this.section];
   }

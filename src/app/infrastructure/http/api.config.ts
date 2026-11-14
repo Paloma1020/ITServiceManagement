@@ -14,6 +14,7 @@ export interface ApiConfig {
   login: BackendEndpoint;
   register: BackendEndpoint;
   clients: BackendEndpoint;
+  clientDevices: BackendEndpoint;
   employees: BackendEndpoint;
   workOrders: BackendEndpoint;
   logout: BackendEndpoint;
@@ -35,6 +36,7 @@ export const API_CONFIG = new InjectionToken<ApiConfig>('API_CONFIG', {
       responseKind: 'json',
     },
     clients: { url: '/cliente/listaclientes', method: 'GET', responseKind: 'json' },
+    clientDevices: { url: '/dispositivo/misdispositivos', method: 'GET', responseKind: 'json' },
     employees: { url: '/empleado/listarempleados', method: 'GET', responseKind: 'json' },
     workOrders: { url: '/ordenTrabajo/listarordentrabajo', method: 'GET', responseKind: 'json' },
     logout: { url: '[LOGOUT_ENDPOINT]', method: null, responseKind: null },

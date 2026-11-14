@@ -61,6 +61,7 @@ La configuración inicial está en `src/app/infrastructure/http/api.config.ts`:
 | Login | `/auth/login` | `POST`, JSON |
 | Registro | `/auth/register` | `POST`, JSON configurado |
 | Listado de clientes | `/cliente/listaclientes` | `GET`, JSON |
+| Dispositivos del cliente autenticado | Pendiente (`[CLIENT_DEVICES_ENDPOINT]`) | Método pendiente; respuesta JSON `DispositivoDetalleDto[]` |
 | Listado de empleados | `/empleado/listarempleados` (configuración inicial) | `GET`, JSON `DetalleEmpleadoDto[]`; confirmar con backend |
 | Órdenes de trabajo | Pendiente (`[WORK_ORDERS_ENDPOINT]`) | Método pendiente; respuesta JSON `OrdenTrabajoDto[]` |
 | Logout | Pendiente (`[LOGOUT_ENDPOINT]`) | Método pendiente |
@@ -73,6 +74,8 @@ La base URL, rutas y métodos deben validarse contra el backend. El endpoint de 
 Las vistas de cliente y empleado permiten abrir el detalle desde el nombre de la fila, en `/clientes/listaclientes/:numeroCliente` y `/empleados/listaempleados/:numeroEmpleado`, respectivamente. Empleados es exclusivo de ADMIN; clientes está habilitado para ADMIN y EMPLOYEE.
 
 La vista de órdenes está disponible para ADMIN y EMPLOYEE en `/ordenes-trabajo`, con detalle en `/ordenes-trabajo/:numeroOrden`. El endpoint debe derivar el alcance del principal autenticado: ADMIN recibe todas las órdenes y EMPLOYEE solo las órdenes en las que está asignado. El frontend aplica guards de navegación, pero no filtra por nombre ni sustituye la autorización de Spring Security. El endpoint permanece sin configurar hasta confirmar la URL y el método.
+
+El dashboard de CLIENT presenta en “Tu espacio de trabajo” únicamente los dispositivos asignados al cliente autenticado. `DispositivosRepository.getAssignedToCurrentClient()` usa el endpoint configurable `clientDevices`, pendiente de confirmar (`[CLIENT_DEVICES_ENDPOINT]`); el backend debe resolver el principal desde el JWT y devolver solo sus dispositivos, sin aceptar un ID de cliente enviado por el navegador. La vista usa los campos de `DispositivoDetalleDto` del punto 8 (`numeroDispositivo`, `tipo`, `marca`, `modelo`, `numSerie`, `descripcion`, `fechaRegistro`, `idCliente` y `nombreCliente`). El contrato de dispositivo no incluye estado, por lo que la interfaz lo deja pendiente y no deriva estados de órdenes de trabajo.
 
 ## Estructura del proyecto
 
