@@ -4,7 +4,9 @@ import com.paloma.bitcare.dto.dispositivo.DispositivoDetalleDto;
 import com.paloma.bitcare.dto.dispositivo.DispositivoDto;
 import com.paloma.bitcare.exception.NotFoundException;
 import com.paloma.bitcare.mappers.DispositivoMapper;
+import com.paloma.bitcare.models.Cliente;
 import com.paloma.bitcare.models.Dispositivo;
+import com.paloma.bitcare.repository.ClienteRepository;
 import com.paloma.bitcare.repository.DispositivoRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +20,9 @@ public class DispositivoService {
 
     @Autowired
     private DispositivoRepository dispositivoRepository;
+    @Autowired
+    private ClienteRepository clienteRepository;
+
     // Listar dispositivos
     public List<DispositivoDetalleDto> listarDispositivos() {
         return dispositivoRepository.findAll()
@@ -50,4 +55,43 @@ public class DispositivoService {
 
         return DispositivoMapper.convertoDispositivoDTO(dispositivoRepository.save(dispositivo));
     }
+
+    public List<DispositivoDetalleDto> obtenerDispositivosPorCliente(
+            String email) {
+
+        // Buscamos el cliente asociado al usuario autenticado
+        Cliente cliente = clienteRepository.findByUsuarioEmail(email)
+                .orElseThrow(() ->
+                        new RuntimeException("Cliente no encontrado"));
+
+        // Buscamos sus dispositivos
+        List<Dispositivo> dispositivos =
+                dispositivoRepository. findByCliente_Id(
+                        cliente.getId()
+                );
+
+        // Convertimos las entidades en DTO
+        return dispositivos.stream()
+                .map(dispositivo -> {
+                    DispositivoDetalleDto dto =
+                            new DispositivoDetalleDto();
+
+                    dto.setNumeroDispositivo(
+                            dispositivo.getNumeroDispositivo());
+                    dto.setTipo(dispositivo.getTipo());
+                    dto.setMarca(dispositivo.getMarca());
+                    dto.setModelo(dispositivo.getModelo());
+                    dto.setNumSerie(dispositivo.getNumSerie());
+                    dto.setDescripcion(dispositivo.getDescripcion());
+                    dto.setFechaRegistro(dispositivo.getFechaRegistro());
+
+                    dto.setIdCliente(cliente.getId());
+                    dto.setNombreCliente(cliente.getNombre());
+
+                    return dto;
+                })
+                .toList();
+    }
+
+
 }
