@@ -61,11 +61,44 @@ La configuración central está en `src/app/infrastructure/http/api.config.ts`. 
 - API base: `http://localhost:8080`.
 - Login: `/auth/login`, método POST y respuesta JSON `{ token, role }`.
 - Registro: `/auth/register`, método POST.
-- Logout y perfil actual siguen pendientes de configurar.
+- Perfil actual: `/perfil/actual`, método GET y respuesta JSON. El backend resuelve la identidad desde el token de la sesión; el frontend no envía un ID.
+- Logout sigue pendiente de configurar.
 
-La base, rutas y métodos de login/registro son valores configurables del frontend y deben confirmarse contra el backend. No se conoce en este repositorio la ruta ni el método del perfil actual o logout. El perfil ya no bloquea autenticación ni la redirección por rol. No se implementó refresh token.
+La base, rutas y métodos de login/registro son valores configurables del frontend y deben confirmarse contra el backend. `GetCurrentUserUseCase.execute()` solicita el perfil sin ID; la página compartida de perfil lo invoca al abrirse, mantiene estado de carga y permite reintentar si falla. La petición usa el interceptor de autenticación; Spring Security debe derivar el usuario actual del principal autenticado. El perfil no bloquea autenticación ni la redirección por rol. No se implementó refresh token.
+
+- Debajo de los datos del perfil se muestran los botones “Cambiar contraseña” y “Actualizar datos”. Se dejan deshabilitados y marcados “Disponible próximamente” hasta implementar sus respectivos flujos; no ejecutan acciones.
 
 `configuredEndpoint` une rutas relativas al API base y conserva el prefijo de ruta de esa base. Acepta rutas con o sin barra inicial y parámetros query, pero valida esquema HTTP(S), método, marcadores pendientes y evita rutas que escapen del prefijo o URL de endpoint hacia otros orígenes.
+
+## Listado compartido de clientes
+
+- Se añadió la página standalone `src/app/shared/components/clientes/clientes.page.ts`, accesible en `/clientes/listaclientes` y enlazada desde los paneles de ADMIN y EMPLOYEE.
+- El detalle se abre en `/clientes/listaclientes/:numeroCliente`; la ruta exige autenticación y admite únicamente `UserRole.ADMIN` y `UserRole.EMPLOYEE`.
+- La tabla tiene las columnas Cliente, Número cliente, Email y Dispositivos. El nombre enlaza con el detalle y la columna Dispositivos muestra solo el número asociado.
+- El detalle muestra los datos personales del cliente y todos sus dispositivos, con número, tipo, marca, modelo, número de serie, fecha de registro y descripción.
+- La búsqueda local por nombre y apellidos ignora mayúsculas y diacríticos. La tabla y el detalle conservan estados de carga, error/reintento y lista vacía.
+- El contrato `DetalleClienteDto` del punto 8 de `PROMPT.md` no define email. El tipo y mapper del frontend aceptan `email` opcional para la columna solicitada; si el backend no lo envía la interfaz muestra `—`. Confirmar el campo con Spring Boot si debe mostrarse un email real.
+- `roleGuard` acepta tanto una propiedad singular `role` como una lista `roles`; las comprobaciones del frontend solo controlan navegación y no sustituyen a la autorización del backend.
+- Se añadió el contrato de dominio `ClientesRepository` y el adaptador `ClientesHttpRepository`, registrado en `app.config.ts`. El mapper valida la lista y los dispositivos del JSON, conserva las fechas `LocalDate` como texto ISO (`yyyy-MM-dd`) y valida las fechas antes de convertirlas al dominio.
+- El DTO de cliente del punto 8 usa `numeroCliente` y los datos personales `nombre`, `apellidos`, `fechaNacimiento`, `telefono`, `telefonoEmpresa`, `direccion` y `dispositivos`. No se espera un `id` numérico ni `usuarioId`.
+- Se añadieron pruebas del adaptador HTTP y del permiso multirol; se actualizaron el README y los enlaces de navegación de los paneles. No se añadieron dependencias.
+- El DTO puede enviar campos opcionales, como `telefonoEmpresa`, con valor `null`. El adaptador acepta `null` en los datos opcionales de cliente y dispositivo y los omite al mapearlos al modelo frontend; la prueba cubre la respuesta real donde `telefonoEmpresa` es `null`.
+
+## Listado de empleados para administración
+
+- La página standalone está en `src/app/features/admin/pages/empleados.page.ts`. El listado se sirve en `/empleados/listaempleados` y el detalle en `/empleados/listaempleados/:numeroEmpleado`; ambas rutas requieren autenticación y rol `UserRole.ADMIN`.
+- La tabla tiene las columnas Empleado, Número empleado, Email y Operaciones. El nombre enlaza al detalle y la última columna muestra solo el conteo de operaciones asignadas.
+- El detalle muestra los datos del empleado y cada operación con su número, descripción, estado, empleado y orden de trabajo asociados.
+- La búsqueda por nombre y apellidos ignora mayúsculas y diacríticos; los estados de carga, error/reintento y lista vacía se mantienen.
+- El dominio usa `Empleado` y `Operacion`; el adaptador valida y mapea los campos `numeroEmpleado`, `roles` y `operacion` del `DetalleEmpleadoDto` del punto 8, incluyendo los valores de estado y las referencias numéricas de operación.
+- `ApiConfig` configura inicialmente `employees` como `/empleado/listarempleados` con método `GET`; confirmar URL y método con el backend antes de asumirlos como contrato definitivo. Los guards solo limitan la navegación de la interfaz; Spring Security debe aplicar la autorización efectiva.
+- La prueba del adaptador cubre campos nulos, mapeo de operaciones, estados no reconocidos, respuesta no-lista y endpoint pendiente. No se añadieron dependencias.
+
+## Órdenes de trabajo
+
+- `OrdenesTrabajoPage` lista y permite abrir `/ordenes-trabajo/:numeroOrden`; muestra en un mismo bloque la orden, el empleado asignado, el dispositivo y sus operaciones.
+- ADMIN y EMPLOYEE pueden acceder a la interfaz. El endpoint configurado como marcador `[WORK_ORDERS_ENDPOINT]` debe devolver todas las órdenes a ADMIN y solo las asignadas al empleado autenticado a EMPLOYEE, derivando el usuario del JWT en Spring Security. El frontend no filtra por identificadores de perfil ni sustituye la autorización del backend.
+- La lista tiene búsqueda local por número y descripción de orden, cliente, empleado, dispositivo y operaciones; ignora mayúsculas y diacríticos.
 
 ## Ajuste de `tsconfig.spec.json`
 

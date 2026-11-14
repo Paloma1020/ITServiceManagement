@@ -3,9 +3,9 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { AuthService } from './auth.service';
+import { AuthService } from './services/auth.service';
 import { authInterceptor } from './auth.interceptor';
-import { TokenService } from './token.service';
+import { TokenService } from './services/token.service';
 import { API_CONFIG } from '../../infrastructure/http/api.config';
 
 describe('authInterceptor', () => {

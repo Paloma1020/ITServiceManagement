@@ -1,11 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { AuthRepository } from '../../domain/auth.repository';
-import { UserRole } from '../../domain/user-role';
+import { AuthRepository } from '../../domain/repositories/auth.repository';
+import { UserRole } from '../../domain/enums/user-role';
+import { SessionService } from '../../core/auth/services/session.service';
 import { LoginUseCase } from './login.use-case';
 import { LogoutUseCase } from './logout.use-case';
 import { RegisterUseCase } from './register.use-case';
+import { GetCurrentUserUseCase } from './get-current-user.use-case';
 
 describe('Authentication use cases', () => {
   const repository = {
@@ -45,5 +47,21 @@ describe('Authentication use cases', () => {
   it('delegates logout to the repository', () => {
     expect(TestBed.inject(LogoutUseCase).execute()).toBeDefined();
     expect(repository.logout).toHaveBeenCalledOnce();
+  });
+
+  it('loads the current-user profile and saves it to the session', () => {
+    const profile = {
+      email: 'ana@example.com',
+      role: UserRole.ADMIN,
+      nombre: 'Ana',
+      apellidos: 'Pérez',
+      telefono: '600000000',
+    };
+    repository.getCurrentUser.mockReturnValue(of(profile));
+
+    TestBed.inject(GetCurrentUserUseCase).execute().subscribe();
+
+    expect(repository.getCurrentUser).toHaveBeenCalledOnce();
+    expect(TestBed.inject(SessionService).profile()).toEqual(profile);
   });
 });

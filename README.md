@@ -60,12 +60,19 @@ La configuración inicial está en `src/app/infrastructure/http/api.config.ts`:
 | API | `http://localhost:8080` | — |
 | Login | `/auth/login` | `POST`, JSON |
 | Registro | `/auth/register` | `POST`, JSON configurado |
+| Listado de clientes | `/cliente/listaclientes` | `GET`, JSON |
+| Listado de empleados | `/empleado/listarempleados` (configuración inicial) | `GET`, JSON `DetalleEmpleadoDto[]`; confirmar con backend |
+| Órdenes de trabajo | Pendiente (`[WORK_ORDERS_ENDPOINT]`) | Método pendiente; respuesta JSON `OrdenTrabajoDto[]` |
 | Logout | Pendiente (`[LOGOUT_ENDPOINT]`) | Método pendiente |
-| Perfil actual | Pendiente (`[CURRENT_USER_ENDPOINT]`) | Método pendiente |
+| Perfil actual | `/perfil/actual` | `GET`, JSON; identidad resuelta por el token |
 
-La base URL, rutas, métodos y DTO deben validarse contra el backend. Logout y perfil actual no están configurados por defecto. El endpoint de perfil no es necesario para iniciar sesión ni para dirigir al usuario a su panel: el login obtiene el token y el rol. La consulta del perfil queda disponible como caso de uso para cuando se acuerde el contrato correspondiente.
+La base URL, rutas y métodos deben validarse contra el backend. El endpoint de clientes está configurado inicialmente como `/cliente/listaclientes` (`GET`). Empleados usa inicialmente `/empleado/listarempleados` (`GET`), pendiente de confirmar, y logout no está configurado por defecto. El `DetalleEmpleadoDto` del punto 8 usa `numeroEmpleado`, `email`, `nombre`, `apellidos`, `telefono`, `especialidad`, `departamento`, `roles` y `operacion`; el listado muestra nombre, número de empleado, email y conteo de operaciones, y el detalle incluye el empleado y sus operaciones. `DetalleClienteDto` usa `numeroCliente`, `nombre`, `apellidos`, `fechaNacimiento`, `telefono`, `telefonoEmpresa`, `direccion` y `dispositivos`; la fecha `LocalDate` se recibe como texto ISO (`yyyy-MM-dd`). El DTO descrito en el punto 8 no define email de cliente: la interfaz lo acepta como campo opcional y muestra `—` si el backend no lo envía. El listado de clientes muestra nombre, número de cliente, email y conteo de dispositivos; su detalle presenta los datos personales y cada dispositivo. La página de perfil solicita los datos al abrirse mediante `GetCurrentUserUseCase.execute()`, que llama a `GET /perfil/actual`; el backend debe resolver la identidad desde el token autenticado.
 
 `API_CONFIG` es un token de inyección configurable. Se puede proporcionar una configuración confirmada en `app.config.ts` o en el inyector apropiado. Los mappers de solicitudes también permiten adaptar los DTO de login y registro al contrato real. No se debe asumir que los valores de ejemplo coinciden con el backend.
+
+Las vistas de cliente y empleado permiten abrir el detalle desde el nombre de la fila, en `/clientes/listaclientes/:numeroCliente` y `/empleados/listaempleados/:numeroEmpleado`, respectivamente. Empleados es exclusivo de ADMIN; clientes está habilitado para ADMIN y EMPLOYEE.
+
+La vista de órdenes está disponible para ADMIN y EMPLOYEE en `/ordenes-trabajo`, con detalle en `/ordenes-trabajo/:numeroOrden`. El endpoint debe derivar el alcance del principal autenticado: ADMIN recibe todas las órdenes y EMPLOYEE solo las órdenes en las que está asignado. El frontend aplica guards de navegación, pero no filtra por nombre ni sustituye la autorización de Spring Security. El endpoint permanece sin configurar hasta confirmar la URL y el método.
 
 ## Estructura del proyecto
 
@@ -77,20 +84,30 @@ src/
   app/
     app.config.ts                 Proveedores de router, HTTP e interceptores
     app.routes.ts                 Rutas y carga diferida de páginas
-    domain/                       Modelos de autenticación, roles y repositorio
+    domain/
+      entities/                   Entidades de cliente, empleado y operaciones
+      enums/                      Roles y estados del dominio
+      models/                     Modelos de autenticación y comandos
+      repositories/               Contratos de acceso a datos
     application/use-cases/         Casos de uso de autenticación y perfil
     infrastructure/
       dto/                         Tipos de datos de la API
       http/                        Configuración y repositorio HTTP
       mappers/                     Adaptación DTO ↔ dominio
+      repositories/                Adaptadores HTTP de repositorios
     core/auth/                     Sesión, token, servicio, guards e interceptor
     features/
       home/                        Página de inicio
       auth/                        Formularios de login y registro
-      dashboard/                   Vista compartida de panel
       admin/                       Panel de administración
       employee/                    Panel de empleado
       client/                      Panel de cliente
+    shared/components/
+      dashboard/                   Vista compartida de panel
+      profile/                     Perfil de usuario
+      clientes/                    Listado de clientes
+      ordenes-trabajo/             Listado y detalle de órdenes
+    features/admin/pages/           Panel y listado/detalle de empleados, solo ADMIN
 public/                            Recursos estáticos
 ```
 
@@ -102,11 +119,11 @@ La aplicación separa responsabilidades con una arquitectura ligera inspirada en
 
 1. **Features** contienen las páginas standalone y la interfaz.
 2. **Application** coordina acciones mediante casos de uso (login, registro, logout y consulta del usuario actual).
-3. **Domain** define los modelos, roles y el contrato `AuthRepository`, sin depender del transporte HTTP.
-4. **Infrastructure** implementa el repositorio HTTP y adapta DTO externos al modelo de dominio con mappers.
+3. **Domain** define entidades, modelos de aplicación, enums y contratos de repositorio, sin depender del transporte HTTP.
+4. **Infrastructure** define DTOs según los contratos de Spring Boot, valida sus respuestas y las adapta al dominio con mappers.
 5. **Core/auth** mantiene el estado de autenticación del cliente y aplica las políticas de navegación relacionadas con la sesión.
 
-Las páginas se cargan de forma diferida con `loadComponent`. Las rutas privadas de `/admin/dashboard`, `/employee/dashboard` y `/client/dashboard` usan guards de autenticación y rol. Los paneles tienen páginas de entrada independientes y reutilizan una vista común configurable.
+Las páginas se cargan de forma diferida con `loadComponent`. Las rutas privadas usan guards de autenticación y rol; los listados y detalles de clientes están habilitados para ADMIN y EMPLOYEE, mientras que empleados solo está disponible para ADMIN. Los paneles tienen páginas de entrada independientes y reutilizan una vista común configurable.
 
 En un login satisfactorio, el token y el rol se guardan en memoria. `RoleNavigationService` dirige a `/admin/dashboard`, `/employee/dashboard` o `/client/dashboard`. El backend puede devolver el rol `CLIENTE`, que se normaliza al rol frontend `CLIENT`; los roles desconocidos se rechazan.
 
@@ -147,6 +164,7 @@ La suite existente cubre:
 - Traducción de DTO/perfil y normalización de roles, incluidos valores desconocidos.
 - Configuración y validación de endpoints.
 - Adaptador HTTP de autenticación.
+- Adaptadores HTTP de clientes, empleados y órdenes de trabajo, con validación de contratos JSON.
 - Servicio de autenticación y limpieza de sesión.
 - Interceptor, guards y navegación por rol.
 

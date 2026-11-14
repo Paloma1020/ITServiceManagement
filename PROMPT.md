@@ -207,7 +207,149 @@ Implementa `GetCurrentUserUseCase` para consultar el perfil utilizando el JWT y 
 
 No confíes en un perfil almacenado en el navegador como prueba de autenticación. Si el rol no es reconocido, deniega el acceso a los paneles protegidos.
 
-## 8. Endpoints
+## 8. Models
+
+DetalleClienteDto
+
+```java
+public class DetalleClienteDto {
+    private String numeroCliente;
+    private String nombre;
+    private String apellidos;
+    private LocalDate fechaNacimiento;
+    private String telefono;
+    private String telefonoEmpresa;
+    private String direccion;
+    private List<DispositivoDto> dispositivos;
+}
+```
+
+RegistroClienteDto
+
+```java
+public class RegistroClienteDto {
+    private String numeroCliente;
+    private String nombre;
+    private String apellidos;
+    private String fechaNacimiento;
+    private String telefono;
+    private String telefonoEmpresa;
+    private String direccion;
+
+    private String email;
+    private String password;
+    private String rol;
+}
+```
+
+DispositivoDetalleDto
+
+```java
+ public class DispositivoDetalleDto {
+    private String numeroDispositivo;
+    private String tipo;
+    private String marca;
+    private String modelo;
+    private String numSerie;
+    private String descripcion;
+    private LocalDate fechaRegistro;
+
+    private Long idCliente;
+    private String nombreCliente;
+}
+```
+
+DispositivoDto
+
+```java
+public class DispositivoDto {
+    private String numeroDispositivo;
+    private String tipo;
+    private String marca;
+    private String modelo;
+    private String numSerie;
+    private String descripcion;
+    private LocalDate fechaRegistro;
+}
+```
+
+DetalleEmpleadoDto
+
+```java
+public class DetalleEmpleadoDto {
+    private String numeroEmpleado;
+    private String email;
+    private String nombre;
+    private String apellidos;
+    private String telefono;
+    private String especialidad;
+    private String departamento;
+    private Role roles;
+    private List<OperacionDto> operacion;
+}
+```
+
+RegistroEmpleadoDto
+
+```java
+public class RegistroEmpleadoDto {
+    private String email;
+    private String password;
+    private Role roles;
+    private String numeroEmpleado;
+    private String nombre;
+    private String apellidos;
+    private String telefono;
+    private String especialidad;
+    private String departamento;
+}
+```
+
+OperacionDto
+
+```java
+public class OperacionDto {
+    private String numeroOperacion;
+    private String descripcion;
+    private Long empleadoId;
+    private String numeroEmpleado;
+    private String nombreEmpleado;
+    private Estado estado;
+    private Long ordenTrabajoId;
+    private String numeroOrden;
+}
+```
+
+OrdenTrabajoDto
+
+```java
+public class OrdenTrabajoDto {
+    private String numeroOrden;
+    private String descripcion;
+    private LocalDate fechaEntrega;
+    private Estado estado;
+    // Cliente
+    private String numeroCliente;
+    private String nombreCliente;
+
+    // Empleado
+    private String numeroEmpleado;
+    private String nombreEmpleado;
+
+    private DispositivoDto dispositivo;
+    private List<OperacionDto> operaciones;
+}
+```
+
+ActualizarEstadoDto
+
+```java
+public class ActualizarEstadoDto {
+    private Estado estado;
+}
+```
+
+## 9. Endpoints
 
 Centraliza todas las URLs y configuraciones HTTP.
 
@@ -227,7 +369,7 @@ El endpoint de perfil debe devolver el contrato `PerfilDto` descrito anteriormen
 
 Es recomendable que el backend identifique al usuario mediante el principal autenticado de Spring Security y no confiando en un email enviado por el navegador.
 
-## 9. Diseño visual
+## 10. Diseño visual
 
 Desarrolla una interfaz moderna, profesional y minimalista, con apariencia de aplicación SaaS empresarial.
 
@@ -245,7 +387,7 @@ Utiliza CSS tradicional. **No instales ni implementes Tailwind CSS en esta fase.
 
 Organiza los estilos mediante variables CSS globales para colores, tipografía, espaciados, bordes y sombras. Deja una estructura que facilite migrar a Tailwind en el futuro.
 
-## 10. Estructura del proyecto
+## 11. Estructura del proyecto
 
 Propón una estructura escalable similar a esta, adaptándola a las convenciones de la versión de Angular instalada:
 
@@ -298,7 +440,7 @@ src/app/
 
 Evita crear carpetas o abstracciones innecesarias.
 
-## 11. Calidad y pruebas
+## 12. Calidad y pruebas
 
 Implementa manejo centralizado de errores y estados de carga.
 
@@ -318,7 +460,7 @@ Comprueba especialmente la autenticación, el mapeo de roles y la protección de
 
 No instales frameworks de pruebas de pago ni sustituyas el sistema actual sin una justificación técnica.
 
-## 12. Documentación
+## 13. Documentación
 
 Crea o actualiza el README explicando:
 
@@ -334,7 +476,7 @@ Crea o actualiza el README explicando:
 - Dependencias incorporadas y sus licencias.
 - Comprobaciones de seguridad realizadas.
 
-## 13. Forma de trabajo
+## 14. Forma de trabajo
 
 Trabaja por fases:
 
@@ -356,7 +498,7 @@ Antes de dar el trabajo por terminado, comprueba que compila, que las rutas func
 
 Si falta información del backend, deja la integración claramente configurable y documenta qué dato concreto falta. No inventes contratos para completar artificialmente la implementación.
 
-## 14. Condición final obligatoria
+## 15. Condición final obligatoria
 
 El resultado debe ser un frontend Angular profesional, escalable, mantenible y seguro, con Clean Architecture, autenticación JWT integrada con Spring Boot y tres áreas independientes según el rol del usuario.
 

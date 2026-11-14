@@ -1,8 +1,8 @@
 import { inject, Injectable } from '@angular/core';
 import { Observable, tap } from 'rxjs';
-import { AuthRepository } from '../../domain/auth.repository';
-import { UserProfile } from '../../domain/user-profile';
-import { SessionService } from '../../core/auth/session.service';
+import { AuthRepository } from '../../domain/repositories/auth.repository';
+import { UserProfile } from '../../domain/entities/user-profile';
+import { SessionService } from '../../core/auth/services/session.service';
 
 @Injectable({ providedIn: 'root' })
 export class GetCurrentUserUseCase {

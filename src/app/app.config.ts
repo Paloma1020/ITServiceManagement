@@ -1,10 +1,16 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
-import { AuthRepository } from './domain/auth.repository';
-import { AuthHttpRepository } from './infrastructure/http/auth-http.repository';
+import { AuthRepository } from './domain/repositories/auth.repository';
+import { ClientesRepository } from './domain/repositories/clientes.repository';
+import { EmpleadosRepository } from './domain/repositories/empleados.repository';
+import { OrdenesTrabajoRepository } from './domain/repositories/ordenes-trabajo.repository';
+import { AuthHttpRepository } from './infrastructure/repositories/auth-http.repository';
+import { ClientesHttpRepository } from './infrastructure/repositories/clientes-http.repository';
+import { EmpleadosHttpRepository } from './infrastructure/repositories/empleados-http.repository';
+import { OrdenesTrabajoHttpRepository } from './infrastructure/repositories/ordenes-trabajo-http.repository';
 import { routes } from './app.routes';
-import { authInterceptor } from './core/auth/auth.interceptor';
+import { authInterceptor } from './core/auth/interceptors/auth.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -12,5 +18,8 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(withInterceptors([authInterceptor])),
     { provide: AuthRepository, useExisting: AuthHttpRepository },
+    { provide: ClientesRepository, useExisting: ClientesHttpRepository },
+    { provide: EmpleadosRepository, useExisting: EmpleadosHttpRepository },
+    { provide: OrdenesTrabajoRepository, useExisting: OrdenesTrabajoHttpRepository },
   ],
 };

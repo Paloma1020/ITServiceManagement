@@ -1,5 +1,5 @@
-import { UserProfile } from '../../domain/user-profile';
-import { UserRole } from '../../domain/user-role';
+import { UserProfile } from '../../domain/entities/user-profile';
+import { UserRole } from '../../domain/enums/user-role';
 import { PerfilDto } from '../dto/perfil.dto';
 
 export function mapRole(role: string): UserRole {

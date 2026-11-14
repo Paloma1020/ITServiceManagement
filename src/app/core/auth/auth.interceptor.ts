@@ -2,8 +2,8 @@ import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
-import { AuthService } from './auth.service';
-import { TokenService } from './token.service';
+import { AuthService } from './services/auth.service';
+import { TokenService } from './services/token.service';
 import { API_CONFIG } from '../../infrastructure/http/api.config';
 
 export const authInterceptor: HttpInterceptorFn = (request, next) => {

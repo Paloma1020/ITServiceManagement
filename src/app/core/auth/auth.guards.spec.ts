@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
 import { describe, expect, it } from 'vitest';
-import { UserRole } from '../../domain/user-role';
+import { UserRole } from '../../domain/enums/user-role';
 import { authGuard, roleGuard } from './auth.guards';
-import { SessionService } from './session.service';
-import { TokenService } from './token.service';
+import { SessionService } from './services/session.service';
+import { TokenService } from './services/token.service';
 
 describe('authentication guards', () => {
   beforeEach(() => {
