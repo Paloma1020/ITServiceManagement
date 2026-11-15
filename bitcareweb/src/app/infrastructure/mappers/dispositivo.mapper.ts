@@ -1,0 +1,67 @@
+import { DispositivoDetalle } from '../../domain/entities/dispositivo-detalle';
+import { DispositivoDetalleDto } from '../dto/dispositivo-detalle.dto';
+
+export function mapDispositivosDetalle(response: unknown): DispositivoDetalle[] {
+  if (!Array.isArray(response)) {
+    throw new Error('La respuesta de dispositivos debe ser una lista.');
+  }
+
+  return response.map((item: unknown, index: number) => {
+    if (!isDispositivoDetalleDto(item)) {
+      throw new Error(`El dispositivo en la posición ${index + 1} tiene un formato no válido.`);
+    }
+
+    if (!isLocalDate(item.fechaRegistro)) {
+      throw new Error(
+        `La fecha de registro del dispositivo ${item.numeroDispositivo} no es válida.`,
+      );
+    }
+
+    return {
+      numeroDispositivo: item.numeroDispositivo,
+      tipo: item.tipo,
+      fechaRegistro: item.fechaRegistro,
+      idCliente: item.idCliente,
+      nombreCliente: item.nombreCliente,
+      ...(item.marca != null ? { marca: item.marca } : {}),
+      ...(item.modelo != null ? { modelo: item.modelo } : {}),
+      ...(item.numSerie != null ? { numSerie: item.numSerie } : {}),
+      ...(item.descripcion != null ? { descripcion: item.descripcion } : {}),
+    };
+  });
+}
+
+function isDispositivoDetalleDto(value: unknown): value is DispositivoDetalleDto {
+  if (typeof value !== 'object' || value === null) return false;
+  const item = value as Record<string, unknown>;
+
+  return (
+    typeof item['numeroDispositivo'] === 'string' &&
+    typeof item['tipo'] === 'string' &&
+    typeof item['fechaRegistro'] === 'string' &&
+    typeof item['idCliente'] === 'number' &&
+    Number.isFinite(item['idCliente']) &&
+    typeof item['nombreCliente'] === 'string' &&
+    isOptionalString(item['marca']) &&
+    isOptionalString(item['modelo']) &&
+    isOptionalString(item['numSerie']) &&
+    isOptionalString(item['descripcion'])
+  );
+}
+
+function isOptionalString(value: unknown): value is string | null | undefined {
+  return value == null || typeof value === 'string';
+}
+
+function isLocalDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(0);
+  date.setUTCHours(0, 0, 0, 0);
+  date.setUTCFullYear(year, month - 1, day);
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
