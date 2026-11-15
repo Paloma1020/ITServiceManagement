@@ -2,12 +2,14 @@ package com.paloma.bitcare.ordentrabajo.application.mapper;
 
 import com.paloma.bitcare.dispositivo.application.mapper.DispositivoMapper;
 import com.paloma.bitcare.ordentrabajo.application.dto.OrdenTrabajoDto;
+import com.paloma.bitcare.ordentrabajo.application.dto.OrdenTrabajoResponse;
+import com.paloma.bitcare.ordentrabajo.application.dto.OrdenTrabajoUpdateDto;
 import com.paloma.bitcare.ordentrabajo.domain.model.OrdenTrabajo;
 import com.paloma.bitcare.operacion.application.mapper.OperacionMapper;
 
 public class OrdenTrabajoMapper {
-    public static OrdenTrabajoDto convertToDTO(OrdenTrabajo ordenTrabajo){
-        OrdenTrabajoDto dto = new OrdenTrabajoDto();
+    public static OrdenTrabajoResponse convertToDTO_OrdenTrabajo(OrdenTrabajo ordenTrabajo){
+        OrdenTrabajoResponse dto = new OrdenTrabajoResponse();
 
         dto.setNumeroOrden(ordenTrabajo.getNumeroOrden());
         dto.setDescripcion(ordenTrabajo.getDescripcion());

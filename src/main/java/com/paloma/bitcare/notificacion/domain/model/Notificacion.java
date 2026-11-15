@@ -1,8 +1,12 @@
 package com.paloma.bitcare.notificacion.domain.model;
 
+import com.paloma.bitcare.cliente.domain.model.Cliente;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -19,4 +23,7 @@ public class Notificacion {
     private String mensaje;
     private LocalDate fecha;
     private boolean leida; // (true,false)
+
+    @ManyToMany(mappedBy = "notificaciones")
+    private List<Cliente> clientes = new ArrayList<>();
 }

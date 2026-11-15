@@ -11,6 +11,8 @@ import com.paloma.bitcare.common.exception.NotFoundException;
 import com.paloma.bitcare.empleado.domain.model.Empleado;
 import com.paloma.bitcare.empleado.infrastructure.persistence.EmpleadoRepository;
 import com.paloma.bitcare.operacion.application.mapper.OperacionMapper;
+import com.paloma.bitcare.ordentrabajo.application.dto.OrdenTrabajoResponse;
+import com.paloma.bitcare.ordentrabajo.application.dto.OrdenTrabajoUpdateDto;
 import com.paloma.bitcare.ordentrabajo.application.mapper.OrdenTrabajoMapper;
 import com.paloma.bitcare.operacion.domain.model.Operacion;
 import com.paloma.bitcare.operacion.infrastructure.persistence.OperacionRepository;
@@ -35,40 +37,35 @@ public class OrdenTrabajoService {
     private final EmpleadoRepository empleadoRepository;
 
     //Listar OrdenesTrabajo
-    public List<OrdenTrabajoDto> listarOrdenTrabajo() {
+    public List<OrdenTrabajoResponse> listarOrdenTrabajo() {
         return ordenTrabajoRepository.findAll().stream()
-                .map(OrdenTrabajoMapper::convertToDTO)
+                .map(OrdenTrabajoMapper::convertToDTO_OrdenTrabajo)
                 .collect(Collectors.toList());
     }
     // Ver OrdenTrabajo
-    public OrdenTrabajoDto verOrdenTrabajoId(Long id) {
+    public OrdenTrabajoResponse verOrdenTrabajoId(Long id) {
         OrdenTrabajo ordenTrabajo = ordenTrabajoRepository.findById(id).orElseThrow(() -> new NotFoundException("Orden no econtrado"));
-        return OrdenTrabajoMapper.convertToDTO(ordenTrabajo);
+        return OrdenTrabajoMapper.convertToDTO_OrdenTrabajo(ordenTrabajo);
     }
 
-    // CrearOrdenTrabajo, Cliente
     @Transactional
-    public OrdenTrabajoDto crearOrdenTrabajo(
-            OrdenTrabajoDto ordenTrabajoDto,
-            Long dispositivoId,
-            Long clienteId,
-            Long empleadoId) {
+    public OrdenTrabajoResponse crearOrdenTrabajo(OrdenTrabajoDto ordenTrabajoDto) {
 
         // 1. Buscar cliente
-        Cliente cliente = clienteRepository.findById(clienteId)
+        Cliente cliente = clienteRepository.findById(ordenTrabajoDto.getClienteId())
                 .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
 
         // 2. Buscar dispositivo
-        Dispositivo dispositivo = dispositivoRepository.findById(dispositivoId)
+        Dispositivo dispositivo = dispositivoRepository.findById(ordenTrabajoDto.getDispositivoId())
                 .orElseThrow(() -> new RuntimeException("Dispositivo no encontrado"));
 
         // 3. Comprobar que el dispositivo pertenece al cliente
-        if (!dispositivo.getCliente().getId().equals(clienteId)) {
+        if (!dispositivo.getCliente().getId().equals(ordenTrabajoDto.getClienteId())) {
             throw new RuntimeException("El dispositivo no pertenece al cliente seleccionado");
         }
 
         // 4. Buscar empleado
-        Empleado empleado = empleadoRepository.findById(empleadoId)
+        Empleado empleado = empleadoRepository.findById(ordenTrabajoDto.getEmpleadoId())
                 .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
 
         // 5. Crear orden de trabajo
@@ -78,27 +75,28 @@ public class OrdenTrabajoService {
         ordenTrabajo.setFechaEntrega(ordenTrabajoDto.getFechaEntrega());
         ordenTrabajo.setEstado(ordenTrabajoDto.getEstado());
 
-        // Asociar dispositivo y empleado
+        // 6. Asociar dispositivo y empleado
         ordenTrabajo.setDispositivo(dispositivo);
         ordenTrabajo.setEmpleado(empleado);
 
-        // 6. Guardar orden para obtener ID
+        // 7. Guardar orden para obtener ID
         ordenTrabajo = ordenTrabajoRepository.save(ordenTrabajo);
 
-        // 7. Generar número de orden
+        // 8. Generar número de orden
         ordenTrabajo.setNumeroOrden(
                 String.format("OT-%05d", ordenTrabajo.getId())
         );
 
-        // 8. Guardar nuevamente
+        // 9. Guardar nuevamente
         ordenTrabajo = ordenTrabajoRepository.save(ordenTrabajo);
 
-        // 9. Devolver DTO
-        return OrdenTrabajoMapper.convertToDTO(ordenTrabajo);
+        // 10. Devolver DTO
+        return OrdenTrabajoMapper.convertToDTO_OrdenTrabajo(ordenTrabajo);
     }
 
+
     @Transactional
-    public OrdenTrabajoDto actualizarEstado(Long ordenId, Estado nuevoEstado) {
+    public OrdenTrabajoResponse actualizarEstado(Long ordenId, Estado nuevoEstado) {
         // 1. Buscar orden de trabajo
         OrdenTrabajo ordenTrabajo = ordenTrabajoRepository.findById(ordenId)
                 .orElseThrow(() -> new RuntimeException("Orden de trabajo no encontrada"));
@@ -109,7 +107,7 @@ public class OrdenTrabajoService {
         OrdenTrabajo ordenActualizada =
                 ordenTrabajoRepository.save(ordenTrabajo);
         // 4. Devolver DTO
-        return OrdenTrabajoMapper.convertToDTO(ordenActualizada);
+        return OrdenTrabajoMapper.convertToDTO_OrdenTrabajo(ordenActualizada);
     }
 
 
@@ -132,12 +130,12 @@ public class OrdenTrabajoService {
         // Establecer relación con la orden de trabajo
         operacion.setOrdenTrabajo(ordenTrabajo);
         ordenTrabajo.getOperaciones().add(operacion);
-        // Generamos un número de operación
-        ordenTrabajo.setNumeroOrden(
-                String.format("OT-%05d", ordenTrabajo.getId())
-        );
+
         // Guardar operación
         Operacion operacionGuardada = operacionRepository.save(operacion);
+        operacion.setNumeroOperacion(
+                String.format("OT-%05d", operacion.getId())
+        );
 
         return OperacionMapper.convertDTO(operacionGuardada);
     }
@@ -158,10 +156,35 @@ public class OrdenTrabajoService {
         ordenTrabajo.getOperaciones().remove(operacion);
         operacionRepository.delete(operacion);
     }
+    // Eliminar Orden de Trabajo
+    @Transactional
+    public void eliminarOrdenTrabajo(Long id) {
 
-    // Actualizar estado de OrdenTrabajo
+        OrdenTrabajo ordenTrabajo = ordenTrabajoRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Orden de trabajo no encontrada"));
+        ordenTrabajoRepository.delete(ordenTrabajo);
+    }
 
-    // Actualizar OrdenTrabajo
+    // Actualizar Orden de trabajo
+    @Transactional
+    public OrdenTrabajoResponse actualizarOrdenTrabajo(
+            Long id, OrdenTrabajoUpdateDto dto) {
+
+        OrdenTrabajo ordenTrabajo = ordenTrabajoRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Orden de trabajo no encontrada"));
+
+        Empleado empleado = empleadoRepository.findById(dto.getIdEmpleado())
+                .orElseThrow(() -> new NotFoundException("Empleado no encontrado"));
+
+        ordenTrabajo.setDescripcion(dto.getDescripcion());
+        ordenTrabajo.setFechaEntrega(dto.getFechaEntrega());
+        ordenTrabajo.setEmpleado(empleado);
+
+        ordenTrabajo = ordenTrabajoRepository.save(ordenTrabajo);
+
+        return OrdenTrabajoMapper.convertToDTO_OrdenTrabajo(ordenTrabajo);
+    }
+
 
 
 }

@@ -16,18 +16,26 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class OrdenTrabajoDto {
+
     private String numeroOrden;
     private String descripcion;
     private LocalDate fechaEntrega;
     private Estado estado;
+
     // Cliente
+    private Long clienteId;
     private String numeroCliente;
     private String nombreCliente;
 
     // Empleado
+    private Long empleadoId;
     private String numeroEmpleado;
     private String nombreEmpleado;
 
+    // Dispositivo
+    private Long dispositivoId;
     private DispositivoDto dispositivo;
+
+    // Operaciones
     private List<OperacionDto> operaciones;
 }

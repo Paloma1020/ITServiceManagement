@@ -45,5 +45,5 @@ public class OrdenTrabajo {
     @OneToMany(mappedBy = "ordenTrabajo", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Operacion> operaciones = new ArrayList<>();
 
-    // Notificacion
+
 }
