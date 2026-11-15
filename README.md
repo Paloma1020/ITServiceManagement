@@ -55,6 +55,98 @@ Para ejecutar las pruebas:
 ./mvnw test
 ```
 
+### Arquitectura
+```plaintext
+├── common
+│   ├── config/                             # CONFIGURACIÓN GLOBAL (Unificada aquí)
+│   │   ├── SecurityConfig.java
+│   │   ├── CorsConfig.java
+│   │   └── OpenApiConfig.java              # (Swagger/Documentación si lo usas)
+│   ├── exception/                          # Manejo global de errores
+│   │   ├── ApiException.java
+│   │   ├── NotFoundException.java
+│   │   ├── BadRequestException.java
+│   │   ├── ConflictException.java
+│   │   └── GlobalExceptionHandler.java
+│   ├── security/                           # Clases transversales de seguridad/JWT
+│   │   ├── JwtService.java
+│   │   ├── CurrentUserProvider.java
+│   │   └── UserPrincipal.java
+│   ├── validation/
+│   │   └── ...
+│   └── utils/
+│       └── ...
+│
+├── auth/                                   # Módulo de Autenticación
+│   ├── application/
+│   │   ├── dto/
+│   │   │   ├── LoginRequest.java
+│   │   │   ├── LoginResponse.java
+│   │   │   ├── RegisterRequest.java
+│   │   │   └── RegisterResponse.java
+│   │   ├── mapper/
+│   │   │   └── AuthMapper.java
+│   │   └── AuthService.java                # Servicio directo (sin AuthServiceImpl)
+│   ├── domain/
+│   │   ├── model/
+│   │   │   └── User.java
+│   │   └── port/
+│   │       └── UserRepository.java         # Puerto (interfaz que Infrastructure implementa)
+│   └── infrastructure/
+│       ├── persistence/
+│       │   └── JpaUserRepository.java      # Spring Data JPA Repository
+│       └── web/
+│           └── AuthController.java
+│
+├── cliente/                                # Módulo de Clientes (Ejemplo de dominio de negocio)
+│   ├── application/
+│   │   ├── dto/
+│   │   │   ├── CreateClienteRequest.java
+│   │   │   ├── ClienteResponse.java
+│   │   │   └── UpdateClienteRequest.java
+│   │   ├── mapper/
+│   │   │   └── ClienteMapper.java
+│   │   └── ClienteService.java
+│   ├── domain/
+│   │   ├── model/
+│   │   │   └── Cliente.java
+│   │   └── port/
+│   │       └── ClienteRepository.java
+│   └── infrastructure/
+│       ├── persistence/
+│       │   └── JpaClienteRepository.java
+│       └── web/
+│           └── ClienteController.java
+│
+├── empleado/                               # Módulo de Empleados
+│   ├── application/
+│   ├── domain/
+│   └── infrastructure/
+│
+├── dispositivo/                            # Módulo de Dispositivos
+│   ├── application/
+│   ├── domain/
+│   └── infrastructure/
+│
+├── ordentrabajo/                           # Módulo de Órdenes de Trabajo
+│   ├── application/
+│   ├── domain/
+│   └── infrastructure/
+│
+├── operacion/                              # Módulo de Operaciones
+│   ├── application/
+│   ├── domain/
+│   └── infrastructure/
+│
+└── notification/                           # Módulo de Notificaciones
+    ├── application/
+    ├── domain/
+    └── infrastructure/
+```
+
+
+
+
 ## Datos de prueba
 
 En el primer arranque, `DataInitializer` crea cuatro usuarios con contraseña `123456`:
