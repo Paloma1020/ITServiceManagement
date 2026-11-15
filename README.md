@@ -2,6 +2,28 @@
 
 API REST para gestionar clientes, empleados, dispositivos, órdenes de trabajo y operaciones de un servicio técnico. Está desarrollada con Java y Spring Boot y utiliza PostgreSQL para persistir los datos.
 
+## Tabla de Contenidos
+- [Descripción](#descripción)
+- [Tecnologías](#tecnologías)
+- [Requisitos](#requisitos)
+- [Estructura del proyecto](#estructura-del-proyecto)
+- [Autenticación](#autenticación-y-autorización)
+- [Endpoints](#endpoints-disponibles)
+
+## Descripción
+Este proyecto utiliza una arquitecturar modular basada en los principios de Clean Architecture y la separación de responsabilidades por dominios.
+El objetivo es mantener el código organizado, desacoplado, mantenible y escalable, permitiendo que cada modulo gestione su propia logia sin depender directamente de los detallas de 
+implementación de otros módulos. 
+
+La estructura se divide principalmente en dos grandes bloques:
+- **Common**: contiene los componentes compartidos y transversales de toda la aplicación.
+- **Módulos de negocio**: contienen la logica y funcionalidades específicas de cada dominio. 
+
+_**Nota:** Actualmente el proyecto esta sufriendo una migración de una estructura Monolitica convencional a una estructura Monolitica Modular con Clean Architecture, separando las responsabilidades.
+Queda incorporar la correcta separación de los puertos.
+Este cambio se esta realizando con el objetivo de facilitar la escabilidad y el mantenimiento de la aplicación a largo plazo. Actualmente contamos con 6 modulos, pero se prevé incorporar entre
+2 y 3 módulos adicionales en el futuro, como, por ejemplo, Facturación o Incidencias._
+
 ## Tecnologías
 
 - Java 21
@@ -12,24 +34,7 @@ API REST para gestionar clientes, empleados, dispositivos, órdenes de trabajo y
 - PostgreSQL
 - Maven
 - Lombok
-
-## Estructura del proyecto
-
-El código de la aplicación está en `src/main/java/com/paloma/bitcare`:
-
-| Paquete | Responsabilidad |
-|---|---|
-| `config` | Seguridad, CORS e inicialización de datos |
-| `controllers` | Endpoints REST |
-| `dto` | Datos de entrada y salida de la API |
-| `exception` | Excepciones y manejador global de errores |
-| `mappers` | Conversión entre entidades y DTOs |
-| `models` | Entidades JPA y enums |
-| `repository` | Acceso a datos con Spring Data JPA |
-| `security` | Autenticación, carga de usuarios y JWT |
-| `service` | Lógica de negocio |
-
-Las pruebas se encuentran en `src/test`.
+  Las pruebas se encuentran en `src/test`.
 
 ## Requisitos
 
@@ -46,7 +51,6 @@ Las pruebas se encuentran en `src/test`.
 ```bash
 ./mvnw spring-boot:run
 ```
-
 La aplicación utiliza `spring.jpa.hibernate.ddl-auto=update`; Hibernate actualiza el esquema al arrancar. La URL de conexión configurada por defecto es `jdbc:postgresql://localhost:5432/tech_db`.
 
 Para ejecutar las pruebas:
@@ -55,100 +59,7 @@ Para ejecutar las pruebas:
 ./mvnw test
 ```
 
-### Arquitectura
-```plaintext
-├── common
-│   ├── config/                             # CONFIGURACIÓN GLOBAL (Unificada aquí)
-│   │   ├── SecurityConfig.java
-│   │   ├── CorsConfig.java
-│   │   └── OpenApiConfig.java              # (Swagger/Documentación si lo usas)
-│   ├── exception/                          # Manejo global de errores
-│   │   ├── ApiException.java
-│   │   ├── NotFoundException.java
-│   │   ├── BadRequestException.java
-│   │   ├── ConflictException.java
-│   │   └── GlobalExceptionHandler.java
-│   ├── security/                           # Clases transversales de seguridad/JWT
-│   │   ├── JwtService.java
-│   │   ├── CurrentUserProvider.java
-│   │   └── UserPrincipal.java
-│   ├── validation/
-│   │   └── ...
-│   └── utils/
-│       └── ...
-│
-├── auth/                                   # Módulo de Autenticación
-│   ├── application/
-│   │   ├── dto/
-│   │   │   ├── LoginRequest.java
-│   │   │   ├── LoginResponse.java
-│   │   │   ├── RegisterRequest.java
-│   │   │   └── RegisterResponse.java
-│   │   ├── mapper/
-│   │   │   └── AuthMapper.java
-│   │   └── AuthService.java                # Servicio directo (sin AuthServiceImpl)
-│   ├── domain/
-│   │   ├── model/
-│   │   │   └── User.java
-│   │   └── port/
-│   │       └── UserRepository.java         # Puerto (interfaz que Infrastructure implementa)
-│   └── infrastructure/
-│       ├── persistence/
-│       │   └── JpaUserRepository.java      # Spring Data JPA Repository
-│       └── web/
-│           └── AuthController.java
-│
-├── cliente/                                # Módulo de Clientes (Ejemplo de dominio de negocio)
-│   ├── application/
-│   │   ├── dto/
-│   │   │   ├── CreateClienteRequest.java
-│   │   │   ├── ClienteResponse.java
-│   │   │   └── UpdateClienteRequest.java
-│   │   ├── mapper/
-│   │   │   └── ClienteMapper.java
-│   │   └── ClienteService.java
-│   ├── domain/
-│   │   ├── model/
-│   │   │   └── Cliente.java
-│   │   └── port/
-│   │       └── ClienteRepository.java
-│   └── infrastructure/
-│       ├── persistence/
-│       │   └── JpaClienteRepository.java
-│       └── web/
-│           └── ClienteController.java
-│
-├── empleado/                               # Módulo de Empleados
-│   ├── application/
-│   ├── domain/
-│   └── infrastructure/
-│
-├── dispositivo/                            # Módulo de Dispositivos
-│   ├── application/
-│   ├── domain/
-│   └── infrastructure/
-│
-├── ordentrabajo/                           # Módulo de Órdenes de Trabajo
-│   ├── application/
-│   ├── domain/
-│   └── infrastructure/
-│
-├── operacion/                              # Módulo de Operaciones
-│   ├── application/
-│   ├── domain/
-│   └── infrastructure/
-│
-└── notification/                           # Módulo de Notificaciones
-    ├── application/
-    ├── domain/
-    └── infrastructure/
-```
-
-
-
-
 ## Datos de prueba
-
 En el primer arranque, `DataInitializer` crea cuatro usuarios con contraseña `123456`:
 
 | Email | Rol |
@@ -159,6 +70,161 @@ En el primer arranque, `DataInitializer` crea cuatro usuarios con contraseña `1
 | `cliente2@bitcare.com` | `CLIENTE` |
 
 También crea dos dispositivos para cada cliente y una orden de trabajo con una operación para cada dispositivo. Estas credenciales son únicamente para desarrollo local; cambia o elimina los datos de prueba antes de usar la aplicación en un entorno real.
+
+## Estructura del proyecto
+El código de la aplicación está en `src/main/java/com/paloma/bitcare`:
+```
+src/main/java/com/paloma/bitcare
+│
+├── common/                       # Configuraciones globales de Spring Boot, seguridad y CORS.
+│   ├── config/
+│   ├── exception/
+│   └── security/
+
+├── auth/                         # Autenticación y registro de usuario.
+│   ├── application/
+│   ├── domain/
+│   └── infrastructure/
+│                       
+├── cliente/                      # Gestión de clientes.
+│   ├── application/
+│   ├── domain/
+│   └── infrastructure/
+│
+├── empleado/                     # Gestión de empleados.
+│   ├── application/
+│   ├── domain/
+│   └── infrastructure/
+│
+├── dispositivo/                  # Gestión de dipositivos.
+│   ├── application/
+│   ├── domain/
+│   └── infrastructure/
+│
+├── ordentrabajo/                 # Gestión de orden de trabajo
+│   ├── application/
+│   ├── domain/
+│   └── infrastructure/
+│
+├── operacion/                    # Gestion de operaciones
+│   ├── application/
+│   ├── domain/
+│   └── infrastructure/
+│
+└── notification/                 # Gestión y envío de notificaciones
+    ├── application/
+    ├── domain/
+    └── infrastructure/
+```
+
+## Common
+### config/
+| Clase           | Responsabilidad                                                                  |
+|-----------------|----------------------------------------------------------------------------------|
+| CorsConfig      | Define las políticas CORS para permitir o restringir peticiones.                 |
+| DataInitializer | Injecta datos a la base de datos cuando inicia por primera vez la app.           |
+| SecurityConfig  | Configura la seguridad de Spring Security, autenticación, autorización y filtros.| 
+
+### exception/
+Centraliza el tratamiento de errores y excepciones
+
+| Clase                        | Responsabilidad                                                                      | Respuesta       |
+|------------------------------|--------------------------------------------------------------------------------------|-----------------|
+| BadRequestException          |Se utiliza cuando una petición contiene datos incorrectos                             | 400 Bad Request | 
+| EmailAlreadyExistsException  |Se utiliza cuando un email ya exite en una base de datos                              | 400 Bad Request |
+| InvalidCredentialsException  |Se utiliza cuando las credenciales emitidas no son correctas                          | 401 Unauthorized|
+| NotFoundException            |Se utiliza cuando no se encuentra el recurso introducido                              | 404 Not Found   |
+| GlobalExceptionHandler       |Captura y transforma las excepciones en respuestas HTTP mediante @RestControllerAdvice|                 |
+### security/
+Contiene las funcionalidades de seguridad compartidas
+
+| Clase                | Responsabilidad                                               |
+|----------------------|---------------------------------------------------------------|
+| JWTService           |Generación, validación y lectura de tokens JWT.                |
+| CurrentUserProvider  |Permite obtener información del usuario autenticado            |
+
+
+## Estructura de los modulos
+### Application
+Esta capa contiene la logica del negocio y coordina las operaciones necesarias para ejecutar las funcionalidades del sistema.
+Se encarga de:
+- Recibir las solicitudes de los controladores.
+- Ejecutar la lógica de la aplicación
+- Coordinar las operaciones del dominio.
+- Utilizar los puertos para acceder a los datos.
+- Transformar los resultados en DTOs.
+
+Su estructura:
+```
+application/
+├── dto/
+│   ├── DetalleClienteDto.java
+│   └── RegistroClienteDto.java
+│
+├── mapper/
+│   └── ClienteMapper.java
+│
+└── ClienteService.java
+```
+### Domain
+Es el núcleo de la arquitectura.
+Contiene los modelso y las reglas de negocio.
+Su estructura:
+```
+domain/
+├── model/
+│   └── Cliente.java
+│
+└── port/
+    └── ClienteRepository.java
+```
+Nota: Falta incorporar el correcto desacoplamiento de la persistencia con el puerto. 
+### Infrasctructure
+Contiene los detalles técnicos necesarios para conectar la aplicación con elementos externos.
+
+Se divide principalmente en dos partes:
+```
+infrastructure/
+├── persistence/
+│   └── JpaClienteRepository.java
+│
+└── web/
+    └── ClienteController.java
+```
+- Persistence
+  Contiene las implementaciones relacionadas con el almacenamiento de datos.
+- Web
+  Contiene los controladores REST que exponen las funcionalidades del módulo.
+
+Estructura resultante: 
+```
+cliente/
+│
+├── application/
+│   ├── dto/
+│   │   ├── CreateClienteRequest.java
+│   │   ├── ClienteResponse.java
+│   │   └── UpdateClienteRequest.java
+│   │
+│   ├── mapper/
+│   │   └── ClienteMapper.java
+│   │
+│   └── ClienteService.java
+│
+├── domain/
+│   ├── model/
+│   │   └── Cliente.java
+│   │
+│   └── port/
+│       └── ClienteRepository.java
+│
+└── infrastructure/
+    ├── persistence/
+    │   └── JpaClienteRepository.java
+    │
+    └── web/
+        └── ClienteController.java
+```
 
 ## Autenticación y autorización
 
@@ -194,6 +260,13 @@ Las rutas listadas se combinan con el prefijo indicado en cada sección. Salvo l
 | `POST` | `/registrardispositivo/{idCliente}/dispositivo` | Añade un dispositivo al cliente | `201 Created` |
 | `DELETE` | `/eliminardispositivo/{idCliente}/dispositivo/{idDispositivo}` | Elimina un dispositivo del cliente | `204 No Content` |
 
+### Usuario - `/perfil`
+| Método | Ruta | Descripción | Respuesta de éxito |
+|---|---|---|---|
+| `GET` | `/actual` | Ver la información del perfil conectado | `200 OK` |
+| `PUT` | `/actualizarperfil/{idUsuario}` | Actualizar datos del perfil | `200 OK` |
+
+
 ### Empleados — `/empleado`
 
 | Método | Ruta | Descripción | Respuesta de éxito |
@@ -211,6 +284,7 @@ Las rutas listadas se combinan con el prefijo indicado en cada sección. Salvo l
 | `GET` | `/listardispositivos` | Lista dispositivos | `200 OK` |
 | `GET` | `/verdispositivo/{id}` | Consulta el detalle de un dispositivo | `200 OK` |
 | `PUT` | `/actualizardispositivo/{id}` | Actualiza un dispositivo | `200 OK` |
+| `GET` | `/misdispositivos` | Listar los dispositivos asignados al cliente | `200 OK` |
 
 ### Perfil — `/perfil`
 
@@ -225,7 +299,7 @@ Las rutas listadas se combinan con el prefijo indicado en cada sección. Salvo l
 |---|---|---|---|
 | `GET` | `/listarordentrabajo` | Lista órdenes de trabajo | `200 OK` |
 | `GET` | `/verordentrabajo/{id}` | Consulta una orden por ID | `200 OK` |
-| `POST` | `/crearordentrabajo?clienteId={id}&dispositivoId={id}&empleadoId={id}` | Crea una orden asociada a un cliente, dispositivo y empleado | `201 Created` |
+| `POST` | `/crearordentrabajo` | Crea una orden asociada a un cliente, dispositivo y empleado | `201 Created` |
 | `PATCH` | `/{id}/estado` | Actualiza el estado de una orden | `200 OK` |
 | `POST` | `/registraropertacion/{idOrdenTrabajo}/operacion` | Añade una operación a una orden | `201 Created` |
 | `DELETE` | `/{idOrdenTrabajo}/operacion/{idOperacion}` | Elimina una operación de una orden | `204 No Content` |
@@ -243,10 +317,9 @@ El cuerpo de `PATCH /{id}/estado` es un JSON con la propiedad `estado`, cuyo val
 
 Los modelos principales son `Usuario`, `Cliente`, `Empleado`, `Dispositivo`, `OrdenTrabajo` y `Operacion`. Los roles disponibles son `CLIENTE`, `EMPLOYEE` y `ADMIN`. Las órdenes y operaciones comparten los estados `PENDIENTE`, `EN_PROCESO`, `FINALIZADA` y `CANCELADA`.
 
-## Errores
-
-El manejador global transforma errores de validación en `400 Bad Request`, recursos inexistentes en `404 Not Found`, credenciales incorrectas en `401 Unauthorized` y excepciones no específicas en `500 Internal Server Error`.
 
 ## Funcionalidad pendiente
 
-Existe el modelo y DTO de notificación, pero actualmente no hay endpoints REST ni lógica de servicio implementada para gestionarlas. Tampoco se implementa todavía la actualización automática del estado de una orden al finalizar sus operaciones.
+Existe el modelo y DTO de notificación, pero actualmente no hay endpoints REST ni lógica de servicio implementada para gestionarlas. 
+Tampoco se implementa todavía la actualización automática del estado de una orden al finalizar sus operaciones.
+
