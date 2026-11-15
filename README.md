@@ -1,81 +1,69 @@
 # Bitcare Web
 
-Aplicación frontend de Bitcare para facilitar el acceso a servicios de cuidado. Incluye una página de inicio, formularios de inicio de sesión y registro, y paneles iniciales para administración, empleados y clientes.
+Aplicación frontend de Bitcare para la gestión de clientes, empleados, dispositivos y órdenes de trabajo. La solución está construida con Angular 22 y está diseñada para integrarse con un backend Spring Boot externo.
 
-Este repositorio contiene únicamente el frontend Angular. El backend se desarrolla como un servicio externo Spring Boot; sus contratos y disponibilidad deben confirmarse con el equipo responsable antes de integrar o desplegar la aplicación.
+## Descripción general
 
-## Tecnologías
+Bitcare Web es una SPA (Single Page Application) orientada a la administración del negocio y a la experiencia de usuario por roles:
 
-- Angular 22 con componentes standalone, Angular Router y formularios reactivos.
-- TypeScript 6.
-- RxJS para operaciones asíncronas y HTTP.
-- pnpm 11.17.0 como gestor de paquetes.
-- Angular CLI y el builder de pruebas unitarias de Angular, con Vitest y jsdom.
-- CSS tradicional con estilos globales y estilos por componente. No se usa Tailwind.
+- Administrador: gestión de empleados, clientes y órdenes.
+- Empleado: consulta y seguimiento de operaciones y órdenes asignadas.
+- Cliente: visualización de sus dispositivos asignados y datos de perfil.
+
+La aplicación combina una organización por funcionalidades propia del ecosistema Angular con separación por capas. También utiliza puertos y adaptadores en puntos concretos para desacoplar los casos de uso del acceso HTTP. Es una solución pragmática: no pretende ser una implementación estricta de Clean Architecture ni de arquitectura hexagonal.
+
+## Stack y tecnologías
+
+- Angular 22
+- TypeScript 6
+- RxJS
+- Angular Router
+- Formularios reactivos
+- CSS nativo (sin Tailwind)
+- pnpm como gestor de dependencias
+- Vitest + jsdom para pruebas unitarias
 
 ## Requisitos previos
 
-- Node.js compatible con Angular CLI 22 (se recomienda una versión LTS compatible).
-- pnpm 11.17.0, definido en `package.json`.
-- Acceso al backend Spring Boot para probar las operaciones HTTP de autenticación y registro.
-
-Comprueba las versiones instaladas:
+Antes de arrancar la app, asegúrate de tener instalado:
 
 ```bash
 node --version
 pnpm --version
 ```
 
+Recomendado:
+
+- Node.js compatible con Angular 22
+- pnpm 11.x o superior
+- Backend Spring Boot disponible en `http://localhost:8080` (o la URL real del entorno)
+
 ## Instalación y ejecución
 
-Desde la raíz del repositorio:
+Desde la raíz del proyecto:
 
 ```bash
 pnpm install
 pnpm start
 ```
 
-El servidor de desarrollo de Angular muestra en la terminal la URL local disponible; normalmente es `http://localhost:4200`. Para detenerlo, usa `Ctrl+C`.
+Por defecto, Angular servirá la app en una URL local como:
 
-Comandos disponibles:
+```text
+http://localhost:4200
+```
+
+### Comandos útiles
 
 | Comando | Descripción |
 | --- | --- |
-| `pnpm start` | Inicia el servidor de desarrollo (`ng serve`). |
-| `pnpm build` | Genera el build de producción (`ng build`). |
-| `pnpm watch` | Compila en modo desarrollo y vuelve a compilar al detectar cambios. |
-| `pnpm test` | Ejecuta las pruebas unitarias con Angular/Vitest. |
-| `pnpm test -- --watch=false` | Ejecuta las pruebas sin dejar el proceso en modo observación. |
-| `pnpm ng -- <comando>` | Ejecuta un comando de Angular CLI, por ejemplo `pnpm ng -- version`. |
-| `pnpm audit` | Consulta avisos de seguridad conocidos para las dependencias del lockfile. |
-
-El build usa la configuración de producción por defecto. Esta configuración incluye presupuestos para el tamaño del bundle y los estilos de componentes, y aplica hash a los archivos generados.
-
-## Configuración del backend
-
-La configuración inicial está en `src/app/infrastructure/http/api.config.ts`:
-
-| Operación | Base/ruta inicial | Método y respuesta |
-| --- | --- | --- |
-| API | `http://localhost:8080` | — |
-| Login | `/auth/login` | `POST`, JSON |
-| Registro | `/auth/register` | `POST`, JSON configurado |
-| Listado de clientes | `/cliente/listaclientes` | `GET`, JSON |
-| Dispositivos del cliente autenticado | Pendiente (`[CLIENT_DEVICES_ENDPOINT]`) | Método pendiente; respuesta JSON `DispositivoDetalleDto[]` |
-| Listado de empleados | `/empleado/listarempleados` (configuración inicial) | `GET`, JSON `DetalleEmpleadoDto[]`; confirmar con backend |
-| Órdenes de trabajo | Pendiente (`[WORK_ORDERS_ENDPOINT]`) | Método pendiente; respuesta JSON `OrdenTrabajoDto[]` |
-| Logout | Pendiente (`[LOGOUT_ENDPOINT]`) | Método pendiente |
-| Perfil actual | `/perfil/actual` | `GET`, JSON; identidad resuelta por el token |
-
-La base URL, rutas y métodos deben validarse contra el backend. El endpoint de clientes está configurado inicialmente como `/cliente/listaclientes` (`GET`). Empleados usa inicialmente `/empleado/listarempleados` (`GET`), pendiente de confirmar, y logout no está configurado por defecto. El `DetalleEmpleadoDto` del punto 8 usa `numeroEmpleado`, `email`, `nombre`, `apellidos`, `telefono`, `especialidad`, `departamento`, `roles` y `operacion`; el listado muestra nombre, número de empleado, email y conteo de operaciones, y el detalle incluye el empleado y sus operaciones. `DetalleClienteDto` usa `numeroCliente`, `nombre`, `apellidos`, `fechaNacimiento`, `telefono`, `telefonoEmpresa`, `direccion` y `dispositivos`; la fecha `LocalDate` se recibe como texto ISO (`yyyy-MM-dd`). El DTO descrito en el punto 8 no define email de cliente: la interfaz lo acepta como campo opcional y muestra `—` si el backend no lo envía. El listado de clientes muestra nombre, número de cliente, email y conteo de dispositivos; su detalle presenta los datos personales y cada dispositivo. La página de perfil solicita los datos al abrirse mediante `GetCurrentUserUseCase.execute()`, que llama a `GET /perfil/actual`; el backend debe resolver la identidad desde el token autenticado.
-
-`API_CONFIG` es un token de inyección configurable. Se puede proporcionar una configuración confirmada en `app.config.ts` o en el inyector apropiado. Los mappers de solicitudes también permiten adaptar los DTO de login y registro al contrato real. No se debe asumir que los valores de ejemplo coinciden con el backend.
-
-Las vistas de cliente y empleado permiten abrir el detalle desde el nombre de la fila, en `/clientes/listaclientes/:numeroCliente` y `/empleados/listaempleados/:numeroEmpleado`, respectivamente. Empleados es exclusivo de ADMIN; clientes está habilitado para ADMIN y EMPLOYEE.
-
-La vista de órdenes está disponible para ADMIN y EMPLOYEE en `/ordenes-trabajo`, con detalle en `/ordenes-trabajo/:numeroOrden`. El endpoint debe derivar el alcance del principal autenticado: ADMIN recibe todas las órdenes y EMPLOYEE solo las órdenes en las que está asignado. El frontend aplica guards de navegación, pero no filtra por nombre ni sustituye la autorización de Spring Security. El endpoint permanece sin configurar hasta confirmar la URL y el método.
-
-El dashboard de CLIENT presenta en “Tu espacio de trabajo” únicamente los dispositivos asignados al cliente autenticado. `DispositivosRepository.getAssignedToCurrentClient()` usa el endpoint configurable `clientDevices`, pendiente de confirmar (`[CLIENT_DEVICES_ENDPOINT]`); el backend debe resolver el principal desde el JWT y devolver solo sus dispositivos, sin aceptar un ID de cliente enviado por el navegador. La vista usa los campos de `DispositivoDetalleDto` del punto 8 (`numeroDispositivo`, `tipo`, `marca`, `modelo`, `numSerie`, `descripcion`, `fechaRegistro`, `idCliente` y `nombreCliente`). El contrato de dispositivo no incluye estado, por lo que la interfaz lo deja pendiente y no deriva estados de órdenes de trabajo.
+| `pnpm start` | Inicia el servidor de desarrollo |
+| `pnpm build` | Genera build de producción |
+| `pnpm check` | Ejecuta build + pruebas |
+| `pnpm test` | Ejecuta pruebas unitarias |
+| `pnpm test -- --watch=false` | Ejecuta pruebas sin modo observación |
+| `pnpm watch` | Compila en modo watch |
+| `pnpm audit` | Revisa dependencias con avisos de seguridad |
 
 ## Estructura del proyecto
 
@@ -91,86 +79,272 @@ src/
       entities/                   Entidades de cliente, empleado y operaciones
       enums/                      Roles y estados del dominio
       models/                     Modelos de autenticación y comandos
-      repositories/               Contratos de acceso a datos
-    application/use-cases/         Casos de uso de autenticación y perfil
+      repositories/               Puertos de repositorio
+    application/
+      ports/                      Puertos de sesión y token
+      use-cases/
+        auth/                     Casos de uso de autenticación y perfil
+        clientes/                 Casos de uso de consulta de clientes
+        dispositivos/             Consulta de dispositivos del cliente actual
+        empleados/                Casos de uso de consulta de empleados
+        ordenes-trabajo/          Casos de uso de consulta de órdenes
     infrastructure/
       dto/                         Tipos de datos de la API
-      http/                        Configuración y repositorio HTTP
+      http/                        Configuración HTTP e interceptor de autenticación
       mappers/                     Adaptación DTO ↔ dominio
       repositories/                Adaptadores HTTP de repositorios
-    core/auth/                     Sesión, token, servicio, guards e interceptor
+      security/                    Almacén de token en memoria
+    core/auth/                     Sesión, fachada de autenticación y guards de navegación
     features/
       home/                        Página de inicio
       auth/                        Formularios de login y registro
-      admin/                       Panel de administración
-      employee/                    Panel de empleado
-      client/                      Panel de cliente
+      admin/pages/                 Panel y gestión de empleados
+      employee/pages/              Panel de empleado
+      client/pages/                 Panel de cliente
+      client/components/            Listado de dispositivos del cliente
+      clientes/pages/              Listado y detalle de clientes
+      ordenes-trabajo/pages/        Listado y detalle de órdenes
     shared/components/
       dashboard/                   Vista compartida de panel
       profile/                     Perfil de usuario
-      clientes/                    Listado de clientes
-      ordenes-trabajo/             Listado y detalle de órdenes
-    features/admin/pages/           Panel y listado/detalle de empleados, solo ADMIN
+  environments/                   Configuración de API por entorno
 public/                            Recursos estáticos
 ```
 
 Las pruebas unitarias están junto a la funcionalidad correspondiente en archivos `*.spec.ts`.
 
-## Arquitectura y flujo
+## Arquitectura de la aplicación
 
-La aplicación separa responsabilidades con una arquitectura ligera inspirada en Clean Architecture:
+### Enfoque
 
-1. **Features** contienen las páginas standalone y la interfaz.
-2. **Application** coordina acciones mediante casos de uso (login, registro, logout y consulta del usuario actual).
-3. **Domain** define entidades, modelos de aplicación, enums y contratos de repositorio, sin depender del transporte HTTP.
-4. **Infrastructure** define DTOs según los contratos de Spring Boot, valida sus respuestas y las adapta al dominio con mappers.
-5. **Core/auth** mantiene el estado de autenticación del cliente y aplica las políticas de navegación relacionadas con la sesión.
+La estructura sigue dos convenciones que funcionan bien juntas en una aplicación Angular:
 
-Las páginas se cargan de forma diferida con `loadComponent`. Las rutas privadas usan guards de autenticación y rol; los listados y detalles de clientes están habilitados para ADMIN y EMPLOYEE, mientras que empleados solo está disponible para ADMIN. Los paneles tienen páginas de entrada independientes y reutilizan una vista común configurable.
+- **Organización por funcionalidades (feature-oriented):** las páginas y componentes se agrupan por área del producto, como autenticación, clientes, empleados y órdenes de trabajo.
+- **Separación por capas:** responsabilidades compartidas se distinguen en presentación, casos de uso, dominio e infraestructura.
 
-En un login satisfactorio, el token y el rol se guardan en memoria. `RoleNavigationService` dirige a `/admin/dashboard`, `/employee/dashboard` o `/client/dashboard`. El backend puede devolver el rol `CLIENTE`, que se normaliza al rol frontend `CLIENT`; los roles desconocidos se rechazan.
+Algunos límites usan la idea de puertos y adaptadores: los casos de uso hablan con contratos de repositorio y la infraestructura proporciona las implementaciones HTTP. Por eso puede describirse como una arquitectura **por funcionalidades y capas, con desacoplamiento pragmático inspirado en puertos y adaptadores**. No es Clean Architecture ni arquitectura hexagonal estricta: la aplicación también utiliza directamente mecanismos de Angular donde aportan valor, como Router, DI, guards e interceptores.
 
-## Buenas prácticas implementadas
+### Capas y responsabilidades
 
-- Separación entre dominio, casos de uso, transporte HTTP y presentación para limitar el acoplamiento.
-- Componentes standalone y carga diferida de rutas.
-- Tipos explícitos para modelos, DTO, configuración de endpoints y respuestas.
-- Mappers para validar y normalizar datos recibidos del backend antes de usarlos en la aplicación.
-- Formularios reactivos con validaciones, estados de carga y presentación de errores.
-- El JWT no se persiste en `localStorage` ni en `sessionStorage`; la sesión se conserva solo en memoria y se pierde al recargar la página.
-- El interceptor adjunta el token solo a solicitudes del origen y prefijo de ruta configurados para la API; las respuestas HTTP 401 y 403 activan la navegación correspondiente y los errores siguen propagándose.
-- El logout limpia el estado local incluso si falla la operación remota.
-- Los guards limitan la navegación de la interfaz, pero no sustituyen la autorización del backend. La autorización efectiva debe aplicarse en Spring Security.
-- Las opciones de navegación que aún no tienen funcionalidad se presentan deshabilitadas, sin crear rutas ficticias.
+| Área | Ubicación | Responsabilidad |
+| --- | --- | --- |
+| Presentación | `features/`, `shared/components/` | Páginas y componentes standalone, interacción con el usuario, formularios y estados visuales. Las páginas delegan las consultas y acciones en casos de uso. |
+| Aplicación | `application/use-cases/`, `application/ports/` | Coordina operaciones de la aplicación y declara puertos para dependencias como el token o el estado de sesión. |
+| Dominio | `domain/entities/`, `domain/models/`, `domain/enums/`, `domain/repositories/` | Define los tipos y contratos centrales del frontend sin acoplarlos a los DTO HTTP. |
+| Infraestructura | `infrastructure/` | Implementa repositorios HTTP, DTOs, mappers, configuración de endpoints, interceptor y almacenamiento del token en memoria. |
+| Integración Angular | `core/auth/`, `app.config.ts`, `app.routes.ts` | Conecta las piezas mediante DI, configura navegación, sesión, guards y carga diferida de páginas. |
 
-No hay renovación automática del token ni restauración de sesión al recargar. Los despliegues deben usar HTTPS y el backend debe validar los JWT.
+### Flujo de una consulta
+
+```mermaid
+flowchart LR
+    UI["Página o componente Angular"] --> UC["Caso de uso"]
+    UC --> PORT["Puerto de repositorio"]
+    PORT -. implementación enlazada por DI .-> ADAPTER["Adaptador HTTP"]
+    ADAPTER --> HTTP["HttpClient / API Spring Boot"]
+    HTTP --> DTO["Respuesta DTO"]
+    DTO --> MAPPER["Mapper y validación"]
+    MAPPER --> MODEL["Modelo del frontend"]
+    MODEL --> UI
+```
+
+`app.config.ts` actúa como punto de composición: asocia los puertos con sus adaptadores HTTP y configura los casos de uso. Por ejemplo, las páginas solicitan listados mediante casos de uso; no necesitan conocer las URLs ni interpretar directamente el JSON del backend.
+
+### Fortalezas de esta estructura
+
+- **Las funcionalidades son fáciles de localizar.** El código de cada área de producto vive cerca de sus páginas y rutas, una organización familiar para equipos Angular.
+- **La UI no concentra la integración con la API.** Los casos de uso y repositorios separan la interacción de pantalla del transporte HTTP, lo que reduce lógica duplicada en componentes.
+- **Los cambios de contrato quedan contenidos.** Los DTOs y mappers adaptan y validan respuestas externas antes de convertirlas a los modelos que usa la aplicación.
+- **Las dependencias se pueden sustituir en pruebas.** Los puertos permiten probar casos de uso con implementaciones falsas, y los adaptadores HTTP se prueban por separado.
+- **Se aprovecha Angular en vez de ocultarlo.** Router, componentes standalone e inyección de dependencias resuelven navegación, composición y ciclo de vida con las herramientas habituales del framework.
+- **La carga diferida limita el trabajo inicial del navegador.** Las rutas pueden cargar páginas bajo demanda y mantener separadas las entradas por rol.
+- **El nivel de abstracción es proporcional al frontend.** Hay límites útiles para mantener y probar el código, sin exigir que cada componente, formulario o servicio se modele como una capa empresarial independiente.
+
+### Límites y decisiones conscientes
+
+- Tener carpetas llamadas `domain`, `application` o `infrastructure` no convierte por sí solo el proyecto en Clean Architecture. La arquitectura depende de las dependencias y responsabilidades reales.
+- Los casos de uso no dependen directamente de Angular, pero sí usan RxJS para representar operaciones asíncronas.
+- La composición de dependencias, guards, navegación y sesión está integrada con Angular; por tanto, el framework no queda completamente fuera de los límites internos.
+- El dominio del frontend es ligero porque buena parte de las reglas y la autorización pertenecen al backend Spring Boot. No se busca duplicar su lógica de negocio en el navegador.
+- Los guards controlan la navegación y la experiencia de usuario, pero la autorización efectiva y el filtrado de datos deben aplicarse en Spring Security.
+
+Esta elección prioriza claridad, pruebas y facilidad de evolución sin forzar una arquitectura más rígida de la que necesita una SPA. Si la lógica de negocio crece, se pueden endurecer los límites gradualmente —por ejemplo, moviendo reglas estables a casos de uso o al dominio— sin rehacer toda la estructura.
+
+### Navegación y autenticación
+
+Las páginas se cargan de forma diferida con `loadComponent`. El dashboard compartido sirve como carcasa por rol y el componente de dispositivos del cliente mantiene esa consulta y presentación en su funcionalidad. En un login satisfactorio, el token y el rol se guardan en memoria. `RoleNavigationService` dirige a `/admin/dashboard`, `/employee/dashboard` o `/client/dashboard`; el rol `CLIENTE` del backend se normaliza a `CLIENT` y los roles desconocidos se rechazan.
+
+Los contratos actuales no incluyen endpoints confirmados para todos los detalles ni paginación. Algunas pantallas obtienen el detalle a partir de los listados; antes de escalar esos datos, conviene acordar endpoints de detalle, paginación y búsqueda con el backend.
+
+## Gestión de usuario y autenticación
+
+### Flujo actual
+
+1. El usuario hace login con email y contraseña.
+2. El backend devuelve un JWT y el rol del usuario.
+3. La aplicación guarda el token y el rol en memoria.
+4. El interceptor añade el header `Authorization: Bearer ...` a llamadas autorizadas.
+5. El guard de navegación redirige según el rol.
+
+### Roles soportados
+
+```ts
+ADMIN
+EMPLOYEE
+CLIENT
+```
+
+La app normaliza el valor del backend `CLIENTE` a `CLIENT` para unificar la lógica de UI.
+
+### Roles y rutas
+
+| Rol | Ruta destino |
+| --- | --- |
+| ADMIN | `/admin/dashboard` |
+| EMPLOYEE | `/employee/dashboard` |
+| CLIENT | `/client/dashboard` |
+
+### Reglas importantes
+
+- El token no se guarda en `localStorage` ni `sessionStorage`.
+- La sesión se mantiene en memoria durante la navegación.
+- Al recargar la página, el usuario debe volver a autenticarse.
+- Los guards solo controlan la navegación; la seguridad real debe estar en Spring Security.
+
+## DTOs principales
+
+### Login
+
+```ts
+LoginResponseDto {
+  token: string;
+  role: Role;
+}
+```
+
+### Registro
+
+Se usa un DTO con campos como:
+
+```ts
+email
+password
+nombre
+apellidos
+direccion
+fechaNacimiento
+telefono
+telefonoEmpresa?
+```
+
+### Perfil de usuario
+
+```ts
+PerfilDto {
+  nombre
+  apellidos
+  email
+  telefono
+  direccion
+  fechaNacimiento
+  rol
+}
+```
+
+### Cliente
+
+```ts
+DetalleClienteDto {
+  numeroCliente
+  nombre
+  apellidos
+  fechaNacimiento
+  telefono
+  telefonoEmpresa
+  direccion
+  dispositivos
+}
+```
+
+### Empleado
+
+```ts
+DetalleEmpleadoDto {
+  numeroEmpleado
+  nombre
+  apellidos
+  email
+  telefono
+  roles
+  operacion
+}
+```
+
+### Dispositivo
+
+```ts
+DispositivoDetalleDto {
+  numeroDispositivo
+  tipo
+  marca
+  modelo
+  numSerie
+  descripcion
+  fechaRegistro
+  idCliente
+  nombreCliente
+}
+```
+
+> Nota: el contrato de dispositivo no incluye estado explícito. La interfaz lo deja pendiente de confirmación con el backend.
+
+### Orden de trabajo
+
+```ts
+OrdenTrabajoDto {
+  numeroOrden
+  descripcion
+  cliente
+  empleado
+  dispositivo
+  operaciones
+}
+```
+
+## Reglas de negocio y observaciones
+
+- El backend es la fuente de verdad para permisos, validaciones y alcance de datos.
+- Los guards del frontend ayudan a la navegación, pero no sostienen seguridad real.
+- Algunas pantallas resuelven detalles desde la propia lista, porque aún no hay endpoint específico de detalle confirmado.
+- Las rutas y contratos están diseñados para ser fácilmente ajustables si el backend cambia el payload o la nomenclatura.
 
 ## Pruebas
 
-Las pruebas están configuradas mediante el builder unitario de Angular, Vitest y jsdom. Para ejecutarlas:
+La aplicación incluye pruebas unitarias para:
+
+- formularios de login y registro,
+- validaciones de roles,
+- interceptor HTTP,
+- navegación por rol,
+- adaptadores HTTP de clientes, empleados y órdenes,
+- servicios de sesión y autenticación.
+
+Ejecutar:
 
 ```bash
 pnpm test
 ```
 
-Para una ejecución puntual que finalice al terminar:
+## Limitaciones actuales
 
-```bash
-pnpm test -- --watch=false
-```
+- El backend real debe confirmar la URL exacta de cada endpoint.
+- Algunos endpoints aún están marcados como pendientes de validación.
+- El logout no está configurado aún.
+- El control de sesión se mantiene en memoria, no en almacenamiento persistente.
 
-La suite existente cubre:
+## Siguientes pasos recomendados
 
-- Renderizado básico de la aplicación.
-- Validaciones y comportamiento de formularios de login y registro.
-- Casos de uso de login, registro y logout.
-- Traducción de DTO/perfil y normalización de roles, incluidos valores desconocidos.
-- Configuración y validación de endpoints.
-- Adaptador HTTP de autenticación.
-- Adaptadores HTTP de clientes, empleados y órdenes de trabajo, con validación de contratos JSON.
-- Servicio de autenticación y limpieza de sesión.
-- Interceptor, guards y navegación por rol.
-
-## Estilos
-
-Los estilos globales y las variables de diseño están en `src/styles.css`; los estilos específicos se mantienen junto a sus componentes. La interfaz incluye reglas responsive. No se requiere configuración ni dependencia de Tailwind.
+1. Confirmar los endpoints reales con Spring Boot.
+2. Verificar los DTOs de cliente, empleado, dispositivo y orden.
+3. Ajustar la configuración de `environment.ts` y `environment.production.ts`.
+4. Validar el flujo completo desde login hasta acceso a rutas y datos protegidos.

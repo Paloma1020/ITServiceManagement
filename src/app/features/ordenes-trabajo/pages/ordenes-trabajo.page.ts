@@ -1,11 +1,11 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { ListOrdenesTrabajoUseCase } from '../../../application/use-cases/ordenes-trabajo/list-ordenes-trabajo.use-case';
 import { AuthService } from '../../../core/auth/services/auth.service';
 import { SessionService } from '../../../core/auth/services/session.service';
 import { OrdenTrabajo } from '../../../domain/entities/ordenTrabajo';
 import { UserRole } from '../../../domain/enums/user-role';
-import { OrdenesTrabajoRepository } from '../../../domain/repositories/ordenes-trabajo.repository';
 
 @Component({
   standalone: true,
@@ -300,7 +300,7 @@ export class OrdenesTrabajoPage implements OnInit {
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
   private readonly session = inject(SessionService);
-  private readonly repository = inject(OrdenesTrabajoRepository);
+  private readonly listOrders = inject(ListOrdenesTrabajoUseCase);
 
   readonly profile = this.session.profile;
   readonly orders = signal<OrdenTrabajo[]>([]);
@@ -308,7 +308,9 @@ export class OrdenesTrabajoPage implements OnInit {
   readonly loading = signal(false);
   readonly logoutLoading = signal(false);
   readonly error = signal('');
-  readonly numeroOrden = this.route.snapshot.paramMap.get('numeroOrden');
+  get numeroOrden(): string | null {
+    return this.route.snapshot.paramMap.get('numeroOrden');
+  }
 
   get selectedOrder(): OrdenTrabajo | undefined {
     return this.orders().find((order) => order.numeroOrden === this.numeroOrden);
@@ -371,7 +373,7 @@ export class OrdenesTrabajoPage implements OnInit {
     this.loading.set(true);
     this.error.set('');
     try {
-      this.orders.set(await firstValueFrom(this.repository.getAll()));
+      this.orders.set(await firstValueFrom(this.listOrders.execute()));
     } catch (error: unknown) {
       this.error.set(
         error instanceof Error ? error.message : 'No se pudieron cargar las órdenes de trabajo.',

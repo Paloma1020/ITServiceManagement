@@ -1,12 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { LoginUseCase } from '../../../application/use-cases/login.use-case';
-import { LogoutUseCase } from '../../../application/use-cases/logout.use-case';
-import { RegisterUseCase } from '../../../application/use-cases/register.use-case';
+import { AccessTokenPort } from '../../../application/ports/access-token.port';
+import { LoginUseCase } from '../../../application/use-cases/auth/login.use-case';
+import { LogoutUseCase } from '../../../application/use-cases/auth/logout.use-case';
+import { RegisterUseCase } from '../../../application/use-cases/auth/register.use-case';
 import { UserRole } from '../../../domain/enums/user-role';
 import { SessionService } from './session.service';
-import { TokenService } from './token.service';
+import { TokenService } from '../../../infrastructure/security/token.service';
 import { AuthService } from './auth.service';
 
 describe('AuthService', () => {
@@ -25,6 +26,7 @@ describe('AuthService', () => {
     vi.clearAllMocks();
     TestBed.configureTestingModule({
       providers: [
+        { provide: AccessTokenPort, useExisting: TokenService },
         { provide: LoginUseCase, useValue: login },
         { provide: RegisterUseCase, useValue: register },
         { provide: LogoutUseCase, useValue: logout },
@@ -35,7 +37,7 @@ describe('AuthService', () => {
   it('stores the returned token and role without requiring a profile endpoint', async () => {
     const auth = TestBed.inject(AuthService);
     await auth.login({ email: 'ana@example.com', password: 'private' });
-    expect(TestBed.inject(TokenService).token()).toBe('jwt');
+    expect(TestBed.inject(TokenService).get()).toBe('jwt');
     expect(TestBed.inject(SessionService).role()).toBe(UserRole.CLIENT);
     expect(login.execute).toHaveBeenCalledOnce();
     expect(TestBed.inject(SessionService).profile()).toBeNull();
@@ -51,7 +53,7 @@ describe('AuthService', () => {
       TestBed.inject(AuthService).login({ email: 'ana@example.com', password: 'wrong' }),
     ).rejects.toThrow('invalid credentials');
 
-    expect(token.token()).toBeNull();
+    expect(token.get()).toBeNull();
     expect(TestBed.inject(SessionService).profile()).toBeNull();
     expect(TestBed.inject(SessionService).role()).toBeNull();
   });
@@ -61,7 +63,7 @@ describe('AuthService', () => {
     token.set('jwt');
     TestBed.inject(SessionService).setProfile(profile);
     await TestBed.inject(AuthService).logout();
-    expect(token.token()).toBeNull();
+    expect(token.get()).toBeNull();
     expect(TestBed.inject(SessionService).profile()).toBeNull();
     expect(TestBed.inject(SessionService).role()).toBeNull();
   });

@@ -1,8 +1,8 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { ListEmpleadosUseCase } from '../../../application/use-cases/empleados/list-empleados.use-case';
 import { Empleado } from '../../../domain/entities/empleado';
-import { EmpleadosRepository } from '../../../domain/repositories/empleados.repository';
 import { AuthService } from '../../../core/auth/services/auth.service';
 import { SessionService } from '../../../core/auth/services/session.service';
 
@@ -254,7 +254,7 @@ export class EmpleadosPage implements OnInit {
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
   private readonly session = inject(SessionService);
-  private readonly empleadosRepository = inject(EmpleadosRepository);
+  private readonly listEmpleados = inject(ListEmpleadosUseCase);
 
   readonly profile = this.session.profile;
   readonly employees = signal<Empleado[]>([]);
@@ -262,7 +262,9 @@ export class EmpleadosPage implements OnInit {
   readonly loading = signal(false);
   readonly logoutLoading = signal(false);
   readonly error = signal('');
-  readonly numeroEmpleado = this.route.snapshot.paramMap.get('numeroEmpleado');
+  get numeroEmpleado(): string | null {
+    return this.route.snapshot.paramMap.get('numeroEmpleado');
+  }
 
   get selectedEmployee(): Empleado | undefined {
     return this.employees().find((employee) => employee.numeroEmpleado === this.numeroEmpleado);
@@ -296,7 +298,7 @@ export class EmpleadosPage implements OnInit {
     this.loading.set(true);
     this.error.set('');
     try {
-      this.employees.set(await firstValueFrom(this.empleadosRepository.getAll()));
+      this.employees.set(await firstValueFrom(this.listEmpleados.execute()));
     } catch (error: unknown) {
       this.error.set(
         error instanceof Error ? error.message : 'No se pudo cargar el listado de empleados.',

@@ -49,7 +49,7 @@ export const routes: Routes = [
   {
     path: 'ordenes-trabajo/:numeroOrden',
     loadComponent: () =>
-      import('./shared/components/ordenes-trabajo/ordenes-trabajo.page').then(
+      import('./features/ordenes-trabajo/pages/ordenes-trabajo.page').then(
         (page) => page.OrdenesTrabajoPage,
       ),
     canActivate: [authGuard, roleGuard],
@@ -58,7 +58,7 @@ export const routes: Routes = [
   {
     path: 'ordenes-trabajo',
     loadComponent: () =>
-      import('./shared/components/ordenes-trabajo/ordenes-trabajo.page').then(
+      import('./features/ordenes-trabajo/pages/ordenes-trabajo.page').then(
         (page) => page.OrdenesTrabajoPage,
       ),
     canActivate: [authGuard, roleGuard],
@@ -67,14 +67,14 @@ export const routes: Routes = [
   {
     path: 'clientes/listaclientes/:numeroCliente',
     loadComponent: () =>
-      import('./shared/components/clientes/clientes.page').then((page) => page.ClientesPage),
+      import('./features/clientes/pages/clientes.page').then((page) => page.ClientesPage),
     canActivate: [authGuard, roleGuard],
     data: { roles: [UserRole.ADMIN, UserRole.EMPLOYEE] },
   },
   {
     path: 'clientes/listaclientes',
     loadComponent: () =>
-      import('./shared/components/clientes/clientes.page').then((page) => page.ClientesPage),
+      import('./features/clientes/pages/clientes.page').then((page) => page.ClientesPage),
     canActivate: [authGuard, roleGuard],
     data: { roles: [UserRole.ADMIN, UserRole.EMPLOYEE] },
   },

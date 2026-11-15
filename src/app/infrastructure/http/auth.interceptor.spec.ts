@@ -3,21 +3,24 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { AuthService } from '../services/auth.service';
+import { AccessTokenPort } from '../../application/ports/access-token.port';
+import { SessionStatePort } from '../../application/ports/session-state.port';
+import { SessionService } from '../../core/auth/services/session.service';
+import { UserRole } from '../../domain/enums/user-role';
 import { authInterceptor } from './auth.interceptor';
-import { TokenService } from '../services/token.service';
-import { API_CONFIG } from '../../../infrastructure/http/api.config';
+import { TokenService } from '../security/token.service';
+import { API_CONFIG } from './api.config';
 
 describe('authInterceptor', () => {
-  const clearLocalSession = vi.fn();
   const navigateByUrl = vi.fn();
 
   beforeEach(() => {
     vi.clearAllMocks();
     TestBed.configureTestingModule({
       providers: [
-        { provide: AuthService, useValue: { clearLocalSession } },
         { provide: Router, useValue: { navigateByUrl } },
+        { provide: AccessTokenPort, useExisting: TokenService },
+        { provide: SessionStatePort, useExisting: SessionService },
         { provide: API_CONFIG, useValue: { baseUrl: 'https://api.example.test/v1' } },
       ],
     });
@@ -36,14 +39,30 @@ describe('authInterceptor', () => {
     expect(outgoing?.headers.get('Authorization')).toBe('Bearer jwt-value');
   });
 
-  it('clears local session and redirects after a 401', () => {
+  it('does not attach the bearer token to requests outside the configured API', () => {
+    TestBed.inject(TokenService).set('jwt-value');
+    let outgoing: HttpRequest<unknown> | undefined;
+    TestBed.runInInjectionContext(() =>
+      authInterceptor(new HttpRequest('GET', 'https://other.example.test/resource'), (request) => {
+        outgoing = request;
+        return throwError(() => new Error('stop'));
+      }),
+    ).subscribe({ error: () => undefined });
+
+    expect(outgoing?.headers.has('Authorization')).toBe(false);
+  });
+
+  it('clears token and session and redirects after a 401', () => {
+    TestBed.inject(TokenService).set('jwt-value');
+    TestBed.inject(SessionService).setRole(UserRole.ADMIN);
     TestBed.runInInjectionContext(() =>
       authInterceptor(new HttpRequest('GET', 'https://api.example.test/v1/resource'), () =>
         throwError(() => new HttpErrorResponse({ status: 401 })),
       ),
     ).subscribe({ error: () => undefined });
 
-    expect(clearLocalSession).toHaveBeenCalledOnce();
+    expect(TestBed.inject(TokenService).get()).toBeNull();
+    expect(TestBed.inject(SessionService).role()).toBeNull();
     expect(navigateByUrl).toHaveBeenCalledWith('/login');
   });
 });

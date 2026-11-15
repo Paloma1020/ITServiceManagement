@@ -12,13 +12,15 @@ Este documento resume las decisiones técnicas y los cambios realizados en Bitca
 
 ## Arquitectura
 
-Se organizó la aplicación por responsabilidades, manteniendo una estructura reducida:
+La aplicación es una SPA frontend monolítica con arquitectura hexagonal pragmática: casos de uso independientes de Angular, puertos de aplicación/dominio y adaptadores concretos en infraestructura y presentación.
 
-- `src/app/domain/`: roles, perfil, datos de autenticación y contrato `AuthRepository`.
-- `src/app/application/use-cases/`: casos de uso de login, registro, logout y consulta del usuario actual.
-- `src/app/infrastructure/`: DTO de perfil, mapper de roles y adaptador HTTP.
-- `src/app/core/auth/`: token en memoria, sesión, servicio de autenticación, interceptor y guards.
-- `src/app/features/`: páginas standalone y paneles por rol.
+- `src/app/domain/`: entidades, modelos, enums y puertos de repositorio; no depende de Angular.
+- `src/app/application/ports/`: puertos para estado de sesión y acceso al token.
+- `src/app/application/use-cases/`: casos de uso puros, agrupados por funcionalidad; no dependen de Angular.
+- `src/app/infrastructure/`: DTO, mappers, adaptadores HTTP, interceptor y almacenamiento del token.
+- `src/app/core/auth/`: estado de sesión, fachada de autenticación y guards de navegación.
+- `src/app/features/`: páginas standalone organizadas por funcionalidad.
+- `src/app/app.config.ts`: composición de adaptadores HTTP y puertos, además de proveedores de los casos de uso.
 
 Las rutas cargan páginas de forma diferida con `loadComponent`. Los paneles tienen entradas independientes para ADMIN, EMPLOYEE y CLIENT, y componen una vista común configurable con su título y menú.
 
@@ -34,11 +36,13 @@ Las rutas cargan páginas de forma diferida con `loadComponent`. Los paneles tie
 ## Autenticación y autorización
 
 - `TokenService` mantiene el JWT en memoria; no se persiste en `localStorage` ni `sessionStorage`.
+- `AccessTokenPort` y `SessionStatePort` abstraen el acceso al token y la limpieza del estado para que interceptor y fachada no dependan de implementaciones concretas.
 - `SessionService` conserva el perfil solo durante la sesión en memoria. Tras recargar la página se requiere iniciar sesión otra vez; no hay recuperación ni renovación automática.
 - `AuthService` obtiene token y rol de `LoginResponseDto` durante el login; guarda JWT y rol en memoria. No requiere el endpoint de perfil para autenticarse ni decidir la vista.
 - `LoginPage` usa `RoleNavigationService` para navegar a Admin, Employee o Client según el rol devuelto por el login.
 - El interceptor añade el header `Authorization: Bearer …` solo a solicitudes del origen y prefijo de ruta configurados como API. No debe adjuntar el JWT a peticiones de otros orígenes.
 - El interceptor gestiona respuestas 401 y 403; los errores continúan propagándose para que la interfaz pueda mostrarlos.
+- El interceptor único está en `src/app/infrastructure/http/auth.interceptor.ts`; los guards únicos están en `src/app/core/auth/guards/auth.guards.ts`.
 - `authGuard` exige token y rol en memoria; `roleGuard` compara el rol de login con el requerido por la ruta, sin depender del perfil.
 - La autorización real es responsabilidad de Spring Security. Los guards solo controlan la navegación de la interfaz.
 - El backend usa `CLIENTE`; el frontend normaliza ese valor a `UserRole.CLIENT`. Roles no reconocidos generan un error y no habilitan acceso.
@@ -61,18 +65,22 @@ La configuración central está en `src/app/infrastructure/http/api.config.ts`. 
 - API base: `http://localhost:8080`.
 - Login: `/auth/login`, método POST y respuesta JSON `{ token, role }`.
 - Registro: `/auth/register`, método POST.
+- Clientes: `/cliente/listaclientes`, método GET; confirmar con backend.
+- Dispositivos del cliente actual: `/dispositivo/misdispositivos`, método GET; confirmar con backend.
+- Empleados: `/empleado/listarempleados`, método GET; confirmar con backend.
+- Órdenes de trabajo: `/ordenTrabajo/listarordentrabajo`, método GET; confirmar con backend.
 - Perfil actual: `/perfil/actual`, método GET y respuesta JSON. El backend resuelve la identidad desde el token de la sesión; el frontend no envía un ID.
 - Logout sigue pendiente de configurar.
 
-La base, rutas y métodos de login/registro son valores configurables del frontend y deben confirmarse contra el backend. `GetCurrentUserUseCase.execute()` solicita el perfil sin ID; la página compartida de perfil lo invoca al abrirse, mantiene estado de carga y permite reintentar si falla. La petición usa el interceptor de autenticación; Spring Security debe derivar el usuario actual del principal autenticado. El perfil no bloquea autenticación ni la redirección por rol. No se implementó refresh token.
+La base URL se obtiene de `src/environments/environment.ts`; el build de producción sustituye el archivo por `environment.production.ts`, que contiene un marcador para el host real. Las rutas y métodos son valores iniciales que deben confirmarse contra el backend. `GetCurrentUserUseCase.execute()` solicita el perfil sin ID; la página compartida de perfil lo invoca al abrirse, mantiene estado de carga y permite reintentar si falla. La petición usa el interceptor de autenticación; Spring Security debe derivar el usuario actual del principal autenticado. El perfil no bloquea autenticación ni la redirección por rol. No se implementó refresh token.
 
 - Debajo de los datos del perfil se muestran los botones “Cambiar contraseña” y “Actualizar datos”. Se dejan deshabilitados y marcados “Disponible próximamente” hasta implementar sus respectivos flujos; no ejecutan acciones.
 
-`configuredEndpoint` une rutas relativas al API base y conserva el prefijo de ruta de esa base. Acepta rutas con o sin barra inicial y parámetros query, pero valida esquema HTTP(S), método, marcadores pendientes y evita rutas que escapen del prefijo o URL de endpoint hacia otros orígenes.
+`endpointUrl` une rutas relativas al API base y conserva su prefijo de ruta. Acepta rutas con o sin barra inicial y parámetros query; valida esquema HTTP(S), método y marcadores pendientes, y rechaza URLs de endpoint absolutas, credenciales en la base y rutas que escapen del prefijo o cambien de origen.
 
 ## Listado compartido de clientes
 
-- Se añadió la página standalone `src/app/shared/components/clientes/clientes.page.ts`, accesible en `/clientes/listaclientes` y enlazada desde los paneles de ADMIN y EMPLOYEE.
+- Se añadió la página standalone `src/app/features/clientes/pages/clientes.page.ts`, accesible en `/clientes/listaclientes` y enlazada desde los paneles de ADMIN y EMPLOYEE.
 - El detalle se abre en `/clientes/listaclientes/:numeroCliente`; la ruta exige autenticación y admite únicamente `UserRole.ADMIN` y `UserRole.EMPLOYEE`.
 - La tabla tiene las columnas Cliente, Número cliente, Email y Dispositivos. El nombre enlaza con el detalle y la columna Dispositivos muestra solo el número asociado.
 - El detalle muestra los datos personales del cliente y todos sus dispositivos, con número, tipo, marca, modelo, número de serie, fecha de registro y descripción.
@@ -82,6 +90,7 @@ La base, rutas y métodos de login/registro son valores configurables del fronte
 - Se añadió el contrato de dominio `ClientesRepository` y el adaptador `ClientesHttpRepository`, registrado en `app.config.ts`. El mapper valida la lista y los dispositivos del JSON, conserva las fechas `LocalDate` como texto ISO (`yyyy-MM-dd`) y valida las fechas antes de convertirlas al dominio.
 - El DTO de cliente del punto 8 usa `numeroCliente` y los datos personales `nombre`, `apellidos`, `fechaNacimiento`, `telefono`, `telefonoEmpresa`, `direccion` y `dispositivos`. No se espera un `id` numérico ni `usuarioId`.
 - Se añadieron pruebas del adaptador HTTP y del permiso multirol; se actualizaron el README y los enlaces de navegación de los paneles. No se añadieron dependencias.
+- Las páginas de clientes, empleados, órdenes y dashboard cliente invocan casos de uso de aplicación, no repositorios directamente. Los detalles aún se derivan de las listas porque el contrato backend no confirma endpoints por identificador.
 - El DTO puede enviar campos opcionales, como `telefonoEmpresa`, con valor `null`. El adaptador acepta `null` en los datos opcionales de cliente y dispositivo y los omite al mapearlos al modelo frontend; la prueba cubre la respuesta real donde `telefonoEmpresa` es `null`.
 
 ## Listado de empleados para administración
@@ -97,16 +106,21 @@ La base, rutas y métodos de login/registro son valores configurables del fronte
 ## Órdenes de trabajo
 
 - `OrdenesTrabajoPage` lista y permite abrir `/ordenes-trabajo/:numeroOrden`; muestra en un mismo bloque la orden, el empleado asignado, el dispositivo y sus operaciones.
-- ADMIN y EMPLOYEE pueden acceder a la interfaz. El endpoint configurado como marcador `[WORK_ORDERS_ENDPOINT]` debe devolver todas las órdenes a ADMIN y solo las asignadas al empleado autenticado a EMPLOYEE, derivando el usuario del JWT en Spring Security. El frontend no filtra por identificadores de perfil ni sustituye la autorización del backend.
+- ADMIN y EMPLOYEE pueden acceder a la interfaz. `ApiConfig.workOrders` inicia con `GET /ordenTrabajo/listarordentrabajo`, pendiente de confirmar. El endpoint debe devolver todas las órdenes a ADMIN y solo las asignadas al empleado autenticado a EMPLOYEE, derivando el usuario del JWT en Spring Security. El frontend no filtra por identificadores de perfil ni sustituye la autorización del backend.
 - La lista tiene búsqueda local por número y descripción de orden, cliente, empleado, dispositivo y operaciones; ignora mayúsculas y diacríticos.
 
 ## Dispositivos del cliente
 
-- En `src/app/shared/components/dashboard/dashboard.page.ts`, el dashboard CLIENT no muestra el encabezado «Tu espacio de trabajo» ni las tarjetas de ADMIN/EMPLOYEE. En su lugar presenta los dispositivos asignados al cliente autenticado, con estados de carga, error/reintento y lista vacía.
+- `src/app/shared/components/dashboard/dashboard.page.ts` es la carcasa compartida por rol: CLIENT no muestra el encabezado «Tu espacio de trabajo» ni las tarjetas de ADMIN/EMPLOYEE. `src/app/features/client/components/client-devices.component.ts` carga y presenta los dispositivos asignados, con estados de carga, error/reintento y lista vacía.
 - Las tarjetas usan los campos de `DispositivoDetalleDto` del punto 8 de `PROMPT.md`: número, tipo, marca, modelo, número de serie, descripción, fecha de registro e información de cliente.
 - `DispositivosRepository.getAssignedToCurrentClient()` y `DispositivosHttpRepository` consultan la lista sin recibir un ID de cliente. La autorización del alcance debe identificar al cliente desde el JWT en Spring Security.
 - El DTO del punto 8 no incluye estado de dispositivo; no se debe inventar ni derivar ese estado de la orden de trabajo. La interfaz indica que queda pendiente de confirmar con el backend.
-- La URL y método del endpoint requieren confirmación. `ApiConfig.clientDevices` está actualmente configurado como `GET /cliente/vercliente/{id}`, pero el repositorio no sustituye `{id}` ni envía un ID. Esta ruta no es compatible con la llamada actual hasta confirmar que el backend ignora esa variable y resuelve el cliente autenticado, o acordar una ruta sin ID. No presentar esa configuración como integración funcional confirmada.
+- `ApiConfig.clientDevices` inicia con `GET /dispositivo/misdispositivos`, pendiente de confirmar con Spring Boot. La operación no recibe ni envía un ID de cliente; el backend debe resolver al cliente desde el JWT y filtrarf los dispositivos asignados.
+
+## Configuración y validación TypeScript
+
+- La base URL está en `src/environments/environment.ts`; el build de producción reemplaza el archivo por `environment.production.ts`, que exige configurar el host real antes de desplegar.
+- `tsconfig.json` habilita `strict` y `strictTemplates`; `pnpm check` ejecuta build y pruebas.
 
 ## Ajuste de `tsconfig.spec.json`
 
@@ -127,6 +141,8 @@ Se añadieron pruebas para:
 - Delegación de login, registro y logout a sus casos de uso.
 - Flujo principal de `AuthService`, incluyendo persistencia en memoria del rol recibido con el token y limpieza de sesión previa si falla el login.
 - Header del interceptor y respuesta a 401.
+- Delegación de los casos de uso de consulta de clientes, empleados, órdenes y dispositivos al puerto correspondiente.
+- Estados de carga, error/reintento y lista vacía de los dispositivos del cliente.
 - Guards de autenticación y rol.
 - Rutas de destino por rol.
 - Validaciones de formularios.
@@ -135,7 +151,7 @@ Se actualizó la prueba de `App` para verificar el `router-outlet` en vez del co
 
 ## Documentación y dependencias
 
-- Se actualizó `README.md` con estructura, comandos pnpm, seguridad de sesión, configuración pendiente y cómo extender los roles y páginas.
+- Se actualizaron `README.md` y este registro con la arquitectura hexagonal, los casos de uso por funcionalidad, los puertos, la configuración por entorno y los límites de los contratos pendientes.
 - No se añadieron paquetes. Las dependencias existentes y el lockfile se mantuvieron.
 - No se utilizó Tailwind, un proveedor de fuentes externo ni servicios de pago.
 

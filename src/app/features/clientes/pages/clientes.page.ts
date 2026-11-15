@@ -1,9 +1,9 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { ListClientesUseCase } from '../../../application/use-cases/clientes/list-clientes.use-case';
 import { Cliente } from '../../../domain/entities/cliente';
 import { UserRole } from '../../../domain/enums/user-role';
-import { ClientesRepository } from '../../../domain/repositories/clientes.repository';
 import { AuthService } from '../../../core/auth/services/auth.service';
 import { SessionService } from '../../../core/auth/services/session.service';
 
@@ -277,7 +277,7 @@ export class ClientesPage implements OnInit {
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
   private readonly session = inject(SessionService);
-  private readonly clientesRepository = inject(ClientesRepository);
+  private readonly listClientes = inject(ListClientesUseCase);
 
   readonly profile = this.session.profile;
   readonly clients = signal<Cliente[]>([]);
@@ -285,7 +285,9 @@ export class ClientesPage implements OnInit {
   readonly loading = signal(false);
   readonly logoutLoading = signal(false);
   readonly error = signal('');
-  readonly numeroCliente = this.route.snapshot.paramMap.get('numeroCliente');
+  get numeroCliente(): string | null {
+    return this.route.snapshot.paramMap.get('numeroCliente');
+  }
 
   get selectedClient(): Cliente | undefined {
     return this.clients().find((client) => client.numeroCliente === this.numeroCliente);
@@ -327,7 +329,7 @@ export class ClientesPage implements OnInit {
     this.loading.set(true);
     this.error.set('');
     try {
-      this.clients.set(await firstValueFrom(this.clientesRepository.getAll()));
+      this.clients.set(await firstValueFrom(this.listClientes.execute()));
     } catch (error: unknown) {
       this.error.set(
         error instanceof Error ? error.message : 'No se pudo cargar el listado de clientes.',

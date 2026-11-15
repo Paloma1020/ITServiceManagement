@@ -1,13 +1,10 @@
-import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { AuthRepository } from '../../domain/repositories/auth.repository';
-import { UserRole } from '../../domain/enums/user-role';
-import { SessionService } from '../../core/auth/services/session.service';
+import { UserRole } from '../../../domain/enums/user-role';
+import { GetCurrentUserUseCase } from './get-current-user.use-case';
 import { LoginUseCase } from './login.use-case';
 import { LogoutUseCase } from './logout.use-case';
 import { RegisterUseCase } from './register.use-case';
-import { GetCurrentUserUseCase } from './get-current-user.use-case';
 
 describe('Authentication use cases', () => {
   const repository = {
@@ -19,18 +16,17 @@ describe('Authentication use cases', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    TestBed.configureTestingModule({
-      providers: [{ provide: AuthRepository, useValue: repository }],
-    });
   });
 
-  it('delegates login credentials to the repository', () => {
+  it('delegates login credentials and returns the repository result', async () => {
     const credentials = { email: 'ana@example.com', password: 'private' };
-    expect(TestBed.inject(LoginUseCase).execute(credentials)).toBeDefined();
+    await expect(
+      firstValueFrom(new LoginUseCase(repository).execute(credentials)),
+    ).resolves.toEqual({ token: 'jwt', role: UserRole.ADMIN });
     expect(repository.login).toHaveBeenCalledWith(credentials);
   });
 
-  it('delegates registration data to the repository', () => {
+  it('delegates registration data and returns the repository result', async () => {
     const registration = {
       email: 'ana@example.com',
       password: 'private',
@@ -40,16 +36,18 @@ describe('Authentication use cases', () => {
       fechaNacimiento: '1990-01-01',
       telefono: '600000000',
     };
-    expect(TestBed.inject(RegisterUseCase).execute(registration)).toBeDefined();
+    await expect(
+      firstValueFrom(new RegisterUseCase(repository).execute(registration)),
+    ).resolves.toBeUndefined();
     expect(repository.register).toHaveBeenCalledWith(registration);
   });
 
-  it('delegates logout to the repository', () => {
-    expect(TestBed.inject(LogoutUseCase).execute()).toBeDefined();
+  it('delegates logout and returns the repository result', async () => {
+    await expect(firstValueFrom(new LogoutUseCase(repository).execute())).resolves.toBeUndefined();
     expect(repository.logout).toHaveBeenCalledOnce();
   });
 
-  it('loads the current-user profile and saves it to the session', () => {
+  it('returns the current-user profile without mutating presentation session state', async () => {
     const profile = {
       email: 'ana@example.com',
       role: UserRole.ADMIN,
@@ -59,9 +57,10 @@ describe('Authentication use cases', () => {
     };
     repository.getCurrentUser.mockReturnValue(of(profile));
 
-    TestBed.inject(GetCurrentUserUseCase).execute().subscribe();
+    await expect(
+      firstValueFrom(new GetCurrentUserUseCase(repository).execute()),
+    ).resolves.toEqual(profile);
 
     expect(repository.getCurrentUser).toHaveBeenCalledOnce();
-    expect(TestBed.inject(SessionService).profile()).toEqual(profile);
   });
 });

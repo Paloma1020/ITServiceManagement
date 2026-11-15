@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { GetCurrentUserUseCase } from '../../../application/use-cases/get-current-user.use-case';
+import { GetCurrentUserUseCase } from '../../../application/use-cases/auth/get-current-user.use-case';
 import { AuthService } from '../../../core/auth/services/auth.service';
 import { SessionService } from '../../../core/auth/services/session.service';
 import { UserRole } from '../../../domain/enums/user-role';
@@ -140,7 +140,8 @@ export class ProfilePage implements OnInit {
     this.profileLoading.set(true);
     this.error.set('');
     try {
-      await firstValueFrom(this.getCurrentUser.execute());
+      const profile = await firstValueFrom(this.getCurrentUser.execute());
+      this.session.setProfile(profile);
     } catch (error: unknown) {
       this.error.set(error instanceof Error ? error.message : 'No se pudo cargar el perfil.');
     } finally {
