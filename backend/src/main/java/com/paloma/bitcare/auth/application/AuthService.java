@@ -1,6 +1,8 @@
 package com.paloma.bitcare.auth.application;
 
 import com.paloma.bitcare.auth.application.dto.*;
+import com.paloma.bitcare.auth.application.port.AuthRepositoryPort;
+import com.paloma.bitcare.cliente.application.port.ClienteRepositoryPort;
 import com.paloma.bitcare.common.exception.BadRequestException;
 import com.paloma.bitcare.common.exception.EmailAlreadyExistsException;
 import com.paloma.bitcare.common.exception.InvalidCredentialsException;
@@ -26,9 +28,8 @@ import java.time.LocalDate;
 @Service
 @RequiredArgsConstructor
 public class AuthService {
-    private final UsuarioRepository usuarioRepository;
-    private final ClienteRepository clienteRepository;
-    private final EmpleadoRepository empleadoRepository;
+    private final AuthRepositoryPort authRepositoryPort;
+    private final ClienteRepositoryPort clienteRepositoryPort;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
@@ -55,7 +56,7 @@ public class AuthService {
     }
     @Transactional
     public RegisterResponseDto register(RegisterRequestDto registerRequest){
-        if (usuarioRepository.findByEmail(registerRequest.email()).isPresent()) {
+        if (authRepositoryPort.findByEmail(registerRequest.email()).isPresent()) {
             throw new EmailAlreadyExistsException("El email ya está registrado");
         }
         Usuario usuario = new Usuario();
@@ -64,7 +65,7 @@ public class AuthService {
         usuario.setRoles(Role.CLIENTE);
         usuario.setEnabled(true);
         usuario.setDateRegister(LocalDate.now());
-        Usuario usuarioGuardado =  usuarioRepository.save(usuario);
+        Usuario usuarioGuardado =  authRepositoryPort.save(usuario);
 
         Cliente cliente = new Cliente();
         cliente.setNombre(registerRequest.nombre());
@@ -75,14 +76,14 @@ public class AuthService {
         cliente.setTelefonoEmpresa(registerRequest.telefonoEmpresa());
         cliente.setUsuario(usuarioGuardado);
 
-        clienteRepository.save(cliente);
+        clienteRepositoryPort.save(cliente);
 
         return new RegisterResponseDto("Usuario registrado correctamente");
 
     }
     // Cambiar la contraseña
     public void cambiarPassword(Long idUsuario, CambiarPasswordRequestDto dto){
-        Usuario usuario = usuarioRepository.findById(idUsuario)
+        Usuario usuario = authRepositoryPort.findById(idUsuario)
                 .orElseThrow(() -> new NotFoundException("Usuario no econtrado"));
 
         if(!passwordEncoder.matches(dto.getCurrentPassword(), usuario.getPassword())){
@@ -90,7 +91,7 @@ public class AuthService {
         }
 
         usuario.setPassword(passwordEncoder.encode(dto.getNewPassword()));
-        usuarioRepository.save(usuario);
+        authRepositoryPort.save(usuario);
     }
 
 

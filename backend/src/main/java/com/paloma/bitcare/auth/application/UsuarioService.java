@@ -1,8 +1,11 @@
 package com.paloma.bitcare.auth.application;
 
 import com.paloma.bitcare.auth.application.dto.PerfilDto;
+import com.paloma.bitcare.auth.application.port.AuthRepositoryPort;
+import com.paloma.bitcare.cliente.application.port.ClienteRepositoryPort;
 import com.paloma.bitcare.common.exception.NotFoundException;
 import com.paloma.bitcare.cliente.domain.model.Cliente;
+import com.paloma.bitcare.empleado.application.port.EmpleadoRepositoryPort;
 import com.paloma.bitcare.empleado.domain.model.Empleado;
 import com.paloma.bitcare.common.enums.Role;
 import com.paloma.bitcare.auth.domain.model.Usuario;
@@ -15,15 +18,15 @@ import org.springframework.stereotype.Service;
 @Service
 public class UsuarioService {
     @Autowired
-    private UsuarioRepository usuarioRepository;
+    private AuthRepositoryPort authRepositoryPort;
     @Autowired
-    private ClienteRepository clienteRepository;
+    private ClienteRepositoryPort clienteRepositoryPort;
     @Autowired
-    private EmpleadoRepository empleadoRepository;
+    private EmpleadoRepositoryPort empleadoRepositoryPort;
 
     // Ver perfil
     public PerfilDto obtenerPerfilActual(String email){
-        Usuario usuario = usuarioRepository.findByEmail(email)
+        Usuario usuario = authRepositoryPort.findByEmail(email)
                 .orElseThrow(() -> new NotFoundException("Usuario no encontrado"));
 
         PerfilDto dto = new PerfilDto();
@@ -32,7 +35,7 @@ public class UsuarioService {
 
         switch (usuario.getRoles()){
             case Role.CLIENTE:
-                Cliente cliente = clienteRepository.findById(usuario.getId())
+                Cliente cliente = clienteRepositoryPort.findById(usuario.getId())
                         .orElseThrow(() -> new NotFoundException("Datos de cliente no encontrados"));
                 dto.setNombre(cliente.getNombre());
                 dto.setApellidos(cliente.getApellidos());
@@ -40,7 +43,7 @@ public class UsuarioService {
                 break;
             case Role.EMPLOYEE:
             case Role.ADMIN:
-                Empleado empleado = empleadoRepository.findById(usuario.getId())
+                Empleado empleado = empleadoRepositoryPort.findById(usuario.getId())
                         .orElseThrow(() -> new NotFoundException("Datos de usuario no econtrados"));
                 dto.setNombre(empleado.getNombre());
                 dto.setApellidos(empleado.getApellidos());
@@ -54,27 +57,27 @@ public class UsuarioService {
 
     // Actualizar perfil
     public PerfilDto actualizarPerfil(Long idUsuario, PerfilDto dto){
-        Usuario usuario = usuarioRepository.findById(idUsuario)
+        Usuario usuario = authRepositoryPort.findById(idUsuario)
                 .orElseThrow(()-> new NotFoundException("usuario no encontrado"));
         switch (usuario.getRoles()){
             case Role.CLIENTE :
-                Cliente cliente = clienteRepository.findById(usuario.getId())
+                Cliente cliente = clienteRepositoryPort.findById(usuario.getId())
                         .orElseThrow(() -> new NotFoundException("Datos de cliente no encontrados"));
                 cliente.setNombre(dto.getNombre());
                 cliente.setApellidos((dto.getApellidos()));
                 cliente.setTelefono(dto.getTelefono());
-                clienteRepository.save(cliente);
+                clienteRepositoryPort.save(cliente);
                 break;
             case Role.EMPLOYEE:
             case Role.ADMIN:
-                Empleado empleado = empleadoRepository.findById(usuario.getId())
+                Empleado empleado = empleadoRepositoryPort.findById(usuario.getId())
                         .orElseThrow(()-> new NotFoundException("Datos de usuario no econtrados"));
                 empleado.setNombre(dto.getNombre());
                 empleado.setApellidos(dto.getApellidos());
                 empleado.setTelefono(dto.getTelefono());
                 empleado.setDepartamento(dto.getDepartamento());
                 empleado.setEspecialidad(dto.getEspecialidad());
-                empleadoRepository.save(empleado);
+                empleadoRepositoryPort.save(empleado);
                 break;
         }
         return dto;

@@ -1,10 +1,16 @@
 package com.paloma.bitcare.common.config;
 
+import com.paloma.bitcare.auth.application.port.AuthRepositoryPort;
+import com.paloma.bitcare.cliente.application.port.ClienteRepositoryPort;
 import com.paloma.bitcare.cliente.domain.model.Cliente;
+import com.paloma.bitcare.dispositivo.application.port.DispositivoRepositoryPort;
 import com.paloma.bitcare.dispositivo.domain.model.Dispositivo;
+import com.paloma.bitcare.empleado.application.port.EmpleadoRepositoryPort;
 import com.paloma.bitcare.empleado.domain.model.Empleado;
 import com.paloma.bitcare.common.enums.Estado;
+import com.paloma.bitcare.operacion.application.port.OperacionRepositoryPort;
 import com.paloma.bitcare.operacion.domain.model.Operacion;
+import com.paloma.bitcare.ordentrabajo.application.port.OrdenTrabajoRepositoryPort;
 import com.paloma.bitcare.ordentrabajo.domain.model.OrdenTrabajo;
 import com.paloma.bitcare.common.enums.Role;
 import com.paloma.bitcare.auth.domain.model.Usuario;
@@ -26,19 +32,19 @@ import java.util.List;
 @Configuration
 @RequiredArgsConstructor
 public class DataInitializer {
-    private final UsuarioRepository usuarioRepository;
-    private final EmpleadoRepository empleadoRepository;
-    private final ClienteRepository clienteRepository;
-    private final DispositivoRepository dispositivoRepository;
-    private final OrdenTrabajoRepository ordenTrabajoRepository;
-    private final OperacionRepository operacionRepository;
+    private final AuthRepositoryPort authRepositoryPort;
+    private final EmpleadoRepositoryPort empleadoRepositoryPort;
+    private final ClienteRepositoryPort clienteRepositoryPort;
+    private final DispositivoRepositoryPort dispositivoRepositoryPort;
+    private final OrdenTrabajoRepositoryPort ordenTrabajoRepositoryPort;
+    private final OperacionRepositoryPort operacionRepositoryPort;
     private final PasswordEncoder passwordEncoder;
 
     @Bean
     CommandLineRunner initDatabase() {
         return args -> {
 
-            if (usuarioRepository.findByEmail("empleado1@bitcare.com").isPresent()) {
+            if (authRepositoryPort.findByEmail("empleado1@bitcare.com").isPresent()) {
                 return;
             }
 
@@ -91,9 +97,9 @@ public class DataInitializer {
                 .departamento(departamento)
                 .usuario(usuario)
                 .build();
-        Empleado empleadoGuardado = empleadoRepository.save(empleado);
+        Empleado empleadoGuardado = empleadoRepositoryPort.save(empleado);
         empleadoGuardado.setNumeroEmpleado(String.format("OT-%05d", empleadoGuardado.getId()));
-        return empleadoRepository.save(empleadoGuardado);
+        return empleadoRepositoryPort.save(empleadoGuardado);
     }
 
     private Cliente crearCliente(
@@ -111,9 +117,9 @@ public class DataInitializer {
                 .direccion(direccion)
                 .usuario(usuario)
                 .build();
-        Cliente clienteGuardado = clienteRepository.save(cliente);
+        Cliente clienteGuardado = clienteRepositoryPort.save(cliente);
         clienteGuardado.setNumeroCliente(String.format("OT-%05d", clienteGuardado.getId()));
-        return clienteRepository.save(clienteGuardado);
+        return clienteRepositoryPort.save(clienteGuardado);
     }
 
     private Usuario crearUsuario(String email, Role role) {
@@ -124,7 +130,7 @@ public class DataInitializer {
                 .enabled(true)
                 .dateRegister(LocalDate.now())
                 .build();
-        return usuarioRepository.save(usuario);
+        return authRepositoryPort.save(usuario);
     }
 
     private Dispositivo crearDispositivo(
@@ -142,9 +148,9 @@ public class DataInitializer {
                 .fechaRegistro(LocalDate.now())
                 .cliente(cliente)
                 .build();
-        Dispositivo dispositivoGuardado = dispositivoRepository.save(dispositivo);
+        Dispositivo dispositivoGuardado = dispositivoRepositoryPort.save(dispositivo);
         dispositivoGuardado.setNumeroDispositivo(String.format("OT-%05d", dispositivoGuardado.getId()));
-        return dispositivoRepository.save(dispositivoGuardado);
+        return dispositivoRepositoryPort.save(dispositivoGuardado);
     }
 
     private void crearOrdenYOperacion(Dispositivo dispositivo, Empleado empleado) {
@@ -155,9 +161,9 @@ public class DataInitializer {
                 .dispositivo(dispositivo)
                 .empleado(empleado)
                 .build();
-        OrdenTrabajo ordenGuardada = ordenTrabajoRepository.save(ordenTrabajo);
+        OrdenTrabajo ordenGuardada = ordenTrabajoRepositoryPort.save(ordenTrabajo);
         ordenGuardada.setNumeroOrden(String.format("OT-%05d", ordenGuardada.getId()));
-        ordenGuardada = ordenTrabajoRepository.save(ordenGuardada);
+        ordenGuardada = ordenTrabajoRepositoryPort.save(ordenGuardada);
 
         Operacion operacion = Operacion.builder()
                 .descripcion("Diagnóstico inicial")
@@ -165,8 +171,8 @@ public class DataInitializer {
                 .empleado(empleado)
                 .ordenTrabajo(ordenGuardada)
                 .build();
-        Operacion operacionGuardada = operacionRepository.save(operacion);
+        Operacion operacionGuardada = operacionRepositoryPort.save(operacion);
         operacionGuardada.setNumeroOperacion(String.format("OP-%05d", operacionGuardada.getId()));
-        operacionRepository.save(operacionGuardada);
+        operacionRepositoryPort.save(operacionGuardada);
     }
 }
