@@ -11,6 +11,7 @@ public class OrdenTrabajoMapper {
     public static OrdenTrabajoResponse convertToDTO_OrdenTrabajo(OrdenTrabajo ordenTrabajo){
         OrdenTrabajoResponse dto = new OrdenTrabajoResponse();
 
+        dto.setIdOrdenTrabajo(ordenTrabajo.getId());
         dto.setNumeroOrden(ordenTrabajo.getNumeroOrden());
         dto.setDescripcion(ordenTrabajo.getDescripcion());
         dto.setFechaEntrega(ordenTrabajo.getFechaEntrega());

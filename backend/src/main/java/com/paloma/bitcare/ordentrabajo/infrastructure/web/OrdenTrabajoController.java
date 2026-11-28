@@ -56,7 +56,7 @@ public class OrdenTrabajoController {
         return ResponseEntity.ok(ordenActualizada);
     }
     // Registrar Operación en Orden de trabajo
-    @PostMapping("/registraropertacion/{idOrdenTrabajo}/operacion")
+    @PostMapping("/registraroperacon/{idOrdenTrabajo}/operacion")
     public ResponseEntity<OperacionDto> registrarOperacion (@PathVariable Long idOrdenTrabajo, @RequestBody OperacionDto dto){
         OperacionDto response = ordenTrabajoService.crearOperacionOrdenTrabajo(idOrdenTrabajo,dto);
         return ResponseEntity.status((HttpStatus.CREATED)).body(response);
@@ -68,14 +68,13 @@ public class OrdenTrabajoController {
         return ResponseEntity.noContent().build();
     }
     // Eliminar Orden de trabajo
-    @DeleteMapping("/{id}")
+    @DeleteMapping("eliminarorden/{id}")
     public ResponseEntity<Void> eliminarOrdenTrabajo(@PathVariable Long id) {
         ordenTrabajoService.eliminarOrdenTrabajo(id);
         return ResponseEntity.noContent().build();
     }
-
     // Actualizar Orden de trabajo
-    @PutMapping("/{id}")
+    @PutMapping("actualizarorden/{id}")
     public ResponseEntity<OrdenTrabajoResponse> actualizarOrdenTrabajo(
             @PathVariable Long id,
             @Valid @RequestBody OrdenTrabajoUpdateDto ordenTrabajoDto) {

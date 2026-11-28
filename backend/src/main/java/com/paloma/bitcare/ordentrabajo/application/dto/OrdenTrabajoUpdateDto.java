@@ -11,7 +11,6 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 public class OrdenTrabajoUpdateDto {
-    private String numeroOrden;
     private String descripcion;
     private LocalDate fechaEntrega;
     private Long idEmpleado;

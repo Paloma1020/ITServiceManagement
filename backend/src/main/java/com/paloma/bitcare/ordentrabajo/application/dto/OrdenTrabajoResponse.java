@@ -15,6 +15,8 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class OrdenTrabajoResponse {
+
+    private Long idOrdenTrabajo;
     private String numeroOrden;
     private String descripcion;
     private LocalDate fechaEntrega;
