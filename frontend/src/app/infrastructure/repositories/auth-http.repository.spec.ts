@@ -25,7 +25,32 @@ describe('AuthHttpRepository login', () => {
             clients: { url: '[CLIENTS_ENDPOINT]', method: null, responseKind: 'json' },
             clientDevices: { url: '[CLIENT_DEVICES_ENDPOINT]', method: null, responseKind: 'json' },
             employees: { url: '[EMPLOYEES_ENDPOINT]', method: null, responseKind: 'json' },
+            updateDevice: {
+              url: '[UPDATE_DEVICE_ENDPOINT]',
+              method: null,
+              responseKind: 'text',
+            },
             workOrders: { url: '[WORK_ORDERS_ENDPOINT]', method: null, responseKind: 'json' },
+            workOrderById: {
+              url: '[WORK_ORDER_BY_ID_ENDPOINT]',
+              method: null,
+              responseKind: 'json',
+            },
+            createWorkOrder: {
+              url: '[CREATE_WORK_ORDER_ENDPOINT]',
+              method: null,
+              responseKind: 'json',
+            },
+            updateWorkOrder: {
+              url: '[UPDATE_WORK_ORDER_ENDPOINT]',
+              method: null,
+              responseKind: 'json',
+            },
+            updateWorkOrderState: {
+              url: '[UPDATE_WORK_ORDER_STATE_ENDPOINT]',
+              method: null,
+              responseKind: 'text',
+            },
             logout: { url: '[LOGOUT_ENDPOINT]', method: null },
             currentUser: { url: '/perfil/actual', method: 'GET', responseKind: 'json' },
           } satisfies ApiConfig,

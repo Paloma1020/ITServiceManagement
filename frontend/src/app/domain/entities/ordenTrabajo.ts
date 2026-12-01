@@ -3,6 +3,7 @@ import { Dispositivo } from './dispositivo';
 import { Operacion } from './operacion';
 
 export interface OrdenTrabajo {
+  id?: number;
   numeroOrden: string;
   descripcion: string;
   fechaEntrega: string;
@@ -13,6 +14,7 @@ export interface OrdenTrabajo {
   nombreCliente: string;
 
   // Empleado
+  idEmpleado?: number;
   numeroEmpleado: string;
   nombreEmpleado: string;
 

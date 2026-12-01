@@ -18,11 +18,16 @@ export function mapDispositivosDetalle(response: unknown): DispositivoDetalle[] 
     }
 
     return {
+      ...(item.idDispositivo != null
+        ? { id: item.idDispositivo }
+        : item.id != null
+          ? { id: item.id }
+          : {}),
       numeroDispositivo: item.numeroDispositivo,
       tipo: item.tipo,
       fechaRegistro: item.fechaRegistro,
-      idCliente: item.idCliente,
-      nombreCliente: item.nombreCliente,
+      ...(item.idCliente != null ? { idCliente: item.idCliente } : {}),
+      ...(item.nombreCliente != null ? { nombreCliente: item.nombreCliente } : {}),
       ...(item.marca != null ? { marca: item.marca } : {}),
       ...(item.modelo != null ? { modelo: item.modelo } : {}),
       ...(item.numSerie != null ? { numSerie: item.numSerie } : {}),
@@ -36,12 +41,22 @@ function isDispositivoDetalleDto(value: unknown): value is DispositivoDetalleDto
   const item = value as Record<string, unknown>;
 
   return (
+    (item['idDispositivo'] == null ||
+      (typeof item['idDispositivo'] === 'number' &&
+        Number.isSafeInteger(item['idDispositivo']) &&
+        item['idDispositivo'] > 0)) &&
+    (item['id'] == null ||
+      (typeof item['id'] === 'number' &&
+        Number.isSafeInteger(item['id']) &&
+        item['id'] > 0)) &&
     typeof item['numeroDispositivo'] === 'string' &&
     typeof item['tipo'] === 'string' &&
     typeof item['fechaRegistro'] === 'string' &&
-    typeof item['idCliente'] === 'number' &&
-    Number.isFinite(item['idCliente']) &&
-    typeof item['nombreCliente'] === 'string' &&
+    (item['idCliente'] == null ||
+      (typeof item['idCliente'] === 'number' &&
+        Number.isSafeInteger(item['idCliente']) &&
+        item['idCliente'] > 0)) &&
+    (item['nombreCliente'] == null || typeof item['nombreCliente'] === 'string') &&
     isOptionalString(item['marca']) &&
     isOptionalString(item['modelo']) &&
     isOptionalString(item['numSerie']) &&

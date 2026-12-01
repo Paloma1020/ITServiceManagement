@@ -11,9 +11,20 @@ const apiConfig: ApiConfig = {
   login: { url: '/auth/login', method: 'POST', responseKind: 'json' },
   register: { url: '/auth/register', method: 'POST', responseKind: 'json' },
   clients: { url: '/cliente/listaclientes', method: 'GET', responseKind: 'json' },
+  clientById: { url: '/vercliente/{id}', method: 'GET', responseKind: 'json' },
   clientDevices: { url: '[CLIENT_DEVICES_ENDPOINT]', method: null, responseKind: 'json' },
   employees: { url: '/empleado/listaempleados', method: 'GET', responseKind: 'json' },
+  employeeById: { url: '/verempleado/{id}', method: 'GET', responseKind: 'json' },
+  updateDevice: { url: '[UPDATE_DEVICE_ENDPOINT]', method: null, responseKind: 'text' },
   workOrders: { url: '[WORK_ORDERS_ENDPOINT]', method: null, responseKind: 'json' },
+  workOrderById: { url: '[WORK_ORDER_BY_ID_ENDPOINT]', method: null, responseKind: 'json' },
+  createWorkOrder: { url: '[CREATE_WORK_ORDER_ENDPOINT]', method: null, responseKind: 'json' },
+  updateWorkOrder: { url: '[UPDATE_WORK_ORDER_ENDPOINT]', method: null, responseKind: 'json' },
+  updateWorkOrderState: {
+    url: '[UPDATE_WORK_ORDER_STATE_ENDPOINT]',
+    method: null,
+    responseKind: 'text',
+  },
   logout: { url: '[LOGOUT_ENDPOINT]', method: null },
   currentUser: { url: '[CURRENT_USER_ENDPOINT]', method: null },
 };
@@ -48,6 +59,7 @@ describe('EmpleadosHttpRepository', () => {
         roles: 'EMPLOYEE',
         operacion: [
           {
+            id: 19,
             numeroOperacion: 'OP-1',
             descripcion: 'Revisión',
             empleadoId: 12,
@@ -60,6 +72,7 @@ describe('EmpleadosHttpRepository', () => {
         ],
       },
       {
+        id: 13,
         numeroEmpleado: 'EMP-13',
         email: 'pepe@example.com',
         nombre: 'Pepe',
@@ -74,6 +87,7 @@ describe('EmpleadosHttpRepository', () => {
 
     await expect(result).resolves.toEqual([
       {
+        id: 12,
         numeroEmpleado: 'EMP-12',
         email: 'carlos@example.com',
         nombre: 'Carlos',
@@ -84,6 +98,7 @@ describe('EmpleadosHttpRepository', () => {
         roles: 'EMPLOYEE',
         operacion: [
           {
+            id: 19,
             numeroOperacion: 'OP-1',
             descripcion: 'Revisión',
             empleadoId: 12,
@@ -96,6 +111,7 @@ describe('EmpleadosHttpRepository', () => {
         ],
       },
       {
+        id: 13,
         numeroEmpleado: 'EMP-13',
         email: 'pepe@example.com',
         nombre: 'Pepe',
@@ -135,6 +151,27 @@ describe('EmpleadosHttpRepository', () => {
     ]);
 
     await expect(result).rejects.toThrow('Estado de operación no reconocido: UNKNOWN');
+  });
+
+  it('loads one employee from the endpoint using its numeric ID', async () => {
+    const repository = TestBed.inject(EmpleadosHttpRepository);
+    const httpTesting = TestBed.inject(HttpTestingController);
+    const result = firstValueFrom(repository.getById(12));
+
+    const request = httpTesting.expectOne('http://localhost:8080/verempleado/12');
+    expect(request.request.method).toBe('GET');
+    request.flush({
+      id: 12,
+      numeroEmpleado: 'EMP-12',
+      email: 'carlos@example.com',
+      nombre: 'Carlos',
+      apellidos: 'García López',
+      roles: 'EMPLOYEE',
+      operacion: [],
+    });
+
+    await expect(result).resolves.toMatchObject({ id: 12, numeroEmpleado: 'EMP-12' });
+    httpTesting.verify();
   });
 
   it('rejects a response that is not a list', async () => {

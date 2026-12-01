@@ -1,74 +1,16 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ListOrdenesTrabajoUseCase } from '../../../application/use-cases/ordenes-trabajo/list-ordenes-trabajo.use-case';
 import { AuthService } from '../../../core/auth/services/auth.service';
 import { SessionService } from '../../../core/auth/services/session.service';
 import { OrdenTrabajo } from '../../../domain/entities/ordenTrabajo';
 import { UserRole } from '../../../domain/enums/user-role';
+import { DeleteOrdenTrabajoUseCase } from '../../../application/use-cases/ordenes-trabajo/delete-orden-trabajo.use-case';
 
 @Component({
   standalone: true,
   imports: [RouterLink, RouterLinkActive],
-  styles: [
-    `
-      .order-detail-card {
-        margin-top: 1.25rem;
-        padding: 1.25rem;
-        border: 1px solid var(--color-border, #e5e7eb);
-        border-radius: 0.875rem;
-        background: var(--color-surface, #fff);
-      }
-
-      .order-detail-section + .order-detail-section {
-        margin-top: 1.25rem;
-        padding-top: 1.25rem;
-        border-top: 1px solid var(--color-border, #e5e7eb);
-      }
-
-      .order-detail-card h2 {
-        margin: 0 0 1rem;
-      }
-
-      .order-detail-card dl {
-        display: grid;
-        grid-template-columns: minmax(7rem, auto) 1fr;
-        gap: 0.75rem 1rem;
-        margin: 0;
-      }
-
-      .order-detail-card dt {
-        color: var(--color-text-muted, #6b7280);
-      }
-
-      .order-detail-card dd {
-        margin: 0;
-        overflow-wrap: anywhere;
-      }
-
-      .order-operation {
-        padding: 1rem 0;
-        border-top: 1px solid var(--color-border, #e5e7eb);
-      }
-
-      .order-operation:first-of-type {
-        border-top: 0;
-      }
-
-      .order-operation h3 {
-        margin: 0 0 0.5rem;
-      }
-
-      .order-operation p {
-        margin: 0.35rem 0;
-      }
-
-      .order-back-link {
-        display: inline-block;
-        margin-bottom: 1rem;
-      }
-    `,
-  ],
   template: `
     <div class="dashboard-shell">
       <aside class="sidebar">
@@ -135,20 +77,11 @@ import { UserRole } from '../../../domain/enums/user-role';
         </header>
 
         <main class="dashboard-content">
-          @if (numeroOrden) {
-            <a class="order-back-link" routerLink="/ordenes-trabajo">← Volver a órdenes</a>
-          }
           <span class="eyebrow">GESTIÓN DE OPERACIONES</span>
           <div class="dashboard-title-row">
             <div>
-              <h1>{{ numeroOrden ? 'Orden de trabajo' : 'Órdenes de trabajo' }}</h1>
-              <p>
-                {{
-                  numeroOrden
-                    ? 'Consulta el detalle, el empleado asignado y las operaciones.'
-                    : 'Consulta las órdenes de trabajo disponibles para tu perfil.'
-                }}
-              </p>
+              <h1>Órdenes de trabajo</h1>
+              <p>Consulta las órdenes de trabajo disponibles para tu perfil.</p>
             </div>
             <span class="welcome-icon" aria-hidden="true">▤</span>
           </div>
@@ -160,73 +93,6 @@ import { UserRole } from '../../../domain/enums/user-role';
             </div>
           } @else if (loading()) {
             <p class="records-state" role="status">Cargando órdenes de trabajo…</p>
-          } @else if (numeroOrden) {
-            @if (selectedOrder; as order) {
-              <article class="order-detail-card" aria-label="Detalle de la orden de trabajo">
-                <section class="order-detail-section" aria-labelledby="order-info-title">
-                  <h2 id="order-info-title">Orden {{ order.numeroOrden }}</h2>
-                  <dl>
-                    <dt>Descripción</dt>
-                    <dd>{{ order.descripcion }}</dd>
-                    <dt>Estado</dt>
-                    <dd>{{ order.estado }}</dd>
-                    <dt>Fecha de entrega</dt>
-                    <dd>{{ order.fechaEntrega }}</dd>
-                    <dt>Cliente</dt>
-                    <dd>{{ order.nombreCliente }} · {{ order.numeroCliente }}</dd>
-                  </dl>
-                </section>
-                <section class="order-detail-section" aria-labelledby="assigned-employee-title">
-                  <h2 id="assigned-employee-title">Empleado asignado</h2>
-                  <dl>
-                    <dt>Nombre</dt>
-                    <dd>{{ order.nombreEmpleado }}</dd>
-                    <dt>Número de empleado</dt>
-                    <dd>{{ order.numeroEmpleado }}</dd>
-                  </dl>
-                </section>
-                <section class="order-detail-section" aria-labelledby="device-title">
-                  <h2 id="device-title">Dispositivo</h2>
-                  <dl>
-                    <dt>Número</dt>
-                    <dd>{{ order.dispositivo.numeroDispositivo }}</dd>
-                    <dt>Tipo</dt>
-                    <dd>{{ order.dispositivo.tipo }}</dd>
-                    <dt>Marca / modelo</dt>
-                    <dd>
-                      {{ order.dispositivo.marca || '—' }} /
-                      {{ order.dispositivo.modelo || '—' }}
-                    </dd>
-                    <dt>Número de serie</dt>
-                    <dd>{{ order.dispositivo.numSerie || '—' }}</dd>
-                    <dt>Fecha de registro</dt>
-                    <dd>{{ order.dispositivo.fechaRegistro }}</dd>
-                    <dt>Descripción</dt>
-                    <dd>{{ order.dispositivo.descripcion || '—' }}</dd>
-                  </dl>
-                </section>
-                <section class="order-detail-section" aria-labelledby="operations-title">
-                  <h2 id="operations-title">Operaciones ({{ order.operaciones.length }})</h2>
-                  @for (operation of order.operaciones; track operation.numeroOperacion) {
-                    <article class="order-operation">
-                      <h3>Operación {{ operation.numeroOperacion }}</h3>
-                      <p>{{ operation.descripcion }}</p>
-                      <p>
-                        Estado: {{ operation.estado }} · Empleado:
-                        {{ operation.nombreEmpleado }} ({{ operation.numeroEmpleado }})
-                      </p>
-                      <p>Orden relacionada: {{ operation.numeroOrden }}</p>
-                    </article>
-                  } @empty {
-                    <p class="records-state">Esta orden todavía no tiene operaciones.</p>
-                  }
-                </section>
-              </article>
-            } @else {
-              <section class="records-card">
-                <p class="records-state">No se encontró la orden {{ numeroOrden }}.</p>
-              </section>
-            }
           } @else {
             <section class="records-card" aria-labelledby="work-orders-title">
               <div class="records-toolbar">
@@ -244,11 +110,50 @@ import { UserRole } from '../../../domain/enums/user-role';
                     (input)="updateSearch($event)"
                   />
                 </label>
+                <div class="records-toolbar-actions">
+                  <a class="button button-primary" routerLink="/ordenes-trabajo/crear">Añadir</a>
+                  <button
+                    class="button records-delete-button"
+                    type="button"
+                    [disabled]="selectedOrders().size === 0 || deletingOrders()"
+                    (click)="requestDeleteSelected()"
+                  >
+                    {{ deletingOrders() ? 'Eliminando...' : 'Eliminar (' + selectedOrders().size + ')' }}
+                  </button>
+                </div>
               </div>
+              @if (confirmingDelete()) {
+                <div class="records-selection-notice" role="group" aria-label="Confirmar eliminación">
+                  <span>
+                    ¿Eliminar {{ selectedOrders().size }} orden(es) seleccionada(s)? Esta acción no
+                    se puede deshacer.
+                  </span>
+                  <button
+                    class="button"
+                    type="button"
+                    (click)="cancelDeleteSelected()"
+                    [disabled]="deletingOrders()"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    class="button records-delete-button"
+                    type="button"
+                    (click)="deleteSelectedOrders()"
+                    [disabled]="deletingOrders()"
+                  >
+                    {{ deletingOrders() ? 'Eliminando...' : 'Confirmar eliminación' }}
+                  </button>
+                </div>
+              }
+              @if (deleteNotice()) {
+                <p class="records-selection-notice" role="status">{{ deleteNotice() }}</p>
+              }
               <div class="records-table-scroll">
                 <table class="records-table">
                   <thead>
                     <tr>
+                      <th scope="col">Seleccionar</th>
                       <th scope="col">Orden</th>
                       <th scope="col">Cliente</th>
                       <th scope="col">Empleado asignado</th>
@@ -259,11 +164,25 @@ import { UserRole } from '../../../domain/enums/user-role';
                   </thead>
                   <tbody>
                     @for (order of filteredOrders; track order.numeroOrden) {
-                      <tr>
+                      <tr [class.row-selected]="selectedOrders().has(order.numeroOrden)">
                         <td>
-                          <a [routerLink]="['/ordenes-trabajo', order.numeroOrden]">
+                          <input
+                            class="record-select"
+                            type="checkbox"
+                            [checked]="selectedOrders().has(order.numeroOrden)"
+                            [disabled]="deletingOrders()"
+                            [attr.aria-label]="'Seleccionar orden ' + order.numeroOrden"
+                            (change)="toggleOrderSelection(order.numeroOrden, $event)"
+                          />
+                        </td>
+                        <td>
+                          @if (detailOrderId(order) !== null) {
+                            <a [routerLink]="['/ordenes-trabajo', detailOrderId(order)]">
+                              {{ order.numeroOrden }}
+                            </a>
+                          } @else {
                             {{ order.numeroOrden }}
-                          </a>
+                          }
                           <span class="record-id">{{ order.operaciones.length }} operaciones</span>
                         </td>
                         <td>{{ order.nombreCliente }} · {{ order.numeroCliente }}</td>
@@ -276,7 +195,7 @@ import { UserRole } from '../../../domain/enums/user-role';
                       </tr>
                     } @empty {
                       <tr>
-                        <td colspan="6" class="records-state">
+                        <td colspan="7" class="records-state">
                           {{
                             searchQuery().trim()
                               ? 'No hay órdenes que coincidan con la búsqueda.'
@@ -296,24 +215,34 @@ import { UserRole } from '../../../domain/enums/user-role';
   `,
 })
 export class OrdenesTrabajoPage implements OnInit {
-  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
   private readonly session = inject(SessionService);
   private readonly listOrders = inject(ListOrdenesTrabajoUseCase);
+  private readonly deleteOrder = inject(DeleteOrdenTrabajoUseCase);
 
   readonly profile = this.session.profile;
   readonly orders = signal<OrdenTrabajo[]>([]);
+  readonly selectedOrders = signal<Set<string>>(new Set());
   readonly searchQuery = signal('');
   readonly loading = signal(false);
   readonly logoutLoading = signal(false);
+  readonly deletingOrders = signal(false);
+  readonly confirmingDelete = signal(false);
   readonly error = signal('');
-  get numeroOrden(): string | null {
-    return this.route.snapshot.paramMap.get('numeroOrden');
-  }
+  readonly deleteNotice = signal('');
 
-  get selectedOrder(): OrdenTrabajo | undefined {
-    return this.orders().find((order) => order.numeroOrden === this.numeroOrden);
+  detailOrderId(order: OrdenTrabajo): number | null {
+    if (order.id !== undefined) {
+      return order.id;
+    }
+
+    return (
+      order.operaciones.find(
+        (operation) =>
+          Number.isSafeInteger(operation.ordenTrabajoId) && operation.ordenTrabajoId > 0,
+      )?.ordenTrabajoId ?? null
+    );
   }
 
   get filteredOrders(): OrdenTrabajo[] {
@@ -351,6 +280,109 @@ export class OrdenesTrabajoPage implements OnInit {
 
   updateSearch(event: Event): void {
     this.searchQuery.set((event.target as HTMLInputElement).value);
+  }
+
+  toggleOrderSelection(numeroOrden: string, event: Event): void {
+    const target = event.currentTarget;
+    if (!(target instanceof HTMLInputElement)) return;
+
+    this.deleteNotice.set('');
+    this.confirmingDelete.set(false);
+    const selected = new Set(this.selectedOrders());
+    if (target.checked) selected.add(numeroOrden);
+    else selected.delete(numeroOrden);
+    this.selectedOrders.set(selected);
+  }
+
+  requestDeleteSelected(): void {
+    if (this.selectedOrders().size === 0 || this.deletingOrders()) return;
+
+    const selected = this.orders().filter((order) =>
+      this.selectedOrders().has(order.numeroOrden),
+    );
+    if (
+      selected.some((order) => {
+        const id = this.detailOrderId(order);
+        return id === null || !Number.isSafeInteger(id) || id <= 0;
+      })
+    ) {
+      this.deleteNotice.set(
+        'No se pueden eliminar todas las órdenes seleccionadas: falta el ID numérico de alguna orden.',
+      );
+      return;
+    }
+
+    this.deleteNotice.set('');
+    this.confirmingDelete.set(true);
+  }
+
+  cancelDeleteSelected(): void {
+    if (this.deletingOrders()) return;
+    this.confirmingDelete.set(false);
+  }
+
+  async deleteSelectedOrders(): Promise<void> {
+    if (!this.confirmingDelete() || this.deletingOrders()) return;
+
+    const selected = this.orders()
+      .filter((order) => this.selectedOrders().has(order.numeroOrden))
+      .map((order) => ({ numeroOrden: order.numeroOrden, id: this.detailOrderId(order) }));
+    if (
+      selected.length === 0 ||
+      selected.some(
+        (order) => order.id === null || !Number.isSafeInteger(order.id) || order.id <= 0,
+      )
+    ) {
+      this.confirmingDelete.set(false);
+      this.deleteNotice.set('No se pudieron eliminar las órdenes: falta un ID numérico válido.');
+      return;
+    }
+
+    const selectedWithIds: Array<{ numeroOrden: string; id: number }> = [];
+    for (const order of selected) {
+      if (order.id === null || !Number.isSafeInteger(order.id) || order.id <= 0) continue;
+      selectedWithIds.push({ numeroOrden: order.numeroOrden, id: order.id });
+    }
+
+    this.deletingOrders.set(true);
+    this.deleteNotice.set('');
+    try {
+      const results = await Promise.allSettled(
+        selectedWithIds.map((order) => firstValueFrom(this.deleteOrder.execute(order.id))),
+      );
+      const deletedNumbers = new Set(
+        selectedWithIds
+          .filter((_, index) => results[index]?.status === 'fulfilled')
+          .map((order) => order.numeroOrden),
+      );
+      const failedResult = results.find((result) => result.status === 'rejected');
+
+      this.orders.update((orders) =>
+        orders.filter((order) => !deletedNumbers.has(order.numeroOrden)),
+      );
+      this.selectedOrders.update(
+        (orders) => new Set([...orders].filter((numero) => !deletedNumbers.has(numero))),
+      );
+      this.confirmingDelete.set(false);
+
+      if (failedResult?.status === 'rejected') {
+        const reason = failedResult.reason;
+        const message = reason instanceof Error ? reason.message : 'Error del servidor.';
+        this.deleteNotice.set(
+          `${deletedNumbers.size} orden(es) eliminada(s); ${results.length - deletedNumbers.size} no se pudieron eliminar. ${message}`,
+        );
+      } else {
+        this.deleteNotice.set(
+          `${deletedNumbers.size} orden(es) eliminada(s) correctamente.`,
+        );
+      }
+    } catch (error: unknown) {
+      this.deleteNotice.set(
+        error instanceof Error ? error.message : 'No se pudieron eliminar las órdenes.',
+      );
+    } finally {
+      this.deletingOrders.set(false);
+    }
   }
 
   get isAdmin(): boolean {

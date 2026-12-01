@@ -1,6 +1,7 @@
 import { Dispositivo } from '../entities/dispositivo';
 
 export interface Cliente {
+  id?: number;
   numeroCliente: string;
   nombre: string;
   apellidos: string;

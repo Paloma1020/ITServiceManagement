@@ -1,6 +1,8 @@
 import { OperacionDto } from './operacion.dto';
 
 export interface DetalleEmpleadoDto {
+  idEmpleado?: number | null;
+  id?: number | null;
   numeroEmpleado: string;
   email: string;
   nombre: string;

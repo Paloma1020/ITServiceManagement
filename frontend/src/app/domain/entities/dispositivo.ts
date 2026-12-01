@@ -1,4 +1,5 @@
 export interface Dispositivo {
+  id?: number;
   numeroDispositivo: string;
   tipo: string;
   marca?: string;

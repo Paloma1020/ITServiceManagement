@@ -1,4 +1,6 @@
 export interface DispositivoDto {
+  idDispositivo?: number | null;
+  id?: number | null;
   numeroDispositivo: string;
   tipo: string;
   marca?: string | null;

@@ -2,12 +2,17 @@ import { DispositivoDto } from './dispositivo.dto';
 import { OperacionDto } from './operacion.dto';
 
 export interface OrdenTrabajoDto {
+  idOrdenTrabajo?: number | null;
+  id?: number | null;
   numeroOrden: string;
   descripcion: string;
   fechaEntrega: string;
   estado: string;
+  clienteId?: number | null;
   numeroCliente: string;
   nombreCliente: string;
+  empleadoId?: number | null;
+  idEmpleado?: number | null;
   numeroEmpleado: string;
   nombreEmpleado: string;
   dispositivo: DispositivoDto;

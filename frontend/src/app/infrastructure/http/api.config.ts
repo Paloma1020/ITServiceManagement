@@ -14,10 +14,34 @@ export interface ApiConfig {
   baseUrl: string;
   login: BackendEndpoint;
   register: BackendEndpoint;
+  changePassword: BackendEndpoint;
   clients: BackendEndpoint;
+  clientById?: BackendEndpoint;
+  createClient: BackendEndpoint;
+  updateClient: BackendEndpoint;
+  deleteClient: BackendEndpoint;
+  registerClientDevice: BackendEndpoint;
+  deleteClientDevice: BackendEndpoint;
   clientDevices: BackendEndpoint;
   employees: BackendEndpoint;
+  employeeById?: BackendEndpoint;
+  createEmployee: BackendEndpoint;
+  updateEmployee: BackendEndpoint;
+  deleteEmployee: BackendEndpoint;
+  devices: BackendEndpoint;
+  deviceById: BackendEndpoint;
+  operationById?: BackendEndpoint;
+  operations: BackendEndpoint;
+  updateOperation: BackendEndpoint;
+  registerOperation: BackendEndpoint;
+  deleteOperation: BackendEndpoint;
+  updateDevice: BackendEndpoint;
   workOrders: BackendEndpoint;
+  workOrderById: BackendEndpoint;
+  createWorkOrder: BackendEndpoint;
+  updateWorkOrder: BackendEndpoint;
+  updateWorkOrderState: BackendEndpoint;
+  deleteWorkOrder: BackendEndpoint;
   logout: BackendEndpoint;
   currentUser: BackendEndpoint;
 }
@@ -36,10 +60,86 @@ export const API_CONFIG = new InjectionToken<ApiConfig>('API_CONFIG', {
       method: 'POST',
       responseKind: 'json',
     },
+    changePassword: { url: '/cambiarpassword/{id}', method: 'PUT', responseKind: 'text' },
     clients: { url: '/cliente/listaclientes', method: 'GET', responseKind: 'json' },
+    clientById: { url: '/cliente/vercliente/{id}', method: 'GET', responseKind: 'json' },
+    createClient: { url: '/cliente/registrarcliente', method: 'POST', responseKind: 'json' },
+    updateClient: { url: '/cliente/actualizarcliente/{id}', method: 'PUT', responseKind: 'json' },
+    deleteClient: { url: '/cliente/eliminarcliente/{id}', method: 'DELETE', responseKind: 'text' },
+    registerClientDevice: {
+      url: '/cliente/registrardispositivo/{idCliente}/dispositivo',
+      method: 'POST',
+      responseKind: 'json',
+    },
+    deleteClientDevice: {
+      url: '/cliente/eliminardispositivo/{idCliente}/dispositivo/{idDispositivo}',
+      method: 'DELETE',
+      responseKind: 'text',
+    },
     clientDevices: { url: '/dispositivo/misdispositivos', method: 'GET', responseKind: 'json' },
     employees: { url: '/empleado/listarempleados', method: 'GET', responseKind: 'json' },
+    employeeById: { url: '/empleado/verempleado/{id}', method: 'GET', responseKind: 'json' },
+    createEmployee: { url: '/empleado/registarempleado', method: 'POST', responseKind: 'json' },
+    updateEmployee: {
+      url: '/empleado/actualizarempleado/{id}',
+      method: 'PUT',
+      responseKind: 'json',
+    },
+    deleteEmployee: {
+      url: '/empleado/eliminarempleado/{id}',
+      method: 'DELETE',
+      responseKind: 'text',
+    },
+    devices: { url: '/dispositivo/listardispositivos', method: 'GET', responseKind: 'json' },
+    deviceById: { url: '/dispositivo/verdispositivo/{id}', method: 'GET', responseKind: 'json' },
+    operations: { url: '/operacion/listaroperaciones', method: 'GET', responseKind: 'json' },
+    operationById: { url: '/operacion/veroperacion/{id}', method: 'GET', responseKind: 'json' },
+    updateOperation: {
+      url: '/operacion/actualizaroperacion/{id}',
+      method: 'PUT',
+      responseKind: 'text',
+    },
+    registerOperation: {
+      url: '/ordenTrabajo/registraroperacion/{idOrdenTrabajo}/operacion',
+      method: 'POST',
+      responseKind: 'text',
+    },
+    deleteOperation: {
+      url: '/ordenTrabajo/{idOrdenTrabajo}/operacion/{idOperacion}',
+      method: 'DELETE',
+      responseKind: 'text',
+    },
+    updateDevice: {
+      url: '/dispositivo/actualizardispositivo/{id}',
+      method: 'PUT',
+      responseKind: 'text',
+    },
     workOrders: { url: '/ordenTrabajo/listarordentrabajo', method: 'GET', responseKind: 'json' },
+    workOrderById: {
+      url: '/ordenTrabajo/verordentrabajo/{id}',
+      method: 'GET',
+      responseKind: 'json',
+    },
+    createWorkOrder: {
+      url: '/ordenTrabajo/crearordentrabajo',
+      method: 'POST',
+      responseKind: 'json',
+    },
+    updateWorkOrder: {
+      url: '/ordenTrabajo/actualizarorden/{id}',
+      method: 'PUT',
+      responseKind: 'json',
+    },
+    updateWorkOrderState: {
+      url: '/ordenTrabajo/{id}/estado',
+      method: 'PATCH',
+      responseKind: 'text',
+    },
+    deleteWorkOrder: {
+      url: '/ordenTrabajo/eliminarorden/{id}',
+      method: 'DELETE',
+      responseKind: 'text',
+    },
     logout: { url: '[LOGOUT_ENDPOINT]', method: null, responseKind: null },
     currentUser: { url: '/perfil/actual', method: 'GET', responseKind: 'json' },
   }),
@@ -70,18 +170,15 @@ export function endpointUrl(baseUrl: string, endpoint: BackendEndpoint): string 
     base.search ||
     base.hash
   ) {
-    throw new Error('La URL base del backend debe usar HTTP(S) y no incluir credenciales ni query.');
+    throw new Error(
+      'La URL base del backend debe usar HTTP(S) y no incluir credenciales ni query.',
+    );
   }
 
   const basePath = base.pathname.replace(/\/+$/, '');
-  const resolved = new URL(
-    endpointPath.replace(/^\/+/, ''),
-    `${base.origin}${basePath}/`,
-  );
+  const resolved = new URL(endpointPath.replace(/^\/+/, ''), `${base.origin}${basePath}/`);
   const staysWithinBase =
-    !basePath ||
-    resolved.pathname === basePath ||
-    resolved.pathname.startsWith(`${basePath}/`);
+    !basePath || resolved.pathname === basePath || resolved.pathname.startsWith(`${basePath}/`);
   if (resolved.origin !== base.origin || !staysWithinBase || resolved.hash) {
     throw new Error('La ruta del endpoint no puede escapar del prefijo de la API.');
   }

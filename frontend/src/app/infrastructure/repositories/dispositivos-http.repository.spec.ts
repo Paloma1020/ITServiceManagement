@@ -13,7 +13,20 @@ const apiConfig: ApiConfig = {
   clients: { url: '/cliente/listaclientes', method: 'GET', responseKind: 'json' },
   clientDevices: { url: '/devices/mine', method: 'GET', responseKind: 'json' },
   employees: { url: '/empleado/listarempleados', method: 'GET', responseKind: 'json' },
+  updateDevice: {
+    url: '/dispositivo/actualizardispositivo/{id}',
+    method: 'PUT',
+    responseKind: 'text',
+  },
   workOrders: { url: '[WORK_ORDERS_ENDPOINT]', method: null, responseKind: 'json' },
+  workOrderById: { url: '[WORK_ORDER_BY_ID_ENDPOINT]', method: null, responseKind: 'json' },
+  createWorkOrder: { url: '[CREATE_WORK_ORDER_ENDPOINT]', method: null, responseKind: 'json' },
+  updateWorkOrder: { url: '[UPDATE_WORK_ORDER_ENDPOINT]', method: null, responseKind: 'json' },
+  updateWorkOrderState: {
+    url: '[UPDATE_WORK_ORDER_STATE_ENDPOINT]',
+    method: null,
+    responseKind: 'text',
+  },
   logout: { url: '[LOGOUT_ENDPOINT]', method: null },
   currentUser: { url: '/perfil/actual', method: 'GET', responseKind: 'json' },
 };
@@ -38,6 +51,7 @@ describe('DispositivosHttpRepository', () => {
     expect(request.request.method).toBe('GET');
     request.flush([
       {
+        id: 15,
         numeroDispositivo: 'DV-15',
         tipo: 'Monitor',
         marca: 'Acme',
@@ -52,6 +66,7 @@ describe('DispositivosHttpRepository', () => {
 
     await expect(result).resolves.toEqual([
       {
+        id: 15,
         numeroDispositivo: 'DV-15',
         tipo: 'Monitor',
         marca: 'Acme',
@@ -84,6 +99,27 @@ describe('DispositivosHttpRepository', () => {
     await expect(result).rejects.toThrow(
       'La fecha de registro del dispositivo DV-15 no es válida.',
     );
+  });
+
+  it('updates a device using its numeric ID and configured PUT endpoint', async () => {
+    const repository = TestBed.inject(DispositivosHttpRepository);
+    const http = TestBed.inject(HttpTestingController);
+    const device = {
+      tipo: 'Monitor',
+      marca: 'Acme',
+      modelo: 'M3',
+      numSerie: 'SN-15',
+      descripcion: 'Monitor actualizado',
+    };
+    const result = firstValueFrom(repository.update(15, device));
+
+    const request = http.expectOne('http://localhost:8080/dispositivo/actualizardispositivo/15');
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual(device);
+    request.flush('');
+
+    await expect(result).resolves.toBeUndefined();
+    http.verify();
   });
 
   it('fails explicitly until the client devices endpoint is configured', () => {

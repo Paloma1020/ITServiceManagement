@@ -12,25 +12,36 @@ export function mapClientes(response: unknown): Cliente[] {
     if (!isClienteDto(item)) {
       throw new Error(`El cliente en la posición ${index + 1} tiene un formato no válido.`);
     }
-
-    if (!isLocalDate(item.fechaNacimiento)) {
-      throw new Error(`La fecha de nacimiento del cliente ${item.numeroCliente} no es válida.`);
-    }
-
-    return {
-      numeroCliente: item.numeroCliente,
-      nombre: item.nombre,
-      apellidos: item.apellidos,
-      ...(item.email != null ? { email: item.email } : {}),
-      fechaNacimiento: item.fechaNacimiento,
-      ...(item.telefono != null ? { telefono: item.telefono } : {}),
-      ...(item.telefonoEmpresa != null ? { telefonoEmpresa: item.telefonoEmpresa } : {}),
-      ...(item.direccion != null ? { direccion: item.direccion } : {}),
-      ...(item.dispositivos != null
-        ? { dispositivos: item.dispositivos.map(mapDispositivo) }
-        : {}),
-    };
+    return mapClienteDto(item);
   });
+}
+
+export function mapCliente(response: unknown): Cliente {
+  if (!isClienteDto(response)) {
+    throw new Error('El cliente recibido tiene un formato no válido.');
+  }
+
+  return mapClienteDto(response);
+}
+
+function mapClienteDto(dto: DetalleClienteDto): Cliente {
+  if (!isLocalDate(dto.fechaNacimiento)) {
+    throw new Error(`La fecha de nacimiento del cliente ${dto.numeroCliente} no es válida.`);
+  }
+  return {
+    ...(dto.idCliente != null ? { id: dto.idCliente } : dto.id != null ? { id: dto.id } : {}),
+    numeroCliente: dto.numeroCliente,
+    nombre: dto.nombre,
+    apellidos: dto.apellidos,
+    ...(dto.email != null ? { email: dto.email } : {}),
+    fechaNacimiento: dto.fechaNacimiento,
+    ...(dto.telefono != null ? { telefono: dto.telefono } : {}),
+    ...(dto.telefonoEmpresa != null ? { telefonoEmpresa: dto.telefonoEmpresa } : {}),
+    ...(dto.direccion != null ? { direccion: dto.direccion } : {}),
+    ...(dto.dispositivos != null
+      ? { dispositivos: dto.dispositivos.map(mapDispositivo) }
+      : {}),
+  };
 }
 
 function isClienteDto(value: unknown): value is DetalleClienteDto {
@@ -38,6 +49,14 @@ function isClienteDto(value: unknown): value is DetalleClienteDto {
   const item = value as Record<string, unknown>;
 
   return (
+    (item['idCliente'] == null ||
+      (typeof item['idCliente'] === 'number' &&
+        Number.isSafeInteger(item['idCliente']) &&
+        item['idCliente'] > 0)) &&
+    (item['id'] == null ||
+      (typeof item['id'] === 'number' &&
+        Number.isSafeInteger(item['id']) &&
+        item['id'] > 0)) &&
     typeof item['numeroCliente'] === 'string' &&
     typeof item['nombre'] === 'string' &&
     typeof item['apellidos'] === 'string' &&
@@ -56,6 +75,14 @@ function isDispositivoDto(value: unknown): value is DispositivoDto {
   const item = value as Record<string, unknown>;
 
   return (
+    (item['idDispositivo'] == null ||
+      (typeof item['idDispositivo'] === 'number' &&
+        Number.isSafeInteger(item['idDispositivo']) &&
+        item['idDispositivo'] > 0)) &&
+    (item['id'] == null ||
+      (typeof item['id'] === 'number' &&
+        Number.isSafeInteger(item['id']) &&
+        item['id'] > 0)) &&
     typeof item['numeroDispositivo'] === 'string' &&
     typeof item['tipo'] === 'string' &&
     typeof item['fechaRegistro'] === 'string' &&
@@ -72,6 +99,7 @@ function mapDispositivo(dto: DispositivoDto): Dispositivo {
   }
 
   return {
+    ...(dto.idDispositivo != null ? { id: dto.idDispositivo } : dto.id != null ? { id: dto.id } : {}),
     numeroDispositivo: dto.numeroDispositivo,
     tipo: dto.tipo,
     fechaRegistro: dto.fechaRegistro,

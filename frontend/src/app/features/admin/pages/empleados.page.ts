@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ListEmpleadosUseCase } from '../../../application/use-cases/empleados/list-empleados.use-case';
+import { GetEmpleadoUseCase } from '../../../application/use-cases/empleados/get-empleado.use-case';
 import { Empleado } from '../../../domain/entities/empleado';
 import { AuthService } from '../../../core/auth/services/auth.service';
 import { SessionService } from '../../../core/auth/services/session.service';
@@ -76,13 +77,17 @@ import { SessionService } from '../../../core/auth/services/session.service';
             <span>◫</span>
             Dashboard
           </a>
-          <a class="nav-link nav-link-active" routerLink="/empleados/listaempleados" aria-current="page">
-            <span>♙</span>
-            Empleados
-          </a>
           <a class="nav-link" routerLink="/ordenes-trabajo">
             <span>▤</span>
             Órdenes de trabajo
+          </a>
+          <a
+            class="nav-link nav-link-active"
+            routerLink="/empleados/listaempleados"
+            aria-current="page"
+          >
+            <span>♙</span>
+            Empleados
           </a>
           <a class="nav-link" routerLink="/clientes/listaclientes">
             <span>◎</span>
@@ -96,31 +101,40 @@ import { SessionService } from '../../../core/auth/services/session.service';
         <header class="dashboard-header">
           <div class="user-menu">
             <div class="user-meta">
-              <strong>{{ profile()?.nombre ?? 'Sesión activa' }} {{ profile()?.apellidos ?? '' }}</strong>
+              <strong
+                >{{ profile()?.nombre ?? 'Sesión activa' }} {{ profile()?.apellidos ?? '' }}</strong
+              >
               <span>{{ profile()?.email ?? 'Administrador' }}</span>
             </div>
             <div class="user-avatar" aria-hidden="true">
               {{ profile()?.nombre?.slice(0, 1) ?? 'A' }}
             </div>
           </div>
-          <button class="logout-button" type="button" (click)="logout()" [disabled]="logoutLoading()">
+          <button
+            class="logout-button"
+            type="button"
+            (click)="logout()"
+            [disabled]="logoutLoading()"
+          >
             {{ logoutLoading() ? 'Cerrando sesión…' : 'Cerrar sesión' }}
           </button>
         </header>
 
         <main class="dashboard-content">
-          @if (numeroEmpleado) {
+          @if (idParam) {
             <a class="record-back-link" routerLink="/empleados/listaempleados">
               ← Volver a empleados
             </a>
           }
-          <span class="eyebrow">GESTIÓN DEL EQUIPO</span>
+          <div>
+            <span class="eyebrow">GESTIÓN DEL EQUIPO</span>
+          </div>
           <div class="dashboard-title-row">
             <div>
-              <h1>{{ numeroEmpleado ? 'Detalle del empleado' : 'Empleados' }}</h1>
+              <h1>{{ idParam ? 'Detalle del empleado' : 'Empleados' }}</h1>
               <p>
                 {{
-                  numeroEmpleado
+                  idParam
                     ? 'Consulta la información del empleado y sus operaciones asignadas.'
                     : 'Consulta el equipo y sus datos de contacto y departamento.'
                 }}
@@ -138,8 +152,8 @@ import { SessionService } from '../../../core/auth/services/session.service';
             </div>
           } @else if (loading()) {
             <p class="records-state" role="status">Cargando empleados…</p>
-          } @else if (numeroEmpleado) {
-            @if (selectedEmployee; as employee) {
+          } @else if (idParam) {
+            @if (employeeDetail(); as employee) {
               <article class="record-detail" aria-label="Información del empleado">
                 <section class="record-detail-section" aria-labelledby="employee-info-title">
                   <h2 id="employee-info-title">{{ employee.nombre }} {{ employee.apellidos }}</h2>
@@ -164,7 +178,15 @@ import { SessionService } from '../../../core/auth/services/session.service';
                   </h2>
                   @for (operation of employee.operacion; track operation.numeroOperacion) {
                     <article class="record-detail-item">
-                      <h3>Operación {{ operation.numeroOperacion }}</h3>
+                      <h3>
+                        @if (operation.id; as operationId) {
+                          <a [routerLink]="['/operaciones', operationId]">
+                            Operación {{ operation.numeroOperacion }}
+                          </a>
+                        } @else {
+                          Operación {{ operation.numeroOperacion }}
+                        }
+                      </h3>
                       <dl>
                         <dt>Descripción</dt>
                         <dd>{{ operation.descripcion }}</dd>
@@ -185,7 +207,7 @@ import { SessionService } from '../../../core/auth/services/session.service';
               </article>
             } @else {
               <section class="records-card">
-                <p class="records-state">No se encontró el empleado {{ numeroEmpleado }}.</p>
+                <p class="records-state">No se encontró el empleado con ID {{ idParam }}.</p>
               </section>
             }
           } @else {
@@ -205,11 +227,25 @@ import { SessionService } from '../../../core/auth/services/session.service';
                     (input)="updateSearch($event)"
                   />
                 </label>
+                <div class="records-toolbar-actions">
+                  <button
+                    class="button records-delete-button"
+                    type="button"
+                    [disabled]="selectedEmployees().size === 0"
+                    (click)="notifyDeleteUnavailable()"
+                  >
+                    Eliminar ({{ selectedEmployees().size }})
+                  </button>
+                </div>
               </div>
+              @if (deleteNotice()) {
+                <p class="records-selection-notice" role="status">{{ deleteNotice() }}</p>
+              }
               <div class="records-table-scroll">
                 <table class="records-table">
                   <thead>
                     <tr>
+                      <th scope="col">Seleccionar</th>
                       <th scope="col">Empleado</th>
                       <th scope="col">Número empleado</th>
                       <th scope="col">Email</th>
@@ -218,11 +254,24 @@ import { SessionService } from '../../../core/auth/services/session.service';
                   </thead>
                   <tbody>
                     @for (employee of filteredEmployees; track employee.numeroEmpleado) {
-                      <tr>
+                      <tr [class.row-selected]="selectedEmployees().has(employee.numeroEmpleado)">
                         <td>
-                          <a [routerLink]="['/empleados/listaempleados', employee.numeroEmpleado]">
+                          <input
+                            class="record-select"
+                            type="checkbox"
+                            [checked]="selectedEmployees().has(employee.numeroEmpleado)"
+                            [attr.aria-label]="'Seleccionar empleado ' + employee.numeroEmpleado"
+                            (change)="toggleEmployeeSelection(employee.numeroEmpleado, $event)"
+                          />
+                        </td>
+                        <td>
+                          @if (employee.id; as employeeId) {
+                          <a [routerLink]="['/empleados/listaempleados', employeeId]">
                             <strong>{{ employee.nombre }} {{ employee.apellidos }}</strong>
                           </a>
+                          } @else {
+                          <strong>{{ employee.nombre }} {{ employee.apellidos }}</strong>
+                          }
                         </td>
                         <td>{{ employee.numeroEmpleado }}</td>
                         <td>{{ employee.email }}</td>
@@ -230,7 +279,7 @@ import { SessionService } from '../../../core/auth/services/session.service';
                       </tr>
                     } @empty {
                       <tr>
-                        <td colspan="4" class="records-state">
+                        <td colspan="5" class="records-state">
                           {{
                             searchQuery().trim()
                               ? 'No hay empleados que coincidan con la búsqueda.'
@@ -255,19 +304,26 @@ export class EmpleadosPage implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly session = inject(SessionService);
   private readonly listEmpleados = inject(ListEmpleadosUseCase);
+  private readonly getEmpleado = inject(GetEmpleadoUseCase);
 
   readonly profile = this.session.profile;
   readonly employees = signal<Empleado[]>([]);
+  readonly employeeDetail = signal<Empleado | null>(null);
+  readonly selectedEmployees = signal<Set<string>>(new Set());
   readonly searchQuery = signal('');
   readonly loading = signal(false);
   readonly logoutLoading = signal(false);
   readonly error = signal('');
-  get numeroEmpleado(): string | null {
-    return this.route.snapshot.paramMap.get('numeroEmpleado');
+  readonly deleteNotice = signal('');
+  get idParam(): string | null {
+    return this.route.snapshot.paramMap.get('id');
   }
 
-  get selectedEmployee(): Empleado | undefined {
-    return this.employees().find((employee) => employee.numeroEmpleado === this.numeroEmpleado);
+  private get employeeId(): number | null {
+    const id = this.idParam;
+    if (!id || !/^[1-9]\d*$/.test(id)) return null;
+    const parsedId = Number(id);
+    return Number.isSafeInteger(parsedId) ? parsedId : null;
   }
 
   ngOnInit(): void {
@@ -294,11 +350,35 @@ export class EmpleadosPage implements OnInit {
     this.searchQuery.set((event.target as HTMLInputElement).value);
   }
 
+  toggleEmployeeSelection(numeroEmpleado: string, event: Event): void {
+    const target = event.currentTarget;
+    if (!(target instanceof HTMLInputElement)) return;
+
+    this.deleteNotice.set('');
+    const selected = new Set(this.selectedEmployees());
+    if (target.checked) selected.add(numeroEmpleado);
+    else selected.delete(numeroEmpleado);
+    this.selectedEmployees.set(selected);
+  }
+
+  notifyDeleteUnavailable(): void {
+    this.deleteNotice.set('La eliminación requiere configurar el endpoint DELETE del backend.');
+  }
+
   async loadEmployees(): Promise<void> {
     this.loading.set(true);
     this.error.set('');
+    this.employeeDetail.set(null);
     try {
-      this.employees.set(await firstValueFrom(this.listEmpleados.execute()));
+      if (this.idParam) {
+        const id = this.employeeId;
+        if (id === null) {
+          throw new Error('El identificador del empleado debe ser un entero positivo.');
+        }
+        this.employeeDetail.set(await firstValueFrom(this.getEmpleado.execute(id)));
+      } else {
+        this.employees.set(await firstValueFrom(this.listEmpleados.execute()));
+      }
     } catch (error: unknown) {
       this.error.set(
         error instanceof Error ? error.message : 'No se pudo cargar el listado de empleados.',

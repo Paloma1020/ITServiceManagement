@@ -11,9 +11,19 @@ const apiConfig: ApiConfig = {
   login: { url: '/auth/login', method: 'POST', responseKind: 'json' },
   register: { url: '/auth/register', method: 'POST', responseKind: 'json' },
   clients: { url: '/clientes', method: 'GET', responseKind: 'json' },
+  clientById: { url: '/vercliente/{id}', method: 'GET', responseKind: 'json' },
   clientDevices: { url: '[CLIENT_DEVICES_ENDPOINT]', method: null, responseKind: 'json' },
   employees: { url: '[EMPLOYEES_ENDPOINT]', method: null, responseKind: 'json' },
+  updateDevice: { url: '[UPDATE_DEVICE_ENDPOINT]', method: null, responseKind: 'text' },
   workOrders: { url: '[WORK_ORDERS_ENDPOINT]', method: null, responseKind: 'json' },
+  workOrderById: { url: '[WORK_ORDER_BY_ID_ENDPOINT]', method: null, responseKind: 'json' },
+  createWorkOrder: { url: '[CREATE_WORK_ORDER_ENDPOINT]', method: null, responseKind: 'json' },
+  updateWorkOrder: { url: '[UPDATE_WORK_ORDER_ENDPOINT]', method: null, responseKind: 'json' },
+  updateWorkOrderState: {
+    url: '[UPDATE_WORK_ORDER_STATE_ENDPOINT]',
+    method: null,
+    responseKind: 'text',
+  },
   logout: { url: '[LOGOUT_ENDPOINT]', method: null },
   currentUser: { url: '[CURRENT_USER_ENDPOINT]', method: null },
 };
@@ -38,6 +48,7 @@ describe('ClientesHttpRepository', () => {
     expect(request.request.method).toBe('GET');
     request.flush([
       {
+        id: 7,
         numeroCliente: 'CL-7',
         nombre: 'Ana',
         apellidos: 'Pérez',
@@ -48,6 +59,7 @@ describe('ClientesHttpRepository', () => {
         direccion: 'Calle Mayor 1',
         dispositivos: [
           {
+            id: 31,
             numeroDispositivo: 'DV-31',
             tipo: 'Monitor',
             fechaRegistro: '2025-01-03',
@@ -69,6 +81,7 @@ describe('ClientesHttpRepository', () => {
 
     await expect(result).resolves.toMatchObject([
       {
+        id: 7,
         numeroCliente: 'CL-7',
         nombre: 'Ana',
         apellidos: 'Pérez',
@@ -79,6 +92,7 @@ describe('ClientesHttpRepository', () => {
         fechaNacimiento: '1990-04-12',
         dispositivos: [
           {
+            id: 31,
             numeroDispositivo: 'DV-31',
             tipo: 'Monitor',
             fechaRegistro: '2025-01-03',
@@ -117,6 +131,26 @@ describe('ClientesHttpRepository', () => {
     await expect(result).rejects.toThrow(
       'La fecha de nacimiento del cliente CL-7 no es válida.',
     );
+  });
+
+  it('loads one client from the endpoint using its numeric ID', async () => {
+    const repository = TestBed.inject(ClientesHttpRepository);
+    const httpTesting = TestBed.inject(HttpTestingController);
+    const result = firstValueFrom(repository.getById(7));
+
+    const request = httpTesting.expectOne('http://localhost:8080/vercliente/7');
+    expect(request.request.method).toBe('GET');
+    request.flush({
+      id: 7,
+      numeroCliente: 'CL-7',
+      nombre: 'Ana',
+      apellidos: 'Pérez',
+      fechaNacimiento: '1990-04-12',
+      dispositivos: [],
+    });
+
+    await expect(result).resolves.toMatchObject({ id: 7, numeroCliente: 'CL-7', nombre: 'Ana' });
+    httpTesting.verify();
   });
 
   it('rejects a response that is not a list', async () => {

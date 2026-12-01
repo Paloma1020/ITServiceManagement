@@ -791,6 +791,31 @@ input:focus-visible {
   color: var(--color-muted);
   font-size: 0.82rem;
 }
+.records-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-left: auto;
+}
+.records-delete-button {
+  border-color: var(--color-danger);
+  background: var(--color-danger);
+  color: white;
+  white-space: nowrap;
+}
+.records-delete-button:hover:not(:disabled) {
+  background: #8f3030;
+}
+.records-delete-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.records-selection-notice {
+  margin: 0;
+  padding: 0.75rem 1.5rem;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
 .records-search {
   width: min(320px, 100%);
   min-height: 42px;
@@ -837,6 +862,18 @@ input:focus-visible {
 }
 .records-table tbody tr:last-child td {
   border-bottom: 0;
+}
+.records-table tbody tr.row-selected td {
+  background: var(--color-primary-soft);
+}
+.records-table tbody tr.row-selected td:first-child {
+  box-shadow: inset 3px 0 var(--color-primary);
+}
+.record-select {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--color-primary);
+  cursor: pointer;
 }
 .record-id {
   display: block;
@@ -1172,6 +1209,9 @@ input:focus-visible {
     align-items: stretch;
     flex-direction: column;
     padding: 1.2rem;
+  }
+  .records-toolbar-actions {
+    margin-left: 0;
   }
   .records-search {
     width: auto;

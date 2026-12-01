@@ -24,6 +24,8 @@ describe('AuthService', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    sessionStorage.removeItem('bitcare.access-token');
+    sessionStorage.removeItem('bitcare.session-role');
     TestBed.configureTestingModule({
       providers: [
         { provide: AccessTokenPort, useExisting: TokenService },
@@ -41,6 +43,9 @@ describe('AuthService', () => {
     expect(TestBed.inject(SessionService).role()).toBe(UserRole.CLIENT);
     expect(login.execute).toHaveBeenCalledOnce();
     expect(TestBed.inject(SessionService).profile()).toBeNull();
+
+    expect(new TokenService().get()).toBe('jwt');
+    expect(new SessionService().role()).toBe(UserRole.CLIENT);
   });
 
   it('clears a previous session if a new login attempt fails', async () => {
@@ -66,5 +71,7 @@ describe('AuthService', () => {
     expect(token.get()).toBeNull();
     expect(TestBed.inject(SessionService).profile()).toBeNull();
     expect(TestBed.inject(SessionService).role()).toBeNull();
+    expect(sessionStorage.getItem('bitcare.access-token')).toBeNull();
+    expect(sessionStorage.getItem('bitcare.session-role')).toBeNull();
   });
 });

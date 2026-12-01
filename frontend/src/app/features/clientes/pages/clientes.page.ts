@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ListClientesUseCase } from '../../../application/use-cases/clientes/list-clientes.use-case';
 import { Cliente } from '../../../domain/entities/cliente';
@@ -12,53 +12,6 @@ import { SessionService } from '../../../core/auth/services/session.service';
   imports: [RouterLink, RouterLinkActive],
   styles: [
     `
-      .record-detail {
-        margin-top: 1.25rem;
-        padding: 1.25rem;
-        border: 1px solid var(--color-border, #e5e7eb);
-        border-radius: 0.875rem;
-        background: var(--color-surface, #fff);
-      }
-
-      .record-detail-section + .record-detail-section {
-        margin-top: 1.25rem;
-        padding-top: 1.25rem;
-        border-top: 1px solid var(--color-border, #e5e7eb);
-      }
-
-      .record-detail-section h2 {
-        margin: 0 0 1rem;
-      }
-
-      .record-detail-section dl {
-        display: grid;
-        grid-template-columns: minmax(8rem, auto) 1fr;
-        gap: 0.75rem 1rem;
-        margin: 0;
-      }
-
-      .record-detail-section dt {
-        color: var(--color-text-muted, #6b7280);
-      }
-
-      .record-detail-section dd {
-        margin: 0;
-        overflow-wrap: anywhere;
-      }
-
-      .record-detail-item {
-        padding: 1rem 0;
-        border-top: 1px solid var(--color-border, #e5e7eb);
-      }
-
-      .record-detail-item:first-of-type {
-        border-top: 0;
-      }
-
-      .record-back-link {
-        display: inline-block;
-        margin-bottom: 1rem;
-      }
     `,
   ],
   template: `
@@ -79,6 +32,10 @@ import { SessionService } from '../../../core/auth/services/session.service';
             <span>◫</span>
             Dashboard
           </a>
+          <a class="nav-link" routerLink="/ordenes-trabajo">
+            <span>▤</span>
+            Órdenes de trabajo
+          </a>
           <a
             class="nav-link"
             routerLink="/empleados/listaempleados"
@@ -88,10 +45,6 @@ import { SessionService } from '../../../core/auth/services/session.service';
           >
             <span>♙</span>
             Empleados
-          </a>
-          <a class="nav-link" routerLink="/ordenes-trabajo">
-            <span>▤</span>
-            Órdenes de trabajo
           </a>
           <a
             class="nav-link"
@@ -131,20 +84,13 @@ import { SessionService } from '../../../core/auth/services/session.service';
         </header>
 
         <main class="dashboard-content">
-          @if (numeroCliente) {
-            <a class="record-back-link" routerLink="/clientes/listaclientes">← Volver a clientes</a>
-          }
-          <span class="eyebrow">GESTIÓN DE CLIENTES</span>
+          <div>
+            <span class="eyebrow">GESTIÓN DE CLIENTES</span>
+          </div>
           <div class="dashboard-title-row">
             <div>
-              <h1>{{ numeroCliente ? 'Detalle del cliente' : 'Clientes' }}</h1>
-              <p>
-                {{
-                  numeroCliente
-                    ? 'Consulta la información del cliente y sus dispositivos asociados.'
-                    : 'Consulta y busca los clientes registrados en Bitcare.'
-                }}
-              </p>
+              <h1>Clientes</h1>
+              <p>Consulta y busca los clientes registrados en Bitcare.</p>
             </div>
             <span class="welcome-icon" aria-hidden="true">◎</span>
           </div>
@@ -158,59 +104,6 @@ import { SessionService } from '../../../core/auth/services/session.service';
             </div>
           } @else if (loading()) {
             <p class="records-state" role="status">Cargando clientes…</p>
-          } @else if (numeroCliente) {
-            @if (selectedClient; as client) {
-              <article class="record-detail" aria-label="Información del cliente">
-                <section class="record-detail-section" aria-labelledby="client-info-title">
-                  <h2 id="client-info-title">{{ client.nombre }} {{ client.apellidos }}</h2>
-                  <dl>
-                    <dt>Número de cliente</dt>
-                    <dd>{{ client.numeroCliente }}</dd>
-                    <dt>Email</dt>
-                    <dd>{{ client.email || '—' }}</dd>
-                    <dt>Fecha de nacimiento</dt>
-                    <dd>{{ client.fechaNacimiento }}</dd>
-                    <dt>Teléfono</dt>
-                    <dd>{{ client.telefono || '—' }}</dd>
-                    <dt>Teléfono empresa</dt>
-                    <dd>{{ client.telefonoEmpresa || '—' }}</dd>
-                    <dt>Dirección</dt>
-                    <dd>{{ client.direccion || '—' }}</dd>
-                  </dl>
-                </section>
-                <section class="record-detail-section" aria-labelledby="client-devices-title">
-                  <h2 id="client-devices-title">
-                    Dispositivos ({{ client.dispositivos?.length ?? 0 }})
-                  </h2>
-                  @for (
-                    device of client.dispositivos ?? [];
-                    track device.numeroDispositivo
-                  ) {
-                    <article class="record-detail-item">
-                      <h3>{{ device.tipo }} · {{ device.numeroDispositivo }}</h3>
-                      <dl>
-                        <dt>Marca</dt>
-                        <dd>{{ device.marca || '—' }}</dd>
-                        <dt>Modelo</dt>
-                        <dd>{{ device.modelo || '—' }}</dd>
-                        <dt>Número de serie</dt>
-                        <dd>{{ device.numSerie || '—' }}</dd>
-                        <dt>Fecha de registro</dt>
-                        <dd>{{ device.fechaRegistro }}</dd>
-                        <dt>Descripción</dt>
-                        <dd>{{ device.descripcion || '—' }}</dd>
-                      </dl>
-                    </article>
-                  } @empty {
-                    <p class="records-state">Este cliente no tiene dispositivos asociados.</p>
-                  }
-                </section>
-              </article>
-            } @else {
-              <section class="records-card">
-                <p class="records-state">No se encontró el cliente {{ numeroCliente }}.</p>
-              </section>
-            }
           } @else {
             <section class="records-card" aria-labelledby="clients-table-title">
               <div class="records-toolbar">
@@ -228,11 +121,25 @@ import { SessionService } from '../../../core/auth/services/session.service';
                     (input)="updateSearch($event)"
                   />
                 </label>
+                <div class="records-toolbar-actions">
+                  <button
+                    class="button records-delete-button"
+                    type="button"
+                    [disabled]="selectedClients().size === 0"
+                    (click)="notifyDeleteUnavailable()"
+                  >
+                    Eliminar ({{ selectedClients().size }})
+                  </button>
+                </div>
               </div>
+              @if (deleteNotice()) {
+                <p class="records-selection-notice" role="status">{{ deleteNotice() }}</p>
+              }
               <div class="records-table-scroll">
                 <table class="records-table">
                   <thead>
                     <tr>
+                      <th scope="col">Seleccionar</th>
                       <th scope="col">Cliente</th>
                       <th scope="col">Número cliente</th>
                       <th scope="col">Email</th>
@@ -241,11 +148,24 @@ import { SessionService } from '../../../core/auth/services/session.service';
                   </thead>
                   <tbody>
                     @for (client of filteredClients; track client.numeroCliente) {
-                      <tr>
+                      <tr [class.row-selected]="selectedClients().has(client.numeroCliente)">
                         <td>
-                          <a [routerLink]="['/clientes/listaclientes', client.numeroCliente]">
+                          <input
+                            class="record-select"
+                            type="checkbox"
+                            [checked]="selectedClients().has(client.numeroCliente)"
+                            [attr.aria-label]="'Seleccionar cliente ' + client.numeroCliente"
+                            (change)="toggleClientSelection(client.numeroCliente)"
+                          />
+                        </td>
+                        <td>
+                          @if (detailClientId(client); as clientId) {
+                            <a [routerLink]="['/clientes/listaclientes', clientId]">
+                              <strong>{{ client.nombre }} {{ client.apellidos }}</strong>
+                            </a>
+                          } @else {
                             <strong>{{ client.nombre }} {{ client.apellidos }}</strong>
-                          </a>
+                          }
                         </td>
                         <td>{{ client.numeroCliente }}</td>
                         <td>{{ client.email || '—' }}</td>
@@ -253,7 +173,7 @@ import { SessionService } from '../../../core/auth/services/session.service';
                       </tr>
                     } @empty {
                       <tr>
-                        <td colspan="4" class="records-state">
+                        <td colspan="5" class="records-state">
                           {{
                             searchQuery().trim()
                               ? 'No hay clientes que coincidan con la búsqueda.'
@@ -273,7 +193,6 @@ import { SessionService } from '../../../core/auth/services/session.service';
   `,
 })
 export class ClientesPage implements OnInit {
-  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
   private readonly session = inject(SessionService);
@@ -281,20 +200,19 @@ export class ClientesPage implements OnInit {
 
   readonly profile = this.session.profile;
   readonly clients = signal<Cliente[]>([]);
+  readonly selectedClients = signal<Set<string>>(new Set());
   readonly searchQuery = signal('');
   readonly loading = signal(false);
   readonly logoutLoading = signal(false);
   readonly error = signal('');
-  get numeroCliente(): string | null {
-    return this.route.snapshot.paramMap.get('numeroCliente');
-  }
-
-  get selectedClient(): Cliente | undefined {
-    return this.clients().find((client) => client.numeroCliente === this.numeroCliente);
-  }
-
+  readonly deleteNotice = signal('');
   ngOnInit(): void {
     this.loadClients();
+  }
+
+  detailClientId(client: Cliente): number | null {
+    const id = client.id;
+    return typeof id === 'number' && Number.isSafeInteger(id) && id > 0 ? id : null;
   }
 
   get filteredClients(): Cliente[] {
@@ -323,6 +241,18 @@ export class ClientesPage implements OnInit {
 
   updateSearch(event: Event): void {
     this.searchQuery.set((event.target as HTMLInputElement).value);
+  }
+
+  toggleClientSelection(numeroCliente: string): void {
+    this.deleteNotice.set('');
+    const selected = new Set(this.selectedClients());
+    if (selected.has(numeroCliente)) selected.delete(numeroCliente);
+    else selected.add(numeroCliente);
+    this.selectedClients.set(selected);
+  }
+
+  notifyDeleteUnavailable(): void {
+    this.deleteNotice.set('La eliminación requiere configurar el endpoint DELETE del backend.');
   }
 
   async loadClients(): Promise<void> {

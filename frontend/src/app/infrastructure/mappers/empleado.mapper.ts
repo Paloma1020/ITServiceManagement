@@ -1,8 +1,6 @@
 import { Empleado } from '../../domain/entities/empleado';
-import { Operacion } from '../../domain/entities/operacion';
-import { Estado } from '../../domain/enums/estado';
 import { DetalleEmpleadoDto } from '../dto/empleado.dto';
-import { OperacionDto } from '../dto/operacion.dto';
+import { isOperacionDto, mapOperacion } from './operacion.mapper';
 import { mapRole } from './perfil.mapper';
 
 export function mapEmpleados(response: unknown): Empleado[] {
@@ -14,19 +12,38 @@ export function mapEmpleados(response: unknown): Empleado[] {
     if (!isEmpleadoDto(item)) {
       throw new Error(`El empleado en la posición ${index + 1} tiene un formato no válido.`);
     }
-
-    return {
-      numeroEmpleado: item.numeroEmpleado,
-      email: item.email,
-      nombre: item.nombre,
-      apellidos: item.apellidos,
-      roles: mapRole(item.roles),
-      operacion: (item.operacion ?? []).map(mapOperacion),
-      ...(item.telefono != null ? { telefono: item.telefono } : {}),
-      ...(item.especialidad != null ? { especialidad: item.especialidad } : {}),
-      ...(item.departamento != null ? { departamento: item.departamento } : {}),
-    };
+    return mapEmpleadoDto(item);
   });
+}
+
+export function mapEmpleado(response: unknown): Empleado {
+  if (!isEmpleadoDto(response)) {
+    throw new Error('El empleado recibido tiene un formato no válido.');
+  }
+
+  return mapEmpleadoDto(response);
+}
+
+function mapEmpleadoDto(dto: DetalleEmpleadoDto): Empleado {
+  const operaciones = (dto.operacion ?? []).map(mapOperacion);
+  const id =
+    dto.idEmpleado ??
+    dto.id ??
+    operaciones.find((operation) => operation.numeroEmpleado === dto.numeroEmpleado)
+      ?.empleadoId;
+
+  return {
+    ...(id !== undefined && id !== null ? { id } : {}),
+    numeroEmpleado: dto.numeroEmpleado,
+    email: dto.email,
+    nombre: dto.nombre,
+    apellidos: dto.apellidos,
+    roles: mapRole(dto.roles),
+    operacion: operaciones,
+    ...(dto.telefono != null ? { telefono: dto.telefono } : {}),
+    ...(dto.especialidad != null ? { especialidad: dto.especialidad } : {}),
+    ...(dto.departamento != null ? { departamento: dto.departamento } : {}),
+  };
 }
 
 function isEmpleadoDto(value: unknown): value is DetalleEmpleadoDto {
@@ -34,6 +51,14 @@ function isEmpleadoDto(value: unknown): value is DetalleEmpleadoDto {
   const item = value as Record<string, unknown>;
 
   return (
+    (item['idEmpleado'] == null ||
+      (typeof item['idEmpleado'] === 'number' &&
+        Number.isSafeInteger(item['idEmpleado']) &&
+        item['idEmpleado'] > 0)) &&
+    (item['id'] == null ||
+      (typeof item['id'] === 'number' &&
+        Number.isSafeInteger(item['id']) &&
+        item['id'] > 0)) &&
     typeof item['numeroEmpleado'] === 'string' &&
     typeof item['email'] === 'string' &&
     typeof item['nombre'] === 'string' &&
@@ -45,50 +70,6 @@ function isEmpleadoDto(value: unknown): value is DetalleEmpleadoDto {
     (item['operacion'] == null ||
       (Array.isArray(item['operacion']) && item['operacion'].every(isOperacionDto)))
   );
-}
-
-function isOperacionDto(value: unknown): value is OperacionDto {
-  if (typeof value !== 'object' || value === null) return false;
-  const item = value as Record<string, unknown>;
-
-  return (
-    typeof item['numeroOperacion'] === 'string' &&
-    typeof item['descripcion'] === 'string' &&
-    typeof item['empleadoId'] === 'number' &&
-    typeof item['numeroEmpleado'] === 'string' &&
-    typeof item['nombreEmpleado'] === 'string' &&
-    typeof item['estado'] === 'string' &&
-    typeof item['ordenTrabajoId'] === 'number' &&
-    typeof item['numeroOrden'] === 'string'
-  );
-}
-
-function mapOperacion(dto: OperacionDto): Operacion {
-  return {
-    numeroOperacion: dto.numeroOperacion,
-    descripcion: dto.descripcion,
-    empleadoId: dto.empleadoId,
-    numeroEmpleado: dto.numeroEmpleado,
-    nombreEmpleado: dto.nombreEmpleado,
-    estado: mapEstado(dto.estado),
-    ordenTrabajoId: dto.ordenTrabajoId,
-    numeroOrden: dto.numeroOrden,
-  };
-}
-
-function mapEstado(value: string): Estado {
-  switch (value) {
-    case Estado.PENDIENTE:
-      return Estado.PENDIENTE;
-    case Estado.EN_PROCESO:
-      return Estado.EN_PROCESO;
-    case Estado.FINALIZADA:
-      return Estado.FINALIZADA;
-    case Estado.CANCELADA:
-      return Estado.CANCELADA;
-    default:
-      throw new Error(`Estado de operación no reconocido: ${value}`);
-  }
 }
 
 function isOptionalString(value: unknown): value is string | null | undefined {
