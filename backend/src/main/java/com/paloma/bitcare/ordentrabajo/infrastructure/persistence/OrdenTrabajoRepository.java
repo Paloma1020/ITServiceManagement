@@ -1,7 +1,11 @@
 package com.paloma.bitcare.ordentrabajo.infrastructure.persistence;
 
+import com.paloma.bitcare.operacion.domain.model.Operacion;
 import com.paloma.bitcare.ordentrabajo.domain.model.OrdenTrabajo;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.List;
+
 public interface OrdenTrabajoRepository extends JpaRepository<OrdenTrabajo, Long> {
+    List<OrdenTrabajo> findByEmpleadoUsuarioId(Long usuarioId);
 }

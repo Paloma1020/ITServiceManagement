@@ -10,6 +10,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -56,7 +58,7 @@ public class OrdenTrabajoController {
         return ResponseEntity.ok(ordenActualizada);
     }
     // Registrar Operación en Orden de trabajo
-    @PostMapping("/registraroperacon/{idOrdenTrabajo}/operacion")
+    @PostMapping("/registraroperacion/{idOrdenTrabajo}/operacion")
     public ResponseEntity<OperacionDto> registrarOperacion (@PathVariable Long idOrdenTrabajo, @RequestBody OperacionDto dto){
         OperacionDto response = ordenTrabajoService.crearOperacionOrdenTrabajo(idOrdenTrabajo,dto);
         return ResponseEntity.status((HttpStatus.CREATED)).body(response);
@@ -68,7 +70,7 @@ public class OrdenTrabajoController {
         return ResponseEntity.noContent().build();
     }
     // Eliminar Orden de trabajo
-    @DeleteMapping("eliminarorden/{id}")
+    @DeleteMapping("/eliminarorden/{id}")
     public ResponseEntity<Void> eliminarOrdenTrabajo(@PathVariable Long id) {
         ordenTrabajoService.eliminarOrdenTrabajo(id);
         return ResponseEntity.noContent().build();
@@ -79,11 +81,20 @@ public class OrdenTrabajoController {
             @PathVariable Long id,
             @Valid @RequestBody OrdenTrabajoUpdateDto ordenTrabajoDto) {
 
-        OrdenTrabajoResponse ordenActualizada =
-                ordenTrabajoService.actualizarOrdenTrabajo(
-                        id, ordenTrabajoDto
-                );
-
+        OrdenTrabajoResponse ordenActualizada = ordenTrabajoService.actualizarOrdenTrabajo(id, ordenTrabajoDto);
         return ResponseEntity.ok(ordenActualizada);
+    }
+
+    @GetMapping("/mis-ordenestrabajo")
+    public ResponseEntity<List<OrdenTrabajoResponse>> listarMisOperaciones() {
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        String email = authentication.getName();
+
+        List<OrdenTrabajoResponse> operaciones =
+                ordenTrabajoService.listarMisOrdenTrabajo(email);
+
+        return ResponseEntity.ok(operaciones);
     }
 }

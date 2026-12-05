@@ -12,6 +12,7 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 public class DispositivoDetalleDto {
+    private Long idDispositivo;
     private String numeroDispositivo;
     private String tipo;
     private String marca;

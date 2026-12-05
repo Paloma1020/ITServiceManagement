@@ -1,9 +1,13 @@
 package com.paloma.bitcare.operacion.infrastructure.web;
 
+import com.paloma.bitcare.common.enums.ActualizarEstadoDto;
 import com.paloma.bitcare.operacion.application.dto.OperacionDto;
 import com.paloma.bitcare.operacion.application.OperacionService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,4 +28,30 @@ public class OperacionController {
     public ResponseEntity<OperacionDto> verOperacion(@PathVariable Long id) {
         return ResponseEntity.ok(operacionService.verOpertacionById(id));
     }
+
+    @PutMapping("/actualizaroperacion/{id}")
+    public ResponseEntity<OperacionDto> actualizarOperacion(@PathVariable Long id ,@RequestBody OperacionDto operacionDto){
+        OperacionDto operacionActualizada = operacionService.actualizarOperacion(id, operacionDto);
+
+        return ResponseEntity.ok(operacionActualizada);
+    }
+
+    @PatchMapping("/{id}/estado")
+    public ResponseEntity<OperacionDto> actualizarEstado(@PathVariable Long id, @RequestBody ActualizarEstadoDto estadoDto){
+        OperacionDto operacionActualizada = operacionService.actualizarEstado(id, estadoDto.getEstado());
+        return ResponseEntity.ok(operacionActualizada);
+    }
+
+    @GetMapping("/mis-operaciones")
+    public ResponseEntity<List<OperacionDto>> listarMisOperaciones() {
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
+        List<OperacionDto> operaciones =
+                operacionService.listarMisOperaciones(email);
+        return ResponseEntity.ok(operaciones);
+    }
+
+
+
 }
