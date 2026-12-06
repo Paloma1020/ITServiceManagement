@@ -1,88 +1,22 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ListClientesUseCase } from '../../../application/use-cases/clientes/list-clientes.use-case';
 import { Cliente } from '../../../domain/entities/cliente';
 import { UserRole } from '../../../domain/enums/user-role';
 import { AuthService } from '../../../core/auth/services/auth.service';
 import { SessionService } from '../../../core/auth/services/session.service';
+import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-layout/workspace-layout.component';
 
 @Component({
   standalone: true,
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, WorkspaceLayoutComponent],
   styles: [
     `
     `,
   ],
   template: `
-    <div class="dashboard-shell">
-      <aside class="sidebar">
-        <a class="brand dashboard-brand" routerLink="/"
-          ><span class="brand-mark">b</span><span>bitcare</span></a
-        >
-        <div class="workspace-label">ESPACIO DE TRABAJO</div>
-        <nav class="dashboard-nav" aria-label="Navegación principal">
-          <a
-            class="nav-link"
-            [routerLink]="dashboardRoute"
-            routerLinkActive="nav-link-active"
-            [routerLinkActiveOptions]="{ exact: true }"
-            ariaCurrentWhenActive="page"
-          >
-            <span>◫</span>
-            Dashboard
-          </a>
-          <a class="nav-link" routerLink="/ordenes-trabajo">
-            <span>▤</span>
-            Órdenes de trabajo
-          </a>
-          <a
-            class="nav-link"
-            routerLink="/empleados/listaempleados"
-            routerLinkActive="nav-link-active"
-            [routerLinkActiveOptions]="{ exact: true }"
-            ariaCurrentWhenActive="page"
-          >
-            <span>♙</span>
-            Empleados
-          </a>
-          <a
-            class="nav-link"
-            routerLink="/clientes/listaclientes"
-            routerLinkActive="nav-link-active"
-            [routerLinkActiveOptions]="{ exact: true }"
-            ariaCurrentWhenActive="page"
-          >
-            <span>◎</span>
-            Clientes
-          </a>
-        </nav>
-        <div class="sidebar-bottom"><span class="sidebar-note">Tu cuidado, conectado.</span></div>
-      </aside>
-
-      <section class="dashboard-main">
-        <header class="dashboard-header">
-          <div class="user-menu">
-            <div class="user-meta">
-              <strong
-                >{{ profile()?.nombre ?? 'Sesión activa' }} {{ profile()?.apellidos ?? '' }}</strong
-              >
-              <span>{{ profile()?.email ?? roleLabel }}</span>
-            </div>
-            <div class="user-avatar" aria-hidden="true">
-              {{ profile()?.nombre?.slice(0, 1) ?? roleLabel.slice(0, 1) }}
-            </div>
-          </div>
-          <button
-            class="logout-button"
-            type="button"
-            (click)="logout()"
-            [disabled]="logoutLoading()"
-          >
-            {{ logoutLoading() ? 'Cerrando sesión…' : 'Cerrar sesión' }}
-          </button>
-        </header>
-
+    <app-workspace-layout>
         <main class="dashboard-content">
           <div>
             <span class="eyebrow">GESTIÓN DE CLIENTES</span>
@@ -188,8 +122,7 @@ import { SessionService } from '../../../core/auth/services/session.service';
             </section>
           }
         </main>
-      </section>
-    </div>
+    </app-workspace-layout>
   `,
 })
 export class ClientesPage implements OnInit {
@@ -206,6 +139,11 @@ export class ClientesPage implements OnInit {
   readonly logoutLoading = signal(false);
   readonly error = signal('');
   readonly deleteNotice = signal('');
+
+  get isAdmin(): boolean {
+    return this.session.role() === UserRole.ADMIN;
+  }
+
   ngOnInit(): void {
     this.loadClients();
   }

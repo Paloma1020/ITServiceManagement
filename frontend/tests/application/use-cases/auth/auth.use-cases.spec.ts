@@ -1,10 +1,10 @@
 import { firstValueFrom, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { UserRole } from '../../../domain/enums/user-role';
-import { GetCurrentUserUseCase } from './get-current-user.use-case';
-import { LoginUseCase } from './login.use-case';
-import { LogoutUseCase } from './logout.use-case';
-import { RegisterUseCase } from './register.use-case';
+import { UserRole } from '../../../../src/app/domain/enums/user-role';
+import { GetCurrentUserUseCase } from '../../../../src/app/application/use-cases/auth/get-current-user.use-case';
+import { LoginUseCase } from '../../../../src/app/application/use-cases/auth/login.use-case';
+import { LogoutUseCase } from '../../../../src/app/application/use-cases/auth/logout.use-case';
+import { RegisterUseCase } from '../../../../src/app/application/use-cases/auth/register.use-case';
 
 describe('Authentication use cases', () => {
   const repository = {

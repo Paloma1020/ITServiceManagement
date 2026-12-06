@@ -74,6 +74,15 @@ export const routes: Routes = [
     data: { roles: [UserRole.ADMIN, UserRole.EMPLOYEE] },
   },
   {
+    path: 'operaciones',
+    loadComponent: () =>
+      import('./features/ordenes-trabajo/pages/operaciones.page').then(
+        (page) => page.OperacionesPage,
+      ),
+    canActivate: [authGuard, roleGuard],
+    data: { roles: [UserRole.ADMIN, UserRole.EMPLOYEE] },
+  },
+  {
     path: 'ordenes-trabajo',
     loadComponent: () =>
       import('./features/ordenes-trabajo/pages/ordenes-trabajo.page').then(

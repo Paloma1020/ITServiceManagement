@@ -15,6 +15,8 @@ export function mapOperacion(response: unknown): Operacion {
         : {}),
     numeroOperacion: response.numeroOperacion,
     descripcion: response.descripcion,
+    ...(response.dateCreation != null ? { dateCreation: response.dateCreation } : {}),
+    ...(response.dateUpdate != null ? { dateUpdate: response.dateUpdate } : {}),
     empleadoId: response.empleadoId,
     numeroEmpleado: response.numeroEmpleado,
     nombreEmpleado: response.nombreEmpleado,
@@ -39,6 +41,8 @@ export function isOperacionDto(value: unknown): value is OperacionDto {
         item['id'] > 0)) &&
     typeof item['numeroOperacion'] === 'string' &&
     typeof item['descripcion'] === 'string' &&
+    isOptionalDateTime(item['dateCreation']) &&
+    isOptionalDateTime(item['dateUpdate']) &&
     typeof item['empleadoId'] === 'number' &&
     Number.isSafeInteger(item['empleadoId']) &&
     item['empleadoId'] > 0 &&
@@ -50,6 +54,10 @@ export function isOperacionDto(value: unknown): value is OperacionDto {
     item['ordenTrabajoId'] > 0 &&
     typeof item['numeroOrden'] === 'string'
   );
+}
+
+function isOptionalDateTime(value: unknown): value is string | null | undefined {
+  return value == null || (typeof value === 'string' && !Number.isNaN(Date.parse(value)));
 }
 
 function mapEstado(value: string): Estado {

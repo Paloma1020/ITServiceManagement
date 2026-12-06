@@ -3,13 +3,13 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { AccessTokenPort } from '../../application/ports/access-token.port';
-import { SessionStatePort } from '../../application/ports/session-state.port';
-import { SessionService } from '../../core/auth/services/session.service';
-import { UserRole } from '../../domain/enums/user-role';
-import { authInterceptor } from './auth.interceptor';
-import { TokenService } from '../security/token.service';
-import { API_CONFIG } from './api.config';
+import { AccessTokenPort } from '../../../src/app/application/ports/access-token.port';
+import { SessionStatePort } from '../../../src/app/application/ports/session-state.port';
+import { SessionService } from '../../../src/app/core/auth/services/session.service';
+import { UserRole } from '../../../src/app/domain/enums/user-role';
+import { authInterceptor } from '../../../src/app/infrastructure/http/auth.interceptor';
+import { TokenService } from '../../../src/app/infrastructure/security/token.service';
+import { API_CONFIG } from '../../../src/app/infrastructure/http/api.config';
 
 describe('authInterceptor', () => {
   const navigateByUrl = vi.fn();

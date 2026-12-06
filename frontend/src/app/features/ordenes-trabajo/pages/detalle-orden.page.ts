@@ -3,6 +3,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
+import { DatePipe } from '@angular/common';
 
 import { OrdenTrabajo } from '../../../domain/entities/ordenTrabajo';
 import { Dispositivo } from '../../../domain/entities/dispositivo';
@@ -15,11 +16,13 @@ import { UpdateEstadoOrdenTrabajoUseCase } from '../../../application/use-cases/
 import { ListEmpleadosUseCase } from '../../../application/use-cases/empleados/list-empleados.use-case';
 import { UpdateDispositivoUseCase } from '../../../application/use-cases/dispositivos/update-dispositivo.use-case';
 import { RegisterOperacionUseCase } from '../../../application/use-cases/ordenes-trabajo/register-operacion.use-case';
+import { DeleteOperacionUseCase } from '../../../application/use-cases/ordenes-trabajo/delete-operacion.use-case';
 import { UpdateOperacionUseCase } from '../../../application/use-cases/operaciones/update-operacion.use-case';
+import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-layout/workspace-layout.component';
 
 @Component({
   standalone: true,
-  imports: [RouterLink, ReactiveFormsModule],
+  imports: [DatePipe, RouterLink, ReactiveFormsModule, WorkspaceLayoutComponent],
   styles: [
     `
       .order-detail-card {
@@ -309,37 +312,7 @@ import { UpdateOperacionUseCase } from '../../../application/use-cases/operacion
   ],
 
   template: `
-    <div class="dashboard-shell">
-      <aside class="sidebar">
-        <a class="brand dashboard-brand" routerLink="/">
-          <span class="brand-mark">b</span>
-          <span>bitcare</span>
-        </a>
-
-        <div class="workspace-label">ESPACIO DE TRABAJO</div>
-
-        <nav class="dashboard-nav">
-          <a class="nav-link" routerLink="/ordenes-trabajo">
-            <span>▤</span>
-            Órdenes de trabajo
-          </a>
-        </nav>
-
-        <div class="sidebar-bottom">
-          <span class="sidebar-note">Tu cuidado, conectado.</span>
-        </div>
-      </aside>
-
-      <section class="dashboard-main">
-        <header class="dashboard-header">
-          <div class="user-menu">
-            <div class="user-meta">
-              <strong>Bitcare</strong>
-              <span>Gestión de operaciones</span>
-            </div>
-          </div>
-        </header>
-
+    <app-workspace-layout>
         <main class="dashboard-content">
           <a class="order-back-link" routerLink="/ordenes-trabajo"> ← Volver a órdenes </a>
           <div>
@@ -408,6 +381,28 @@ import { UpdateOperacionUseCase } from '../../../application/use-cases/operacion
                   <div class="report-field">
                     <span class="report-label">Número de cliente</span>
                     <strong class="report-value">{{ clientNumber }}</strong>
+                  </div>
+
+                  <div class="report-field">
+                    <span class="report-label">Fecha de creación</span>
+                    <strong class="report-value">
+                      {{
+                        orderCreationDate
+                          ? (orderCreationDate | date: 'dd/MM/yyyy HH:mm')
+                          : '—'
+                      }}
+                    </strong>
+                  </div>
+
+                  <div class="report-field">
+                    <span class="report-label">Última actualización</span>
+                    <strong class="report-value">
+                      {{
+                        orderUpdateDate
+                          ? (orderUpdateDate | date: 'dd/MM/yyyy HH:mm')
+                          : '—'
+                      }}
+                    </strong>
                   </div>
 
                   @if (editing()) {
@@ -620,6 +615,8 @@ import { UpdateOperacionUseCase } from '../../../application/use-cases/operacion
                     [disabled]="
                       addingOperation() ||
                       savingOperation() ||
+                      deletingOperation() !== null ||
+                      confirmingDeleteOperation() !== null ||
                       orderId() === null ||
                       loadingEmployees() ||
                       editingOperation() !== null
@@ -780,6 +777,26 @@ import { UpdateOperacionUseCase } from '../../../application/use-cases/operacion
                           <span class="report-label">Orden asociada</span>
                           <strong class="report-value">{{ operation.numeroOrden }}</strong>
                         </div>
+                        <div class="report-field">
+                          <span class="report-label">Fecha de creación</span>
+                          <strong class="report-value">
+                            {{
+                              operation.dateCreation
+                                ? (operation.dateCreation | date: 'dd/MM/yyyy HH:mm')
+                                : '—'
+                            }}
+                          </strong>
+                        </div>
+                        <div class="report-field">
+                          <span class="report-label">Última actualización</span>
+                          <strong class="report-value">
+                            {{
+                              operation.dateUpdate
+                                ? (operation.dateUpdate | date: 'dd/MM/yyyy HH:mm')
+                                : '—'
+                            }}
+                          </strong>
+                        </div>
                       </div>
                       <div class="form-actions">
                         <button
@@ -787,12 +804,59 @@ import { UpdateOperacionUseCase } from '../../../application/use-cases/operacion
                           (click)="editarOperacion(operation)"
                           [disabled]="
                             addingOperation() ||
-                            editingOperation() !== null
+                            editingOperation() !== null ||
+                            deletingOperation() !== null ||
+                            confirmingDeleteOperation() !== null
                           "
                         >
                           Editar operación
                         </button>
+                        <button
+                          class="records-delete-button"
+                          type="button"
+                          (click)="solicitarEliminarOperacion(operation)"
+                          [disabled]="
+                            addingOperation() ||
+                            editingOperation() !== null ||
+                            savingOperation() ||
+                            deletingOperation() !== null ||
+                            confirmingDeleteOperation() !== null
+                          "
+                        >
+                          Eliminar operación
+                        </button>
                       </div>
+                      @if (confirmingDeleteOperation() === operation.numeroOperacion) {
+                        <div
+                          class="records-selection-notice"
+                          role="group"
+                          aria-label="Confirmar eliminación de operación"
+                        >
+                          <span>
+                            ¿Eliminar la operación {{ operation.numeroOperacion }}? Esta acción no
+                            se puede deshacer.
+                          </span>
+                          <button
+                            type="button"
+                            (click)="cancelarEliminacionOperacion()"
+                            [disabled]="deletingOperation() !== null"
+                          >
+                            Cancelar
+                          </button>
+                          <button
+                            class="records-delete-button"
+                            type="button"
+                            (click)="eliminarOperacion(operation)"
+                            [disabled]="deletingOperation() !== null"
+                          >
+                            {{
+                              deletingOperation() === operation.numeroOperacion
+                                ? 'Eliminando...'
+                                : 'Confirmar eliminación'
+                            }}
+                          </button>
+                        </div>
+                      }
                     }
                   </article>
                 } @empty {
@@ -803,8 +867,7 @@ import { UpdateOperacionUseCase } from '../../../application/use-cases/operacion
             </div>
           }
         </main>
-      </section>
-    </div>
+    </app-workspace-layout>
   `,
 })
 export class DetalleOrdenPage implements OnInit {
@@ -817,6 +880,7 @@ export class DetalleOrdenPage implements OnInit {
   private readonly listEmployees = inject(ListEmpleadosUseCase);
   private readonly updateDevice = inject(UpdateDispositivoUseCase);
   private readonly registerOperation = inject(RegisterOperacionUseCase);
+  private readonly deleteOperation = inject(DeleteOperacionUseCase);
   private readonly updateOperation = inject(UpdateOperacionUseCase);
 
   readonly loading = signal(false);
@@ -825,6 +889,8 @@ export class DetalleOrdenPage implements OnInit {
   readonly savingState = signal(false);
   readonly savingDevice = signal(false);
   readonly savingOperation = signal(false);
+  readonly deletingOperation = signal<string | null>(null);
+  readonly confirmingDeleteOperation = signal<string | null>(null);
   readonly loadingEmployees = signal(false);
   readonly editing = signal(false);
   readonly editingDevice = signal(false);
@@ -886,6 +952,14 @@ export class DetalleOrdenPage implements OnInit {
 
   get clientNumber(): string {
     return this.originalOrder?.numeroCliente ?? '—';
+  }
+
+  get orderCreationDate(): string | null {
+    return this.originalOrder?.dateCreation ?? null;
+  }
+
+  get orderUpdateDate(): string | null {
+    return this.originalOrder?.dateUpdate ?? null;
   }
 
   get assignedEmployeeName(): string {
@@ -1162,6 +1236,7 @@ export class DetalleOrdenPage implements OnInit {
         }),
       );
       await this.loadOrder();
+      const stateSyncError = await this.syncOrderStateWithOperations();
       this.form.controls.operacion.reset({
         descripcion: '',
         estado: Estado.PENDIENTE,
@@ -1170,6 +1245,7 @@ export class DetalleOrdenPage implements OnInit {
       this.form.controls.operacion.disable();
       this.addingOperation.set(false);
       this.success.set('Operación añadida correctamente.');
+      this.error.set(stateSyncError ?? '');
     } catch (error: unknown) {
       this.error.set(this.operationHttpError(error));
     } finally {
@@ -1177,7 +1253,10 @@ export class DetalleOrdenPage implements OnInit {
     }
   }
 
-  private operationHttpError(error: unknown, action: 'añadir' | 'actualizar' = 'añadir'): string {
+  private operationHttpError(
+    error: unknown,
+    action: 'añadir' | 'actualizar' | 'eliminar' = 'añadir',
+  ): string {
     if (!(error instanceof HttpErrorResponse)) {
       return error instanceof Error
         ? error.message
@@ -1207,6 +1286,84 @@ export class DetalleOrdenPage implements OnInit {
       return `No se pudo ${action} la operación: no se pudo conectar con el backend.`;
     }
     return `No se pudo ${action} la operación (${error.status}): ${error.statusText || 'respuesta inválida del servidor'}.`;
+  }
+
+  solicitarEliminarOperacion(operation: Operacion): void {
+    if (
+      this.addingOperation() ||
+      this.savingOperation() ||
+      this.deletingOperation() !== null ||
+      this.editingOperation() !== null
+    ) {
+      return;
+    }
+
+    const orderId = this.orderId();
+    if (orderId === null || !Number.isSafeInteger(orderId) || orderId <= 0) {
+      this.error.set('No se puede eliminar la operación sin un ID numérico válido de la orden.');
+      return;
+    }
+    if (
+      operation.id === undefined ||
+      !Number.isSafeInteger(operation.id) ||
+      operation.id <= 0
+    ) {
+      this.error.set('No se puede eliminar la operación porque falta su ID numérico.');
+      return;
+    }
+
+    this.error.set('');
+    this.success.set('');
+    this.confirmingDeleteOperation.set(operation.numeroOperacion);
+  }
+
+  cancelarEliminacionOperacion(): void {
+    if (this.deletingOperation() !== null) return;
+    this.confirmingDeleteOperation.set(null);
+  }
+
+  async eliminarOperacion(operation: Operacion): Promise<void> {
+    if (
+      this.confirmingDeleteOperation() !== operation.numeroOperacion ||
+      this.deletingOperation() !== null
+    ) {
+      return;
+    }
+
+    const orderId = this.orderId();
+    const operationId = operation.id;
+    if (
+      orderId === null ||
+      !Number.isSafeInteger(orderId) ||
+      orderId <= 0 ||
+      operationId === undefined ||
+      !Number.isSafeInteger(operationId) ||
+      operationId <= 0
+    ) {
+      this.confirmingDeleteOperation.set(null);
+      this.error.set('No se puede eliminar la operación: faltan IDs numéricos válidos.');
+      return;
+    }
+
+    this.deletingOperation.set(operation.numeroOperacion);
+    this.error.set('');
+    this.success.set('');
+    try {
+      await firstValueFrom(this.deleteOperation.execute(orderId, operationId));
+      const updatedOperations = this.operations().filter(
+        (item) => item.numeroOperacion !== operation.numeroOperacion,
+      );
+      this.operations.set(updatedOperations);
+      if (this.originalOrder) {
+        this.originalOrder = { ...this.originalOrder, operaciones: updatedOperations };
+      }
+      this.confirmingDeleteOperation.set(null);
+      this.success.set(`Operación ${operation.numeroOperacion} eliminada correctamente.`);
+    } catch (error: unknown) {
+      this.error.set(this.operationHttpError(error, 'eliminar'));
+    } finally {
+      this.deletingOperation.set(null);
+    }
   }
 
   editarOperacion(operation: Operacion): void {
@@ -1294,12 +1451,14 @@ export class DetalleOrdenPage implements OnInit {
       if (this.originalOrder) {
         this.originalOrder = { ...this.originalOrder, operaciones: updatedOperations };
       }
+      const stateSyncError = await this.syncOrderStateWithOperations();
       const controls = this.form.controls.operacion.controls;
       controls.descripcion.disable();
       controls.estado.disable();
       controls.empleadoId.disable();
       this.editingOperation.set(null);
       this.success.set('Operación actualizada correctamente.');
+      this.error.set(stateSyncError ?? '');
     } catch (error: unknown) {
       this.error.set(this.operationHttpError(error, 'actualizar'));
     } finally {
@@ -1326,6 +1485,38 @@ export class DetalleOrdenPage implements OnInit {
       this.error.set(
         error instanceof Error ? error.message : 'No se pudo actualizar el estado de la orden.',
       );
+    } finally {
+      this.savingState.set(false);
+    }
+  }
+
+  private async syncOrderStateWithOperations(): Promise<string | null> {
+    const order = this.originalOrder;
+    if (!order || order.id === undefined) {
+      return 'No se pudo sincronizar el estado: falta el ID de la orden.';
+    }
+
+    const operations = this.operations();
+    const nextState = operations.some((operation) => operation.estado === Estado.EN_PROCESO)
+      ? Estado.EN_PROCESO
+      : operations.length > 0 &&
+          operations.every((operation) => operation.estado === Estado.FINALIZADA)
+        ? Estado.FINALIZADA
+        : null;
+
+    if (nextState === null || nextState === order.estado) {
+      return null;
+    }
+
+    this.savingState.set(true);
+    try {
+      await firstValueFrom(this.updateOrderState.execute(order.id, { estado: nextState }));
+      this.originalOrder = { ...order, estado: nextState };
+      this.estadoControl.setValue(nextState);
+      return null;
+    } catch (error: unknown) {
+      const reason = error instanceof Error ? error.message : 'Error del servidor.';
+      return `La operación se guardó, pero no se pudo actualizar el estado de la orden: ${reason}`;
     } finally {
       this.savingState.set(false);
     }

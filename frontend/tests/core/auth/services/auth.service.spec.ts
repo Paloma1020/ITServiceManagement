@@ -1,14 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { AccessTokenPort } from '../../../application/ports/access-token.port';
-import { LoginUseCase } from '../../../application/use-cases/auth/login.use-case';
-import { LogoutUseCase } from '../../../application/use-cases/auth/logout.use-case';
-import { RegisterUseCase } from '../../../application/use-cases/auth/register.use-case';
-import { UserRole } from '../../../domain/enums/user-role';
-import { SessionService } from './session.service';
-import { TokenService } from '../../../infrastructure/security/token.service';
-import { AuthService } from './auth.service';
+import { AccessTokenPort } from '../../../../src/app/application/ports/access-token.port';
+import { LoginUseCase } from '../../../../src/app/application/use-cases/auth/login.use-case';
+import { LogoutUseCase } from '../../../../src/app/application/use-cases/auth/logout.use-case';
+import { RegisterUseCase } from '../../../../src/app/application/use-cases/auth/register.use-case';
+import { UserRole } from '../../../../src/app/domain/enums/user-role';
+import { SessionService } from '../../../../src/app/core/auth/services/session.service';
+import { TokenService } from '../../../../src/app/infrastructure/security/token.service';
+import { AuthService } from '../../../../src/app/core/auth/services/auth.service';
 
 describe('AuthService', () => {
   const profile = {

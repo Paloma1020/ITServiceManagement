@@ -3,8 +3,8 @@ import { provideHttpClientTesting, HttpTestingController } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import { ApiConfig, API_CONFIG } from '../http/api.config';
-import { DispositivosHttpRepository } from './dispositivos-http.repository';
+import { ApiConfig, API_CONFIG } from '../../../src/app/infrastructure/http/api.config';
+import { DispositivosHttpRepository } from '../../../src/app/infrastructure/repositories/dispositivos-http.repository';
 
 const apiConfig: ApiConfig = {
   baseUrl: 'http://localhost:8080',

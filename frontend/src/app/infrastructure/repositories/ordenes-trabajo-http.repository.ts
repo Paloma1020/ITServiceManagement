@@ -4,21 +4,35 @@ import { map, Observable } from 'rxjs';
 import { OrdenTrabajo } from '../../domain/entities/ordenTrabajo';
 import { Estado } from '../../domain/enums/estado';
 import { ActualizarEstado } from '../../domain/models/actualizar-estado.model';
-import { ActualizarOrdenTrabajo, CrearOrdenTrabajo } from '../../domain/models/orden-trabajo.models';
+import {
+  ActualizarOrdenTrabajo,
+  CrearOrdenTrabajo,
+} from '../../domain/models/orden-trabajo.models';
 import { OrdenesTrabajoRepository } from '../../domain/repositories/ordenes-trabajo.repository';
 import { ActualizarEstadoDto } from '../dto/actualizar-estado.dto';
 import { ApiConfig, API_CONFIG, endpointUrl, isEndpointConfigured } from '../http/api.config';
 import { mapOrdenTrabajo, mapOrdenesTrabajo } from '../mappers/orden-trabajo.mapper';
 import { RegistrarOperacion } from '../../domain/models/registrar-operacion.model';
 import { RegistrarOperacionDto } from '../dto/registrar-operacion.dto';
+import { SessionService } from '../../core/auth/services/session.service';
+import { UserRole } from '../../domain/enums/user-role';
 
 @Injectable({ providedIn: 'root' })
 export class OrdenesTrabajoHttpRepository extends OrdenesTrabajoRepository {
   private readonly http = inject(HttpClient);
   private readonly config = inject<ApiConfig>(API_CONFIG);
+  private readonly session = inject(SessionService);
 
   override getAll(): Observable<OrdenTrabajo[]> {
-    const endpoint = this.config.workOrders;
+    const role = this.session.role();
+    if (role !== UserRole.ADMIN && role !== UserRole.EMPLOYEE) {
+      throw new Error('Solo los administradores y empleados pueden consultar órdenes de trabajo.');
+    }
+    const endpoint =
+      role === UserRole.EMPLOYEE ? this.config.employeeWorkOrders : this.config.workOrders;
+    if (!endpoint) {
+      throw new Error('Configura el endpoint de órdenes asignadas al empleado.');
+    }
     if (!isEndpointConfigured(this.config.baseUrl, endpoint)) {
       throw new Error(
         'Configura el endpoint de listado de órdenes de trabajo antes de realizar esta solicitud.',
@@ -124,9 +138,7 @@ export class OrdenesTrabajoHttpRepository extends OrdenesTrabajoRepository {
       url: endpoint.url.replace('{id}', encodeURIComponent(String(id))),
     });
 
-    return this.http
-      .request<unknown>(method, url, { body: order })
-      .pipe(map(mapOrdenTrabajo));
+    return this.http.request<unknown>(method, url, { body: order }).pipe(map(mapOrdenTrabajo));
   }
 
   override updateState(id: number, update: ActualizarEstado): Observable<void> {
@@ -167,43 +179,87 @@ export class OrdenesTrabajoHttpRepository extends OrdenesTrabajoRepository {
   }
 
   override delete(id: number): Observable<void> {
-    if (!Number.isSafeInteger(id) || id <= 0) throw new Error('El identificador de la orden debe ser un entero positivo.');
+    if (!Number.isSafeInteger(id) || id <= 0)
+      throw new Error('El identificador de la orden debe ser un entero positivo.');
     const endpoint = this.config.deleteWorkOrder;
-    if (!isEndpointConfigured(this.config.baseUrl, endpoint) || endpoint.method !== 'DELETE' || !endpoint.url.includes('{id}')) {
+    if (
+      !isEndpointConfigured(this.config.baseUrl, endpoint) ||
+      endpoint.method !== 'DELETE' ||
+      !endpoint.url.includes('{id}')
+    ) {
       throw new Error('Configura el endpoint DELETE de eliminación de órdenes.');
     }
-    const url = endpointUrl(this.config.baseUrl, { ...endpoint, url: endpoint.url.replace('{id}', encodeURIComponent(String(id))) });
-    return this.http.request(endpoint.method, url, { responseType: 'text' }).pipe(map(() => undefined));
+    const url = endpointUrl(this.config.baseUrl, {
+      ...endpoint,
+      url: endpoint.url.replace('{id}', encodeURIComponent(String(id))),
+    });
+    return this.http
+      .request(endpoint.method, url, { responseType: 'text' })
+      .pipe(map(() => undefined));
   }
 
-  override registerOperation(idOrdenTrabajo: number, operation: RegistrarOperacion): Observable<void> {
-    if (!Number.isSafeInteger(idOrdenTrabajo) || idOrdenTrabajo <= 0) throw new Error('El identificador de la orden debe ser un entero positivo.');
-    if (!Number.isSafeInteger(operation.empleadoId) || operation.empleadoId <= 0) throw new Error('El identificador del empleado debe ser un entero positivo.');
+  override registerOperation(
+    idOrdenTrabajo: number,
+    operation: RegistrarOperacion,
+  ): Observable<void> {
+    if (!Number.isSafeInteger(idOrdenTrabajo) || idOrdenTrabajo <= 0)
+      throw new Error('El identificador de la orden debe ser un entero positivo.');
+    if (!Number.isSafeInteger(operation.empleadoId) || operation.empleadoId <= 0)
+      throw new Error('El identificador del empleado debe ser un entero positivo.');
     const endpoint = this.config.registerOperation;
-    if (!isEndpointConfigured(this.config.baseUrl, endpoint) || endpoint.method !== 'POST' || !endpoint.url.includes('{idOrdenTrabajo}')) {
+    if (
+      !isEndpointConfigured(this.config.baseUrl, endpoint) ||
+      endpoint.method !== 'POST' ||
+      !endpoint.url.includes('{idOrdenTrabajo}')
+    ) {
       throw new Error('Configura el endpoint POST de registro de operaciones.');
     }
     if (endpoint.responseKind !== 'text') {
       throw new Error('Configura el formato de respuesta de texto para registrar operaciones.');
     }
-    const url = endpointUrl(this.config.baseUrl, { ...endpoint, url: endpoint.url.replace('{idOrdenTrabajo}', encodeURIComponent(String(idOrdenTrabajo))) });
-    const body: RegistrarOperacionDto = { descripcion: operation.descripcion, empleadoId: operation.empleadoId, estado: operation.estado };
-    return this.http.request(endpoint.method, url, { body, responseType: 'text' }).pipe(map(() => undefined));
+    const url = endpointUrl(this.config.baseUrl, {
+      ...endpoint,
+      url: endpoint.url.replace('{idOrdenTrabajo}', encodeURIComponent(String(idOrdenTrabajo))),
+    });
+    const body: RegistrarOperacionDto = {
+      descripcion: operation.descripcion,
+      empleadoId: operation.empleadoId,
+      estado: operation.estado,
+    };
+    return this.http
+      .request(endpoint.method, url, { body, responseType: 'text' })
+      .pipe(map(() => undefined));
   }
 
-  override deleteOperation(idOrdenTrabajo: number, idOperacion: number): Observable<void> {
-    if (!Number.isSafeInteger(idOrdenTrabajo) || idOrdenTrabajo <= 0 || !Number.isSafeInteger(idOperacion) || idOperacion <= 0) {
+  override deleteOperationWorkOrders(
+    idOrdenTrabajo: number,
+    idOperacion: number,
+  ): Observable<void> {
+    if (
+      !Number.isSafeInteger(idOrdenTrabajo) ||
+      idOrdenTrabajo <= 0 ||
+      !Number.isSafeInteger(idOperacion) ||
+      idOperacion <= 0
+    ) {
       throw new Error('Los identificadores de orden y operación deben ser enteros positivos.');
     }
-    const endpoint = this.config.deleteOperation;
-    if (!isEndpointConfigured(this.config.baseUrl, endpoint) || endpoint.method !== 'DELETE' ||
-      !endpoint.url.includes('{idOrdenTrabajo}') || !endpoint.url.includes('{idOperacion}')) {
+    const endpoint = this.config.deleteOperationWorkOrders;
+    if (
+      !isEndpointConfigured(this.config.baseUrl, endpoint) ||
+      endpoint.method !== 'DELETE' ||
+      !endpoint.url.includes('{idOrdenTrabajo}') ||
+      !endpoint.url.includes('{idOperacion}')
+    ) {
       throw new Error('Configura el endpoint DELETE de eliminación de operaciones.');
     }
     const url = endpointUrl(this.config.baseUrl, {
       ...endpoint,
-      url: endpoint.url.replace('{idOrdenTrabajo}', encodeURIComponent(String(idOrdenTrabajo))).replace('{idOperacion}', encodeURIComponent(String(idOperacion))),
+      url: endpoint.url
+        .replace('{idOrdenTrabajo}', encodeURIComponent(String(idOrdenTrabajo)))
+        .replace('{idOperacion}', encodeURIComponent(String(idOperacion))),
     });
-    return this.http.request(endpoint.method, url, { responseType: 'text' }).pipe(map(() => undefined));
+    return this.http
+      .request(endpoint.method, url, { responseType: 'text' })
+      .pipe(map(() => undefined));
   }
 }

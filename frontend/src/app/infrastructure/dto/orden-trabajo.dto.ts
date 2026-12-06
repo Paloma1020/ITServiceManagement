@@ -7,6 +7,8 @@ export interface OrdenTrabajoDto {
   numeroOrden: string;
   descripcion: string;
   fechaEntrega: string;
+  dateCreation?: string | null;
+  dateUpdate?: string | null;
   estado: string;
   clienteId?: number | null;
   numeroCliente: string;

@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
-import { UserRole } from '../../../domain/enums/user-role';
-import { RoleNavigationService } from './role-navigation.service';
+import { UserRole } from '../../../../src/app/domain/enums/user-role';
+import { RoleNavigationService } from '../../../../src/app/core/auth/services/role-navigation.service';
 
 describe('RoleNavigationService', () => {
   it.each([

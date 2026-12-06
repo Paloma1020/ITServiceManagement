@@ -28,6 +28,8 @@ export function mapOrdenesTrabajo(response: unknown): OrdenTrabajo[] {
       numeroOrden: item.numeroOrden,
       descripcion: item.descripcion,
       fechaEntrega: item.fechaEntrega,
+      ...(item.dateCreation != null ? { dateCreation: item.dateCreation } : {}),
+      ...(item.dateUpdate != null ? { dateUpdate: item.dateUpdate } : {}),
       estado: mapEstado(item.estado),
       numeroCliente: item.numeroCliente,
       nombreCliente: item.nombreCliente,
@@ -68,6 +70,8 @@ function isOrdenTrabajoDto(value: unknown): value is OrdenTrabajoDto {
     typeof item['numeroOrden'] === 'string' &&
     typeof item['descripcion'] === 'string' &&
     typeof item['fechaEntrega'] === 'string' &&
+    isOptionalDateTime(item['dateCreation']) &&
+    isOptionalDateTime(item['dateUpdate']) &&
     typeof item['estado'] === 'string' &&
     (item['clienteId'] == null ||
       (typeof item['clienteId'] === 'number' &&
@@ -152,6 +156,10 @@ function mapEstado(value: string): Estado {
 
 function isOptionalString(value: unknown): value is string | null | undefined {
   return value == null || typeof value === 'string';
+}
+
+function isOptionalDateTime(value: unknown): value is string | null | undefined {
+  return value == null || (typeof value === 'string' && !Number.isNaN(Date.parse(value)));
 }
 
 function isLocalDate(value: string): boolean {

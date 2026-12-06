@@ -6,59 +6,13 @@ import { AuthService } from '../../../core/auth/services/auth.service';
 import { SessionService } from '../../../core/auth/services/session.service';
 import { Cliente } from '../../../domain/entities/cliente';
 import { UserRole } from '../../../domain/enums/user-role';
+import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-layout/workspace-layout.component';
 
 @Component({
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, WorkspaceLayoutComponent],
   template: `
-    <div class="dashboard-shell">
-      <aside class="sidebar">
-        <a class="brand dashboard-brand" routerLink="/">
-          <span class="brand-mark">b</span><span>bitcare</span>
-        </a>
-        <div class="workspace-label">ESPACIO DE TRABAJO</div>
-        <nav class="dashboard-nav" aria-label="Navegación principal">
-          <a class="nav-link" [routerLink]="dashboardRoute">
-            <span>◫</span>
-            Dashboard
-          </a>
-          <a class="nav-link" routerLink="/ordenes-trabajo">
-            <span>▤</span>
-            Órdenes de trabajo
-          </a>
-          <a class="nav-link" routerLink="/empleados/listaempleados">
-            <span>♙</span>
-            Empleados
-          </a>
-          <a class="nav-link nav-link-active" routerLink="/clientes/listaclientes" aria-current="page">
-            <span>◎</span>
-            Clientes
-          </a>
-        </nav>
-        <div class="sidebar-bottom"><span class="sidebar-note">Tu cuidado, conectado.</span></div>
-      </aside>
-
-      <section class="dashboard-main">
-        <header class="dashboard-header">
-          <div class="user-menu">
-            <div class="user-meta">
-              <strong>{{ profile()?.nombre ?? 'Sesión activa' }} {{ profile()?.apellidos ?? '' }}</strong>
-              <span>{{ profile()?.email ?? roleLabel }}</span>
-            </div>
-            <div class="user-avatar" aria-hidden="true">
-              {{ profile()?.nombre?.slice(0, 1) ?? roleLabel.slice(0, 1) }}
-            </div>
-          </div>
-          <button
-            class="logout-button"
-            type="button"
-            (click)="logout()"
-            [disabled]="logoutLoading()"
-          >
-            {{ logoutLoading() ? 'Cerrando sesión…' : 'Cerrar sesión' }}
-          </button>
-        </header>
-
+    <app-workspace-layout>
         <main class="dashboard-content">
           <a class="record-back-link" routerLink="/clientes/listaclientes">
             ← Volver a clientes
@@ -125,8 +79,7 @@ import { UserRole } from '../../../domain/enums/user-role';
             </article>
           }
         </main>
-      </section>
-    </div>
+    </app-workspace-layout>
   `,
   styles: [
     `

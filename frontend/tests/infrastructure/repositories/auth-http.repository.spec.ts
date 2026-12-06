@@ -3,12 +3,12 @@ import { provideHttpClientTesting, HttpTestingController } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import { ApiConfig, API_CONFIG } from '../http/api.config';
+import { ApiConfig, API_CONFIG } from '../../../src/app/infrastructure/http/api.config';
 import {
   AuthHttpRepository,
   LOGIN_RESPONSE_MAPPER,
   REGISTER_REQUEST_MAPPER,
-} from '../repositories/auth-http.repository';
+} from '../../../src/app/infrastructure/repositories/auth-http.repository';
 
 describe('AuthHttpRepository login', () => {
   beforeEach(() => {

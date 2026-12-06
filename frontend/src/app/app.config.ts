@@ -53,6 +53,7 @@ import { DeleteOrdenTrabajoUseCase } from './application/use-cases/ordenes-traba
 import { RegisterOperacionUseCase } from './application/use-cases/ordenes-trabajo/register-operacion.use-case';
 import { DeleteOperacionUseCase } from './application/use-cases/ordenes-trabajo/delete-operacion.use-case';
 import { UpdateOperacionUseCase } from './application/use-cases/operaciones/update-operacion.use-case';
+import { UpdateOperacionEstadoUseCase } from './application/use-cases/operaciones/update-operacion-estado.use-case';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -129,6 +130,7 @@ export const appConfig: ApplicationConfig = {
     { provide: GetDispositivoUseCase, useFactory: () => new GetDispositivoUseCase(inject(DispositivosRepository)) },
     { provide: ListOperacionesUseCase, useFactory: () => new ListOperacionesUseCase(inject(OperacionesRepository)) },
     { provide: UpdateOperacionUseCase, useFactory: () => new UpdateOperacionUseCase(inject(OperacionesRepository)) },
+    { provide: UpdateOperacionEstadoUseCase, useFactory: () => new UpdateOperacionEstadoUseCase(inject(OperacionesRepository)) },
     { provide: DeleteOrdenTrabajoUseCase, useFactory: () => new DeleteOrdenTrabajoUseCase(inject(OrdenesTrabajoRepository)) },
     { provide: RegisterOperacionUseCase, useFactory: () => new RegisterOperacionUseCase(inject(OrdenesTrabajoRepository)) },
     { provide: DeleteOperacionUseCase, useFactory: () => new DeleteOperacionUseCase(inject(OrdenesTrabajoRepository)) },

@@ -4,6 +4,6 @@ import type { OrdenesTrabajoRepository } from '../../../domain/repositories/orde
 export class DeleteOperacionUseCase {
   constructor(private readonly repository: OrdenesTrabajoRepository) {}
   execute(idOrdenTrabajo: number, idOperacion: number): Observable<void> {
-    return this.repository.deleteOperation(idOrdenTrabajo, idOperacion);
+    return this.repository.deleteOperationWorkOrders(idOrdenTrabajo, idOperacion);
   }
 }

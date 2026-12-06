@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { ListDispositivosClienteActualUseCase } from '../../../application/use-cases/dispositivos/list-dispositivos-cliente-actual.use-case';
-import { ClientDevicesComponent } from './client-devices.component';
+import { ListDispositivosClienteActualUseCase } from '../../../../src/app/application/use-cases/dispositivos/list-dispositivos-cliente-actual.use-case';
+import { ClientDevicesComponent } from '../../../../src/app/features/client/components/client-devices.component';
 
 describe('ClientDevicesComponent', () => {
   const listDevices = { execute: vi.fn(() => of([])) };

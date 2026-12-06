@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ListOrdenesTrabajoUseCase } from '../../../application/use-cases/ordenes-trabajo/list-ordenes-trabajo.use-case';
 import { AuthService } from '../../../core/auth/services/auth.service';
@@ -7,75 +7,14 @@ import { SessionService } from '../../../core/auth/services/session.service';
 import { OrdenTrabajo } from '../../../domain/entities/ordenTrabajo';
 import { UserRole } from '../../../domain/enums/user-role';
 import { DeleteOrdenTrabajoUseCase } from '../../../application/use-cases/ordenes-trabajo/delete-orden-trabajo.use-case';
+import { Estado } from '../../../domain/enums/estado';
+import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-layout/workspace-layout.component';
 
 @Component({
   standalone: true,
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, WorkspaceLayoutComponent],
   template: `
-    <div class="dashboard-shell">
-      <aside class="sidebar">
-        <a class="brand dashboard-brand" routerLink="/"
-          ><span class="brand-mark">b</span><span>bitcare</span></a
-        >
-        <div class="workspace-label">ESPACIO DE TRABAJO</div>
-        <nav class="dashboard-nav" aria-label="Navegación principal">
-          <a
-            class="nav-link"
-            [routerLink]="dashboardRoute"
-            routerLinkActive="nav-link-active"
-            [routerLinkActiveOptions]="{ exact: true }"
-            ariaCurrentWhenActive="page"
-          >
-            <span>◫</span>
-            Dashboard
-          </a>
-          <a
-            class="nav-link"
-            routerLink="/ordenes-trabajo"
-            routerLinkActive="nav-link-active"
-            [routerLinkActiveOptions]="{ exact: false }"
-            ariaCurrentWhenActive="page"
-          >
-            <span>▤</span>
-            Órdenes de trabajo
-          </a>
-          @if (isAdmin) {
-            <a class="nav-link" routerLink="/empleados/listaempleados">
-              <span>♙</span>
-              Empleados
-            </a>
-          }
-          <a class="nav-link" routerLink="/clientes/listaclientes">
-            <span>◎</span>
-            Clientes
-          </a>
-        </nav>
-        <div class="sidebar-bottom"><span class="sidebar-note">Tu cuidado, conectado.</span></div>
-      </aside>
-
-      <section class="dashboard-main">
-        <header class="dashboard-header">
-          <div class="user-menu">
-            <div class="user-meta">
-              <strong
-                >{{ profile()?.nombre ?? 'Sesión activa' }} {{ profile()?.apellidos ?? '' }}</strong
-              >
-              <span>{{ profile()?.email ?? roleLabel }}</span>
-            </div>
-            <div class="user-avatar" aria-hidden="true">
-              {{ profile()?.nombre?.slice(0, 1) ?? roleLabel.slice(0, 1) }}
-            </div>
-          </div>
-          <button
-            class="logout-button"
-            type="button"
-            (click)="logout()"
-            [disabled]="logoutLoading()"
-          >
-            {{ logoutLoading() ? 'Cerrando sesión…' : 'Cerrar sesión' }}
-          </button>
-        </header>
-
+    <app-workspace-layout>
         <main class="dashboard-content">
           <span class="eyebrow">GESTIÓN DE OPERACIONES</span>
           <div class="dashboard-title-row">
@@ -94,6 +33,21 @@ import { DeleteOrdenTrabajoUseCase } from '../../../application/use-cases/ordene
           } @else if (loading()) {
             <p class="records-state" role="status">Cargando órdenes de trabajo…</p>
           } @else {
+            <section class="order-summary" aria-label="Resumen de órdenes de trabajo">
+              <article>
+                <span>Pendientes</span>
+                <strong>{{ countByState(Estado.PENDIENTE) }}</strong>
+              </article>
+              <article>
+                <span>En proceso</span>
+                <strong>{{ countByState(Estado.EN_PROCESO) }}</strong>
+              </article>
+              <article>
+                <span>Finalizadas</span>
+                <strong>{{ countByState(Estado.FINALIZADA) }}</strong>
+              </article>
+            </section>
+
             <section class="records-card" aria-labelledby="work-orders-title">
               <div class="records-toolbar">
                 <div>
@@ -118,12 +72,20 @@ import { DeleteOrdenTrabajoUseCase } from '../../../application/use-cases/ordene
                     [disabled]="selectedOrders().size === 0 || deletingOrders()"
                     (click)="requestDeleteSelected()"
                   >
-                    {{ deletingOrders() ? 'Eliminando...' : 'Eliminar (' + selectedOrders().size + ')' }}
+                    {{
+                      deletingOrders()
+                        ? 'Eliminando...'
+                        : 'Eliminar (' + selectedOrders().size + ')'
+                    }}
                   </button>
                 </div>
               </div>
               @if (confirmingDelete()) {
-                <div class="records-selection-notice" role="group" aria-label="Confirmar eliminación">
+                <div
+                  class="records-selection-notice"
+                  role="group"
+                  aria-label="Confirmar eliminación"
+                >
                   <span>
                     ¿Eliminar {{ selectedOrders().size }} orden(es) seleccionada(s)? Esta acción no
                     se puede deshacer.
@@ -210,9 +172,35 @@ import { DeleteOrdenTrabajoUseCase } from '../../../application/use-cases/ordene
             </section>
           }
         </main>
-      </section>
-    </div>
+    </app-workspace-layout>
   `,
+  styles: [
+    `
+      .order-summary {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+        margin-bottom: 1rem;
+      }
+      .order-summary article {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 1.25rem;
+        border: 1px solid var(--color-border, #e5e7eb);
+        border-radius: 0.875rem;
+        background: var(--color-surface, #fff);
+      }
+      .order-summary strong {
+        font-size: 1.5rem;
+      }
+      @media (max-width: 700px) {
+        .order-summary {
+          grid-template-columns: 1fr;
+        }
+      }
+    `,
+  ],
 })
 export class OrdenesTrabajoPage implements OnInit {
   private readonly router = inject(Router);
@@ -231,6 +219,11 @@ export class OrdenesTrabajoPage implements OnInit {
   readonly confirmingDelete = signal(false);
   readonly error = signal('');
   readonly deleteNotice = signal('');
+  readonly Estado = Estado;
+
+  countByState(state: Estado): number {
+    return this.orders().filter((order) => order.estado === state).length;
+  }
 
   detailOrderId(order: OrdenTrabajo): number | null {
     if (order.id !== undefined) {
@@ -297,9 +290,7 @@ export class OrdenesTrabajoPage implements OnInit {
   requestDeleteSelected(): void {
     if (this.selectedOrders().size === 0 || this.deletingOrders()) return;
 
-    const selected = this.orders().filter((order) =>
-      this.selectedOrders().has(order.numeroOrden),
-    );
+    const selected = this.orders().filter((order) => this.selectedOrders().has(order.numeroOrden));
     if (
       selected.some((order) => {
         const id = this.detailOrderId(order);
@@ -372,9 +363,7 @@ export class OrdenesTrabajoPage implements OnInit {
           `${deletedNumbers.size} orden(es) eliminada(s); ${results.length - deletedNumbers.size} no se pudieron eliminar. ${message}`,
         );
       } else {
-        this.deleteNotice.set(
-          `${deletedNumbers.size} orden(es) eliminada(s) correctamente.`,
-        );
+        this.deleteNotice.set(`${deletedNumbers.size} orden(es) eliminada(s) correctamente.`);
       }
     } catch (error: unknown) {
       this.deleteNotice.set(

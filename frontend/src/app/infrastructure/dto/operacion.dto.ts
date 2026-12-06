@@ -3,6 +3,8 @@ export interface OperacionDto {
   id?: number | null;
   numeroOperacion: string;
   descripcion: string;
+  dateCreation?: string | null;
+  dateUpdate?: string | null;
   empleadoId: number;
   numeroEmpleado: string;
   nombreEmpleado: string;

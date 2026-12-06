@@ -7,6 +7,8 @@ export interface OrdenTrabajo {
   numeroOrden: string;
   descripcion: string;
   fechaEntrega: string;
+  dateCreation?: string | null;
+  dateUpdate?: string | null;
   estado: Estado;
 
   // Cliente

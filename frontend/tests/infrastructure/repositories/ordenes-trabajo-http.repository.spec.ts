@@ -3,9 +3,11 @@ import { provideHttpClientTesting, HttpTestingController } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import { Estado } from '../../domain/enums/estado';
-import { ApiConfig, API_CONFIG } from '../http/api.config';
-import { OrdenesTrabajoHttpRepository } from './ordenes-trabajo-http.repository';
+import { Estado } from '../../../src/app/domain/enums/estado';
+import { ApiConfig, API_CONFIG } from '../../../src/app/infrastructure/http/api.config';
+import { OrdenesTrabajoHttpRepository } from '../../../src/app/infrastructure/repositories/ordenes-trabajo-http.repository';
+import { SessionService } from '../../../src/app/core/auth/services/session.service';
+import { UserRole } from '../../../src/app/domain/enums/user-role';
 
 const apiConfig: ApiConfig = {
   baseUrl: 'http://localhost:8080',
@@ -28,6 +30,7 @@ const apiConfig: ApiConfig = {
   devices: { url: '/dispositivo/listardispositivos', method: 'GET', responseKind: 'json' },
   deviceById: { url: '/dispositivo/verdispositivo/{id}', method: 'GET', responseKind: 'json' },
   operations: { url: '/operacion/listaroperaciones', method: 'GET', responseKind: 'json' },
+  employeeOperations: { url: '/operacion/mis-operaciones', method: 'GET', responseKind: 'json' },
   operationById: { url: '/operacion/veroperacion/{id}', method: 'GET', responseKind: 'json' },
   updateOperation: {
     url: '/operacion/actualizaroperacion/{id}',
@@ -37,7 +40,12 @@ const apiConfig: ApiConfig = {
   registerOperation: { url: '/ordenTrabajo/registraroperacion/{idOrdenTrabajo}/operacion', method: 'POST', responseKind: 'text' },
   deleteOperation: { url: '/ordenTrabajo/{idOrdenTrabajo}/operacion/{idOperacion}', method: 'DELETE', responseKind: 'text' },
   updateDevice: { url: '[UPDATE_DEVICE_ENDPOINT]', method: null, responseKind: 'text' },
-  workOrders: { url: '/work-orders', method: 'GET', responseKind: 'json' },
+  workOrders: { url: '/ordenTrabajo/listarordentrabajo', method: 'GET', responseKind: 'json' },
+  employeeWorkOrders: {
+    url: '/ordenTrabajo/mis-ordenestrabajo',
+    method: 'GET',
+    responseKind: 'json',
+  },
   workOrderById: {
     url: '/ordenTrabajo/verordentrabajo/{id}',
     method: 'GET',
@@ -65,17 +73,53 @@ describe('OrdenesTrabajoHttpRepository', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        SessionService,
         { provide: API_CONFIG, useValue: apiConfig },
       ],
     });
   });
 
-  it('loads orders and maps the order, assigned employee, device and operations', async () => {
+  it('uses listarordentrabajo for ADMIN', async () => {
+    TestBed.inject(SessionService).setRole(UserRole.ADMIN);
     const repository = TestBed.inject(OrdenesTrabajoHttpRepository);
     const http = TestBed.inject(HttpTestingController);
     const result = firstValueFrom(repository.getAll());
 
-    const request = http.expectOne('http://localhost:8080/work-orders');
+    const request = http.expectOne(
+      'http://localhost:8080/ordenTrabajo/listarordentrabajo',
+    );
+    expect(request.request.method).toBe('GET');
+    request.flush([]);
+
+    await expect(result).resolves.toEqual([]);
+    http.verify();
+  });
+
+  it('uses mis-ordenestrabajo for EMPLOYEE', async () => {
+    TestBed.inject(SessionService).setRole(UserRole.EMPLOYEE);
+    const repository = TestBed.inject(OrdenesTrabajoHttpRepository);
+    const http = TestBed.inject(HttpTestingController);
+    const result = firstValueFrom(repository.getAll());
+
+    const request = http.expectOne(
+      'http://localhost:8080/ordenTrabajo/mis-ordenestrabajo',
+    );
+    expect(request.request.method).toBe('GET');
+    request.flush([]);
+
+    await expect(result).resolves.toEqual([]);
+    http.verify();
+  });
+
+  it('loads orders and maps the order, assigned employee, device and operations', async () => {
+    TestBed.inject(SessionService).setRole(UserRole.ADMIN);
+    const repository = TestBed.inject(OrdenesTrabajoHttpRepository);
+    const http = TestBed.inject(HttpTestingController);
+    const result = firstValueFrom(repository.getAll());
+
+    const request = http.expectOne(
+      'http://localhost:8080/ordenTrabajo/listarordentrabajo',
+    );
     expect(request.request.method).toBe('GET');
     request.flush([
       {
@@ -83,6 +127,8 @@ describe('OrdenesTrabajoHttpRepository', () => {
         numeroOrden: 'OT-42',
         descripcion: 'Mantenimiento anual',
         fechaEntrega: '2026-12-01',
+        dateCreation: '2025-11-20T14:30:00Z',
+        dateUpdate: '2025-11-21T16:45:00Z',
         estado: 'EN_PROCESO',
         numeroCliente: 'CL-17',
         nombreCliente: 'Ana García',
@@ -102,6 +148,8 @@ describe('OrdenesTrabajoHttpRepository', () => {
           {
             numeroOperacion: 'OP-9',
             descripcion: 'Revisión inicial',
+            dateCreation: '2025-11-19T10:00:00Z',
+            dateUpdate: '2025-11-20T11:15:00Z',
             empleadoId: 6,
             numeroEmpleado: 'EMP-6',
             nombreEmpleado: 'Luis Pérez',
@@ -119,6 +167,8 @@ describe('OrdenesTrabajoHttpRepository', () => {
         numeroOrden: 'OT-42',
         descripcion: 'Mantenimiento anual',
         fechaEntrega: '2026-12-01',
+        dateCreation: '2025-11-20T14:30:00Z',
+        dateUpdate: '2025-11-21T16:45:00Z',
         estado: Estado.EN_PROCESO,
         numeroCliente: 'CL-17',
         nombreCliente: 'Ana García',
@@ -138,6 +188,8 @@ describe('OrdenesTrabajoHttpRepository', () => {
           {
             numeroOperacion: 'OP-9',
             descripcion: 'Revisión inicial',
+            dateCreation: '2025-11-19T10:00:00Z',
+            dateUpdate: '2025-11-20T11:15:00Z',
             empleadoId: 6,
             numeroEmpleado: 'EMP-6',
             nombreEmpleado: 'Luis Pérez',
@@ -335,11 +387,12 @@ describe('OrdenesTrabajoHttpRepository', () => {
   });
 
   it('rejects an unrecognized state in an operation', async () => {
+    TestBed.inject(SessionService).setRole(UserRole.ADMIN);
     const repository = TestBed.inject(OrdenesTrabajoHttpRepository);
     const http = TestBed.inject(HttpTestingController);
     const result = firstValueFrom(repository.getAll());
 
-    http.expectOne('http://localhost:8080/work-orders').flush([
+    http.expectOne('http://localhost:8080/ordenTrabajo/listarordentrabajo').flush([
       {
         numeroOrden: 'OT-42',
         descripcion: 'Mantenimiento anual',
@@ -373,6 +426,7 @@ describe('OrdenesTrabajoHttpRepository', () => {
   });
 
   it('fails explicitly until the orders endpoint is configured', () => {
+    TestBed.inject(SessionService).setRole(UserRole.ADMIN);
     TestBed.overrideProvider(API_CONFIG, {
       useValue: {
         ...apiConfig,

@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ListClientesUseCase } from '../../../application/use-cases/clientes/list-clientes.use-case';
 import { ListEmpleadosUseCase } from '../../../application/use-cases/empleados/list-empleados.use-case';
@@ -13,10 +13,11 @@ import { Dispositivo } from '../../../domain/entities/dispositivo';
 import { Empleado } from '../../../domain/entities/empleado';
 import { Estado } from '../../../domain/enums/estado';
 import { UserRole } from '../../../domain/enums/user-role';
+import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-layout/workspace-layout.component';
 
 @Component({
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, RouterLinkActive],
+  imports: [ReactiveFormsModule, RouterLink, WorkspaceLayoutComponent],
   styles: [
     `
       .create-order-card {
@@ -380,69 +381,7 @@ import { UserRole } from '../../../domain/enums/user-role';
     `,
   ],
   template: `
-    <div class="dashboard-shell">
-      <aside class="sidebar">
-        <a class="brand dashboard-brand" routerLink="/">
-          <span class="brand-mark">b</span><span>bitcare</span>
-        </a>
-        <div class="workspace-label">ESPACIO DE TRABAJO</div>
-        <nav class="dashboard-nav" aria-label="Navegación principal">
-          <a
-            class="nav-link"
-            [routerLink]="dashboardRoute"
-            routerLinkActive="nav-link-active"
-            [routerLinkActiveOptions]="{ exact: true }"
-            ariaCurrentWhenActive="page"
-          >
-            <span>◫</span>
-            Dashboard
-          </a>
-          <a
-            class="nav-link"
-            routerLink="/ordenes-trabajo"
-            routerLinkActive="nav-link-active"
-            ariaCurrentWhenActive="page"
-          >
-            <span>▤</span>
-            Órdenes de trabajo
-          </a>
-          @if (isAdmin) {
-            <a class="nav-link" routerLink="/empleados/listaempleados">
-              <span>♙</span>
-              Empleados
-            </a>
-          }
-          <a class="nav-link" routerLink="/clientes/listaclientes">
-            <span>◎</span>
-            Clientes
-          </a>
-        </nav>
-        <div class="sidebar-bottom"><span class="sidebar-note">Tu cuidado, conectado.</span></div>
-      </aside>
-
-      <section class="dashboard-main">
-        <header class="dashboard-header">
-          <div class="user-menu">
-            <div class="user-meta">
-              <strong
-                >{{ profile()?.nombre ?? 'Sesión activa' }} {{ profile()?.apellidos ?? '' }}</strong
-              >
-              <span>{{ profile()?.email ?? roleLabel }}</span>
-            </div>
-            <div class="user-avatar" aria-hidden="true">
-              {{ profile()?.nombre?.slice(0, 1) ?? roleLabel.slice(0, 1) }}
-            </div>
-          </div>
-          <button
-            class="logout-button"
-            type="button"
-            (click)="logout()"
-            [disabled]="logoutLoading()"
-          >
-            {{ logoutLoading() ? 'Cerrando sesión…' : 'Cerrar sesión' }}
-          </button>
-        </header>
-
+    <app-workspace-layout>
         <main class="dashboard-content">
           <a class="order-back-link" routerLink="/ordenes-trabajo">← Volver a órdenes</a>
           <span class="eyebrow">GESTIÓN DE OPERACIONES</span>
@@ -804,8 +743,7 @@ import { UserRole } from '../../../domain/enums/user-role';
             </form>
           }
         </main>
-      </section>
-    </div>
+    </app-workspace-layout>
   `,
 })
 export class CrearOrdenTrabajoPage implements OnInit {

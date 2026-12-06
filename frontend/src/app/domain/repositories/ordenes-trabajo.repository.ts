@@ -11,6 +11,9 @@ export abstract class OrdenesTrabajoRepository {
   abstract update(id: number, order: ActualizarOrdenTrabajo): Observable<OrdenTrabajo>;
   abstract updateState(id: number, update: ActualizarEstado): Observable<void>;
   abstract delete(id: number): Observable<void>;
-  abstract registerOperation(idOrdenTrabajo: number, operation: RegistrarOperacion): Observable<void>;
-  abstract deleteOperation(idOrdenTrabajo: number, idOperacion: number): Observable<void>;
+  abstract registerOperation(
+    idOrdenTrabajo: number,
+    operation: RegistrarOperacion,
+  ): Observable<void>;
+  abstract deleteOperationWorkOrders(idOrdenTrabajo: number, idOperacion: number): Observable<void>;
 }

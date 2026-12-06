@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
-import { AuthService } from '../../../core/auth/services/auth.service';
-import { LoginPage } from './login.page';
-import { RegisterPage } from './register.page';
+import { AuthService } from '../../../../src/app/core/auth/services/auth.service';
+import { LoginPage } from '../../../../src/app/features/auth/pages/login.page';
+import { RegisterPage } from '../../../../src/app/features/auth/pages/register.page';
 
 describe('authentication forms', () => {
   beforeEach(() => {

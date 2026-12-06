@@ -32,11 +32,14 @@ export interface ApiConfig {
   deviceById: BackendEndpoint;
   operationById?: BackendEndpoint;
   operations: BackendEndpoint;
+  employeeOperations?: BackendEndpoint;
   updateOperation: BackendEndpoint;
+  updateOperationState?: BackendEndpoint;
   registerOperation: BackendEndpoint;
-  deleteOperation: BackendEndpoint;
+  deleteOperationWorkOrders: BackendEndpoint;
   updateDevice: BackendEndpoint;
   workOrders: BackendEndpoint;
+  employeeWorkOrders?: BackendEndpoint;
   workOrderById: BackendEndpoint;
   createWorkOrder: BackendEndpoint;
   updateWorkOrder: BackendEndpoint;
@@ -93,10 +96,16 @@ export const API_CONFIG = new InjectionToken<ApiConfig>('API_CONFIG', {
     devices: { url: '/dispositivo/listardispositivos', method: 'GET', responseKind: 'json' },
     deviceById: { url: '/dispositivo/verdispositivo/{id}', method: 'GET', responseKind: 'json' },
     operations: { url: '/operacion/listaroperaciones', method: 'GET', responseKind: 'json' },
+    employeeOperations: { url: '/operacion/mis-operaciones', method: 'GET', responseKind: 'json' },
     operationById: { url: '/operacion/veroperacion/{id}', method: 'GET', responseKind: 'json' },
     updateOperation: {
       url: '/operacion/actualizaroperacion/{id}',
       method: 'PUT',
+      responseKind: 'text',
+    },
+    updateOperationState: {
+      url: '/operacion/{id}/estado',
+      method: 'PATCH',
       responseKind: 'text',
     },
     registerOperation: {
@@ -104,7 +113,7 @@ export const API_CONFIG = new InjectionToken<ApiConfig>('API_CONFIG', {
       method: 'POST',
       responseKind: 'text',
     },
-    deleteOperation: {
+    deleteOperationWorkOrders: {
       url: '/ordenTrabajo/{idOrdenTrabajo}/operacion/{idOperacion}',
       method: 'DELETE',
       responseKind: 'text',
@@ -115,6 +124,11 @@ export const API_CONFIG = new InjectionToken<ApiConfig>('API_CONFIG', {
       responseKind: 'text',
     },
     workOrders: { url: '/ordenTrabajo/listarordentrabajo', method: 'GET', responseKind: 'json' },
+    employeeWorkOrders: {
+      url: '/ordenTrabajo/mis-ordenestrabajo',
+      method: 'GET',
+      responseKind: 'json',
+    },
     workOrderById: {
       url: '/ordenTrabajo/verordentrabajo/{id}',
       method: 'GET',

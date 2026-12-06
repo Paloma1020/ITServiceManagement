@@ -3,8 +3,8 @@ import { provideHttpClientTesting, HttpTestingController } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import { ApiConfig, API_CONFIG } from '../http/api.config';
-import { EmpleadosHttpRepository } from './empleados-http.repository';
+import { ApiConfig, API_CONFIG } from '../../../src/app/infrastructure/http/api.config';
+import { EmpleadosHttpRepository } from '../../../src/app/infrastructure/repositories/empleados-http.repository';
 
 const apiConfig: ApiConfig = {
   baseUrl: 'http://localhost:8080',
@@ -59,7 +59,7 @@ describe('EmpleadosHttpRepository', () => {
         roles: 'EMPLOYEE',
         operacion: [
           {
-            id: 19,
+            idOperacion: 19,
             numeroOperacion: 'OP-1',
             descripcion: 'Revisión',
             empleadoId: 12,
@@ -137,6 +137,7 @@ describe('EmpleadosHttpRepository', () => {
         roles: 'EMPLOYEE',
         operacion: [
           {
+            idOperacion: 19,
             numeroOperacion: 'OP-1',
             descripcion: 'Revisión',
             empleadoId: 12,

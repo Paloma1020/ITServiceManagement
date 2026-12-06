@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { UserRole } from '../../domain/enums/user-role';
-import { mapPerfil, mapRole } from './perfil.mapper';
+import { UserRole } from '../../../src/app/domain/enums/user-role';
+import { mapPerfil, mapRole } from '../../../src/app/infrastructure/mappers/perfil.mapper';
 
 describe('Perfil mapper', () => {
   it.each([

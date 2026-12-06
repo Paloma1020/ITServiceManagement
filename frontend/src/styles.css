@@ -548,6 +548,9 @@ input:focus-visible {
 }
 .dashboard-header {
   min-height: 76px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
   padding: 0.8rem clamp(1.5rem, 4vw, 3.5rem);
   display: flex;
   align-items: center;
@@ -1155,14 +1158,14 @@ input:focus-visible {
     width: 100%;
     min-height: auto;
     height: auto;
-    flex-direction: row;
-    align-items: center;
+    flex-direction: column;
+    align-items: stretch;
     padding: 0.8rem 1rem;
     border-right: 0;
     border-bottom: 1px solid var(--color-border);
   }
   .dashboard-brand {
-    margin: 0;
+    margin: 0 0 0.7rem;
   }
   .workspace-label,
   .sidebar-bottom {
@@ -1170,12 +1173,16 @@ input:focus-visible {
   }
   .dashboard-nav {
     display: flex;
-    margin: 0 0 0 auto;
+    margin: 0;
+    overflow-x: auto;
+    padding-bottom: 0.15rem;
   }
   .nav-link {
+    flex: 0 0 auto;
     min-height: 38px;
     padding: 0.5rem;
     font-size: 0.75rem;
+    white-space: nowrap;
   }
   .nav-link-disabled {
     display: none;
@@ -1192,7 +1199,13 @@ input:focus-visible {
     gap: 0.45rem;
   }
   .user-meta {
-    display: none;
+    display: block;
+  }
+  .user-meta strong {
+    max-width: 9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .user-avatar {
     width: 32px;

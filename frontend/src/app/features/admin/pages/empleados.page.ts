@@ -6,10 +6,11 @@ import { GetEmpleadoUseCase } from '../../../application/use-cases/empleados/get
 import { Empleado } from '../../../domain/entities/empleado';
 import { AuthService } from '../../../core/auth/services/auth.service';
 import { SessionService } from '../../../core/auth/services/session.service';
+import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-layout/workspace-layout.component';
 
 @Component({
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, WorkspaceLayoutComponent],
   styles: [
     `
       .record-detail {
@@ -66,60 +67,7 @@ import { SessionService } from '../../../core/auth/services/session.service';
     `,
   ],
   template: `
-    <div class="dashboard-shell">
-      <aside class="sidebar">
-        <a class="brand dashboard-brand" routerLink="/"
-          ><span class="brand-mark">b</span><span>bitcare</span></a
-        >
-        <div class="workspace-label">ESPACIO DE TRABAJO</div>
-        <nav class="dashboard-nav" aria-label="Navegación principal">
-          <a class="nav-link" routerLink="/admin/dashboard">
-            <span>◫</span>
-            Dashboard
-          </a>
-          <a class="nav-link" routerLink="/ordenes-trabajo">
-            <span>▤</span>
-            Órdenes de trabajo
-          </a>
-          <a
-            class="nav-link nav-link-active"
-            routerLink="/empleados/listaempleados"
-            aria-current="page"
-          >
-            <span>♙</span>
-            Empleados
-          </a>
-          <a class="nav-link" routerLink="/clientes/listaclientes">
-            <span>◎</span>
-            Clientes
-          </a>
-        </nav>
-        <div class="sidebar-bottom"><span class="sidebar-note">Tu cuidado, conectado.</span></div>
-      </aside>
-
-      <section class="dashboard-main">
-        <header class="dashboard-header">
-          <div class="user-menu">
-            <div class="user-meta">
-              <strong
-                >{{ profile()?.nombre ?? 'Sesión activa' }} {{ profile()?.apellidos ?? '' }}</strong
-              >
-              <span>{{ profile()?.email ?? 'Administrador' }}</span>
-            </div>
-            <div class="user-avatar" aria-hidden="true">
-              {{ profile()?.nombre?.slice(0, 1) ?? 'A' }}
-            </div>
-          </div>
-          <button
-            class="logout-button"
-            type="button"
-            (click)="logout()"
-            [disabled]="logoutLoading()"
-          >
-            {{ logoutLoading() ? 'Cerrando sesión…' : 'Cerrar sesión' }}
-          </button>
-        </header>
-
+    <app-workspace-layout>
         <main class="dashboard-content">
           @if (idParam) {
             <a class="record-back-link" routerLink="/empleados/listaempleados">
@@ -266,11 +214,11 @@ import { SessionService } from '../../../core/auth/services/session.service';
                         </td>
                         <td>
                           @if (employee.id; as employeeId) {
-                          <a [routerLink]="['/empleados/listaempleados', employeeId]">
-                            <strong>{{ employee.nombre }} {{ employee.apellidos }}</strong>
-                          </a>
+                            <a [routerLink]="['/empleados/listaempleados', employeeId]">
+                              <strong>{{ employee.nombre }} {{ employee.apellidos }}</strong>
+                            </a>
                           } @else {
-                          <strong>{{ employee.nombre }} {{ employee.apellidos }}</strong>
+                            <strong>{{ employee.nombre }} {{ employee.apellidos }}</strong>
                           }
                         </td>
                         <td>{{ employee.numeroEmpleado }}</td>
@@ -294,8 +242,7 @@ import { SessionService } from '../../../core/auth/services/session.service';
             </section>
           }
         </main>
-      </section>
-    </div>
+    </app-workspace-layout>
   `,
 })
 export class EmpleadosPage implements OnInit {

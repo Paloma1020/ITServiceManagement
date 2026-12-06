@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BackendEndpoint, endpointUrl } from './api.config';
+import { BackendEndpoint, endpointUrl } from '../../../src/app/infrastructure/http/api.config';
 
 const getEndpoint = (url: string): BackendEndpoint => ({ url, method: 'GET' });
 

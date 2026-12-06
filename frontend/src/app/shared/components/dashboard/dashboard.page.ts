@@ -1,8 +1,9 @@
 import { Component, inject, Input, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/services/auth.service';
 import { SessionService } from '../../../core/auth/services/session.service';
 import { UserRole } from '../../../domain/enums/user-role';
+import { WorkspaceLayoutComponent } from '../workspace-layout/workspace-layout.component';
 
 type DashboardSection = 'admin' | 'employee' | 'client';
 interface DashboardItem {
@@ -15,92 +16,9 @@ interface DashboardItem {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, WorkspaceLayoutComponent],
   template: `
-    <div class="dashboard-shell">
-      <aside class="sidebar">
-        <a class="brand dashboard-brand" routerLink="/"
-          ><span class="brand-mark">b</span><span>bitcare</span></a
-        >
-        <div class="workspace-label">ESPACIO DE TRABAJO</div>
-        <nav class="dashboard-nav" aria-label="Navegación principal">
-          <a
-            class="nav-link"
-            [routerLink]="['/', section, 'dashboard']"
-            routerLinkActive="nav-link-active"
-            [routerLinkActiveOptions]="{ exact: true }"
-          >
-            <span>◫</span>
-            Dashboard
-          </a>
-
-          @for (item of futureItems; track item.label) {
-            <a class="nav-link" [routerLink]="item.route" routerLinkActive="nav-link-active">
-              <span>{{ item.icon }}</span>
-              {{ item.label }}
-            </a>
-          }
-        </nav>
-        <div class="sidebar-bottom"><span class="sidebar-note">Tu cuidado, conectado.</span></div>
-      </aside>
-      <section class="dashboard-main">
-        <header class="dashboard-header">
-          <div class="dashboard-search">
-            <span aria-hidden="true">⌕</span>
-            <input
-              id="dashboard-search"
-              type="search"
-              placeholder="Buscar en tu espacio"
-              [value]="searchQuery()"
-              (input)="updateSearch($event)"
-              autocomplete="off"
-            />
-            @if (searchQuery().trim()) {
-              <div class="search-results" role="list">
-                @for (item of searchResults; track item.label) {
-                  <a
-                    class="search-result"
-                    [routerLink]="item.route"
-                    role="listitem"
-                    (click)="searchQuery.set('')"
-                  >
-                    <span aria-hidden="true">{{ item.icon }}</span>
-                    <span>{{ item.label }}</span>
-                  </a>
-                } @empty {
-                  <span class="search-empty">No se encontraron resultados.</span>
-                }
-              </div>
-            }
-          </div>
-          <div class="user-menu">
-            <div class="user-meta">
-              <strong
-                >{{ profile()?.nombre ?? 'Sesión activa' }} {{ profile()?.apellidos ?? '' }}</strong
-              ><span>{{ profile()?.email ?? roleLabel }}</span>
-            </div>
-            <div class="user-menu-dropdown">
-              <button
-                class="user-avatar"
-                type="button"
-                aria-label="Abrir menú de usuario"
-                aria-controls="user-profile-menu"
-                [attr.aria-expanded]="userMenuOpen()"
-                (click)="userMenuOpen.update((open) => !open)"
-              >
-                {{ profile()?.nombre?.slice(0, 1) ?? roleLabel.slice(0, 1) }}
-              </button>
-              @if (userMenuOpen()) {
-                <nav id="user-profile-menu" class="user-profile-menu" aria-label="Menú de usuario">
-                  <a [routerLink]="profileRoute" (click)="userMenuOpen.set(false)">Mi perfil</a>
-                </nav>
-              }
-            </div>
-            <button class="logout-button" type="button" (click)="logout()" [disabled]="loading()">
-              Cerrar sesión
-            </button>
-          </div>
-        </header>
+    <app-workspace-layout>
         <main class="dashboard-content">
           <span class="eyebrow">TU ESPACIO BITCARE</span>
           <div class="dashboard-title-row">
@@ -154,8 +72,7 @@ interface DashboardItem {
             </div>
           }
         </main>
-      </section>
-    </div>
+    </app-workspace-layout>
   `,
 })
 export class DashboardPage {
@@ -190,6 +107,12 @@ export class DashboardPage {
           route: ['/ordenes-trabajo'],
         },
         {
+          label: 'Operaciones',
+          icon: '⚙',
+          description: 'Consulta y gestiona tus operaciones asignadas.',
+          route: ['/operaciones'],
+        },
+        {
           label: 'Empleados',
           icon: '♙',
           description: 'Consulta el equipo y sus datos profesionales.',
@@ -208,6 +131,12 @@ export class DashboardPage {
           icon: '▤',
           description: 'Consulta las órdenes que tienes asignadas.',
           route: ['/ordenes-trabajo'],
+        },
+        {
+          label: 'Operaciones',
+          icon: '⚙',
+          description: 'Consulta y gestiona tus operaciones asignadas.',
+          route: ['/operaciones'],
         },
         {
           label: 'Clientes',
@@ -261,7 +190,7 @@ export class DashboardPage {
       route: this.profileRoute,
     };
 
-    return [dashboardItem, profileItem].filter((item) =>
+    return [dashboardItem, ...this.futureItems, profileItem].filter((item) =>
       `${item.label} ${item.description}`.toLowerCase().includes(query),
     );
   }
@@ -273,5 +202,4 @@ export class DashboardPage {
   get profileRoute(): string[] {
     return [`/${this.section}/profile`];
   }
-
 }

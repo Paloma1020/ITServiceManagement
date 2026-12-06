@@ -1,18 +1,18 @@
 import { of, firstValueFrom } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { ListClientesUseCase } from './clientes/list-clientes.use-case';
-import { GetClienteUseCase } from './clientes/get-cliente.use-case';
-import { ListDispositivosClienteActualUseCase } from './dispositivos/list-dispositivos-cliente-actual.use-case';
-import { UpdateDispositivoUseCase } from './dispositivos/update-dispositivo.use-case';
-import { ListEmpleadosUseCase } from './empleados/list-empleados.use-case';
-import { GetEmpleadoUseCase } from './empleados/get-empleado.use-case';
-import { CreateOrdenTrabajoUseCase } from './ordenes-trabajo/create-orden-trabajo.use-case';
-import { GetOrdenTrabajoUseCase } from './ordenes-trabajo/get-orden-trabajo.use-case';
-import { ListOrdenesTrabajoUseCase } from './ordenes-trabajo/list-ordenes-trabajo.use-case';
-import { UpdateOrdenTrabajoUseCase } from './ordenes-trabajo/update-orden-trabajo.use-case';
-import { UpdateEstadoOrdenTrabajoUseCase } from './ordenes-trabajo/update-estado-orden-trabajo.use-case';
-import { Estado } from '../../domain/enums/estado';
-import { UserRole } from '../../domain/enums/user-role';
+import { ListClientesUseCase } from '../../../src/app/application/use-cases/clientes/list-clientes.use-case';
+import { GetClienteUseCase } from '../../../src/app/application/use-cases/clientes/get-cliente.use-case';
+import { ListDispositivosClienteActualUseCase } from '../../../src/app/application/use-cases/dispositivos/list-dispositivos-cliente-actual.use-case';
+import { UpdateDispositivoUseCase } from '../../../src/app/application/use-cases/dispositivos/update-dispositivo.use-case';
+import { ListEmpleadosUseCase } from '../../../src/app/application/use-cases/empleados/list-empleados.use-case';
+import { GetEmpleadoUseCase } from '../../../src/app/application/use-cases/empleados/get-empleado.use-case';
+import { CreateOrdenTrabajoUseCase } from '../../../src/app/application/use-cases/ordenes-trabajo/create-orden-trabajo.use-case';
+import { GetOrdenTrabajoUseCase } from '../../../src/app/application/use-cases/ordenes-trabajo/get-orden-trabajo.use-case';
+import { ListOrdenesTrabajoUseCase } from '../../../src/app/application/use-cases/ordenes-trabajo/list-ordenes-trabajo.use-case';
+import { UpdateOrdenTrabajoUseCase } from '../../../src/app/application/use-cases/ordenes-trabajo/update-orden-trabajo.use-case';
+import { UpdateEstadoOrdenTrabajoUseCase } from '../../../src/app/application/use-cases/ordenes-trabajo/update-estado-orden-trabajo.use-case';
+import { Estado } from '../../../src/app/domain/enums/estado';
+import { UserRole } from '../../../src/app/domain/enums/user-role';
 
 const orderFixture = {
   id: 1,
