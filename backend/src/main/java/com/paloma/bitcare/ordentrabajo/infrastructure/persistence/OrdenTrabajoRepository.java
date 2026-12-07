@@ -6,6 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 
-public interface OrdenTrabajoRepository extends JpaRepository<OrdenTrabajo, Long> {
+public interface OrdenTrabajoRepository extends JpaRepository<OrdenTrabajo, Long>, OrdenTrabajoRepositoryPort {
     List<OrdenTrabajo> findByEmpleadoUsuarioId(Long usuarioId);
 }

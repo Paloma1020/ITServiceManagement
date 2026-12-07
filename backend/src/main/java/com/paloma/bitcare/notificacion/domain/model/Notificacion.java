@@ -6,6 +6,7 @@ import com.paloma.bitcare.ordentrabajo.domain.model.OrdenTrabajo;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -19,6 +20,7 @@ import java.util.List;
 @Builder
 @Entity
 @Table(name = "notificacion")
+@EntityListeners(AuditingEntityListener.class)
 public class Notificacion {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,7 +30,7 @@ public class Notificacion {
     @Column(nullable = false)
     private String mensaje;
     @CreatedDate
-    @JsonFormat(pattern = "dd/MM/yyyy HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @Column(nullable = false, updatable = false)
     private LocalDateTime fecha;
     @Column(nullable = false)

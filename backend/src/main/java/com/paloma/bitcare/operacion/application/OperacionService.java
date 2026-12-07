@@ -1,8 +1,10 @@
 package com.paloma.bitcare.operacion.application;
 
+import com.paloma.bitcare.auth.application.port.AuthRepositoryPort;
 import com.paloma.bitcare.auth.domain.model.Usuario;
 import com.paloma.bitcare.auth.infrastructure.persistence.UsuarioRepository;
 import com.paloma.bitcare.common.enums.Estado;
+import com.paloma.bitcare.empleado.application.port.EmpleadoRepositoryPort;
 import com.paloma.bitcare.empleado.domain.model.Empleado;
 import com.paloma.bitcare.empleado.infrastructure.persistence.EmpleadoRepository;
 import com.paloma.bitcare.operacion.application.dto.OperacionDto;
@@ -25,10 +27,10 @@ public class OperacionService {
     private OperacionRepositoryPort operacionRepositoryPort;
 
     @Autowired
-    private EmpleadoRepository empleadoRepository;
+    private EmpleadoRepositoryPort empleadoRepositoryPort;
 
     @Autowired
-    private UsuarioRepository usuarioRepository;
+    private AuthRepositoryPort authRepositoryPort;
 
     // Listar operaciones
     public List<OperacionDto> listarOperaciones(){
@@ -45,33 +47,33 @@ public class OperacionService {
     // Actualizar estado operacion
     @Transactional
     public OperacionDto actualizarEstado(Long operacionId, Estado nuevoEstado){
-        Operacion operacion = operacionRepository.findById(operacionId)
+        Operacion operacion = operacionRepositoryPort.findById(operacionId)
                 .orElseThrow(()-> new NotFoundException("Operación no encontrada"));
         operacion.setEstado(nuevoEstado);
-        Operacion operacionActualizada = operacionRepository.save(operacion);
+        Operacion operacionActualizada = operacionRepositoryPort.save(operacion);
         return OperacionMapper.convertDTO(operacionActualizada);
     }
 
     // Actualizar operacion(descripción, marcar, tipo etc)
     @Transactional
     public OperacionDto actualizarOperacion(Long id, OperacionDto dto){
-        Operacion operacion = operacionRepository.findById(id)
+        Operacion operacion = operacionRepositoryPort.findById(id)
                 .orElseThrow(()-> new NotFoundException("Operación no encontrada"));
 
-        Empleado empleado = empleadoRepository.findById(dto.getEmpleadoId())
+        Empleado empleado = empleadoRepositoryPort.findById(dto.getEmpleadoId())
                 .orElseThrow(() -> new NotFoundException("Empleado no encontrado"));
         operacion.setDescripcion(dto.getDescripcion());
         operacion.setEstado(dto.getEstado());
         operacion.setEmpleado(empleado);
-        operacion = operacionRepository.save(operacion);
+        operacion = operacionRepositoryPort.save(operacion);
         return OperacionMapper.convertDTO(operacion);
     }
 
     // Listar las propias operaciones
     public List<OperacionDto> listarMisOperaciones(String email) {
-        Usuario usuario = usuarioRepository.findByEmail(email)
+        Usuario usuario = authRepositoryPort.findByEmail(email)
                 .orElseThrow(() -> new NotFoundException("Usuario no encontrado"));
-        return operacionRepository.findByEmpleadoUsuarioId(usuario.getId()).stream()
+        return operacionRepositoryPort.findByEmpleadoUsuarioId(usuario.getId()).stream()
                 .map(OperacionMapper::convertDTO)
                 .collect(Collectors.toList());
     }

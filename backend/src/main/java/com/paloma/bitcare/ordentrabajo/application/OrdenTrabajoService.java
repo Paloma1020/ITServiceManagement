@@ -1,5 +1,6 @@
 package com.paloma.bitcare.ordentrabajo.application;
 
+import com.paloma.bitcare.auth.application.port.AuthRepositoryPort;
 import com.paloma.bitcare.cliente.application.port.ClienteRepositoryPort;
 import com.paloma.bitcare.auth.domain.model.Usuario;
 import com.paloma.bitcare.auth.infrastructure.persistence.UsuarioRepository;
@@ -10,6 +11,8 @@ import com.paloma.bitcare.dispositivo.application.port.DispositivoRepositoryPort
 import com.paloma.bitcare.dispositivo.domain.model.Dispositivo;
 import com.paloma.bitcare.dispositivo.infrastructure.persistence.DispositivoRepository;
 import com.paloma.bitcare.empleado.application.port.EmpleadoRepositoryPort;
+import com.paloma.bitcare.notificacion.application.NotificacionService;
+import com.paloma.bitcare.notificacion.application.port.NotificacionRepositoryPort;
 import com.paloma.bitcare.operacion.application.dto.OperacionDto;
 import com.paloma.bitcare.operacion.application.port.OperacionRepositoryPort;
 import com.paloma.bitcare.ordentrabajo.application.dto.OrdenTrabajoDto;
@@ -42,6 +45,8 @@ public class OrdenTrabajoService {
     private final DispositivoRepositoryPort dispositivoRepositoryPort;
     private final ClienteRepositoryPort clienteRepositoryPort;
     private final EmpleadoRepositoryPort empleadoRepositoryPort;
+    private final NotificacionService notificacionService;
+    private final AuthRepositoryPort authRepositoryPort;
 
     //Listar OrdenesTrabajo
     public List<OrdenTrabajoResponse> listarOrdenTrabajo() {
@@ -57,11 +62,9 @@ public class OrdenTrabajoService {
 
     @Transactional
     public OrdenTrabajoResponse crearOrdenTrabajo(OrdenTrabajoDto ordenTrabajoDto) {
-
         // 1. Buscar cliente
         Cliente cliente = clienteRepositoryPort.findById(ordenTrabajoDto.getClienteId())
                 .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
-
         // 2. Buscar dispositivo
         Dispositivo dispositivo = dispositivoRepositoryPort.findById(ordenTrabajoDto.getDispositivoId())
                 .orElseThrow(() -> new RuntimeException("Dispositivo no encontrado"));
@@ -77,7 +80,6 @@ public class OrdenTrabajoService {
 
         // 5. Crear orden de trabajo
         OrdenTrabajo ordenTrabajo = new OrdenTrabajo();
-
         ordenTrabajo.setDescripcion(ordenTrabajoDto.getDescripcion());
         ordenTrabajo.setFechaEntrega(ordenTrabajoDto.getFechaEntrega());
         ordenTrabajo.setEstado(ordenTrabajoDto.getEstado());
@@ -104,16 +106,13 @@ public class OrdenTrabajoService {
 
     @Transactional
     public OrdenTrabajoResponse actualizarEstado(Long ordenId, Estado nuevoEstado) {
-        // 1. Buscar orden de trabajo
         OrdenTrabajo ordenTrabajo = ordenTrabajoRepositoryPort.findById(ordenId)
                 .orElseThrow(() -> new RuntimeException("Orden de trabajo no encontrada"));
 
-        // 2. Actualizar estado
         ordenTrabajo.setEstado(nuevoEstado);
-        // 3. Guardar cambios
         OrdenTrabajo ordenActualizada =
                 ordenTrabajoRepositoryPort.save(ordenTrabajo);
-        // 4. Devolver DTO
+        notificacionService.crearNotificacion(ordenActualizada);
         return OrdenTrabajoMapper.convertToDTO_OrdenTrabajo(ordenActualizada);
     }
 
@@ -194,9 +193,9 @@ public class OrdenTrabajoService {
 
     //Listar OrdenesTrabajo por usuario
     public List<OrdenTrabajoResponse> listarMisOrdenTrabajo(String email) {
-        Usuario usuario = usuarioRepository.findByEmail(email)
+        Usuario usuario = authRepositoryPort.findByEmail(email)
                 .orElseThrow(() -> new NotFoundException("Usuario no encontrado"));
-        return ordenTrabajoRepository.findByEmpleadoUsuarioId(usuario.getId()).stream()
+        return ordenTrabajoRepositoryPort.findByEmpleadoUsuarioId(usuario.getId()).stream()
                 .map(OrdenTrabajoMapper::convertToDTO_OrdenTrabajo)
                 .collect(Collectors.toList());
     }

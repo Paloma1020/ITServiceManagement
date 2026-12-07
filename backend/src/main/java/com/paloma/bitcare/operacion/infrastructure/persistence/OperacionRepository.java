@@ -6,6 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 
-public interface OperacionRepository extends JpaRepository<Operacion, Long> {
+public interface OperacionRepository extends JpaRepository<Operacion, Long>, OperacionRepositoryPort {
     List<Operacion> findByEmpleadoUsuarioId(Long usuarioId);
 }

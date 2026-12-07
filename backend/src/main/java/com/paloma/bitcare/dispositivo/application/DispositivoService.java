@@ -58,8 +58,7 @@ public class DispositivoService {
         return DispositivoMapper.convertoDispositivoDTO(dispositivoRepositoryPort.save(dispositivo));
     }
 
-    public List<DispositivoDetalleDto> obtenerDispositivosPorCliente(
-            String email) {
+    public List<DispositivoDetalleDto> obtenerDispositivosPorCliente(String email) {
 
         // Buscamos el cliente asociado al usuario autenticado
         Cliente cliente = clienteRepositoryPort.findByUsuarioEmail(email)

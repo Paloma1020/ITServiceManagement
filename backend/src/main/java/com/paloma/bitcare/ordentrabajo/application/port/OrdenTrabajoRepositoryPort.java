@@ -10,4 +10,5 @@ public interface OrdenTrabajoRepositoryPort {
     Optional<OrdenTrabajo> findById(Long id);
     OrdenTrabajo save(OrdenTrabajo ordenTrabajo);
     void delete(OrdenTrabajo ordenTrabajo);
+    List<OrdenTrabajo> findByEmpleadoUsuarioId(Long usuarioId);
 }
