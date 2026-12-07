@@ -20,7 +20,6 @@ public class NotificacionService {
 
     private final NotificacionRepositoryPort notificacionRepositoryPort;
     private final MensajeNotificacion mensajeNotificacion;
-    private final NotificacionMapper notificacionMapper;
 
     // Ver notificaciones
     public List<NotificacionDto> listarNotificaciones(){
@@ -64,7 +63,7 @@ public class NotificacionService {
         notificacionGuardada =
                 notificacionRepositoryPort.save(notificacionGuardada);
 
-        return notificacionMapper.convertToDTO_Notificacion(notificacionGuardada);
+        return NotificacionMapper.convertToDTO_Notificacion(notificacionGuardada);
     }
 
 }
