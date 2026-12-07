@@ -47,10 +47,37 @@ export const routes: Routes = [
     data: { role: UserRole.EMPLOYEE },
   },
   {
-    path: 'ordenes-trabajo/:numeroOrden',
+    path: 'ordenes-trabajo/crear',
     loadComponent: () =>
-      import('./features/ordenes-trabajo/pages/ordenes-trabajo.page').then(
-        (page) => page.OrdenesTrabajoPage,
+      import('./features/ordenes-trabajo/pages/crear-orden-trabajo.page').then(
+        (page) => page.CrearOrdenTrabajoPage,
+      ),
+    canActivate: [authGuard, roleGuard],
+    data: { roles: [UserRole.ADMIN, UserRole.EMPLOYEE] },
+  },
+  {
+    path: 'ordenes-trabajo/:id',
+    loadComponent: () =>
+      import('./features/ordenes-trabajo/pages/detalle-orden.page').then(
+        (page) => page.DetalleOrdenPage,
+      ),
+    canActivate: [authGuard, roleGuard],
+    data: { roles: [UserRole.ADMIN, UserRole.EMPLOYEE] },
+  },
+  {
+    path: 'operaciones/:id',
+    loadComponent: () =>
+      import('./features/ordenes-trabajo/pages/detalle-operacion.page').then(
+        (page) => page.DetalleOperacionPage,
+      ),
+    canActivate: [authGuard, roleGuard],
+    data: { roles: [UserRole.ADMIN, UserRole.EMPLOYEE] },
+  },
+  {
+    path: 'operaciones',
+    loadComponent: () =>
+      import('./features/ordenes-trabajo/pages/operaciones.page').then(
+        (page) => page.OperacionesPage,
       ),
     canActivate: [authGuard, roleGuard],
     data: { roles: [UserRole.ADMIN, UserRole.EMPLOYEE] },
@@ -65,9 +92,11 @@ export const routes: Routes = [
     data: { roles: [UserRole.ADMIN, UserRole.EMPLOYEE] },
   },
   {
-    path: 'clientes/listaclientes/:numeroCliente',
+    path: 'clientes/listaclientes/:id',
     loadComponent: () =>
-      import('./features/clientes/pages/clientes.page').then((page) => page.ClientesPage),
+      import('./features/clientes/pages/detalle-cliente.page').then(
+        (page) => page.DetalleClientePage,
+      ),
     canActivate: [authGuard, roleGuard],
     data: { roles: [UserRole.ADMIN, UserRole.EMPLOYEE] },
   },
@@ -79,7 +108,7 @@ export const routes: Routes = [
     data: { roles: [UserRole.ADMIN, UserRole.EMPLOYEE] },
   },
   {
-    path: 'empleados/listaempleados/:numeroEmpleado',
+    path: 'empleados/listaempleados/:id',
     loadComponent: () =>
       import('./features/admin/pages/empleados.page').then((page) => page.EmpleadosPage),
     canActivate: [authGuard, roleGuard],

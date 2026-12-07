@@ -21,5 +21,4 @@ public class RegistroEmpleadoDto {
     private String telefono;
     private String especialidad;
     private String departamento;
-
 }

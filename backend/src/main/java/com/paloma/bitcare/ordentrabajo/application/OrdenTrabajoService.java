@@ -1,6 +1,8 @@
 package com.paloma.bitcare.ordentrabajo.application;
 
 import com.paloma.bitcare.cliente.application.port.ClienteRepositoryPort;
+import com.paloma.bitcare.auth.domain.model.Usuario;
+import com.paloma.bitcare.auth.infrastructure.persistence.UsuarioRepository;
 import com.paloma.bitcare.cliente.domain.model.Cliente;
 import com.paloma.bitcare.cliente.infrastructure.persistence.ClienteRepository;
 import com.paloma.bitcare.common.enums.Estado;
@@ -188,6 +190,15 @@ public class OrdenTrabajoService {
         ordenTrabajo = ordenTrabajoRepositoryPort.save(ordenTrabajo);
 
         return OrdenTrabajoMapper.convertToDTO_OrdenTrabajo(ordenTrabajo);
+    }
+
+    //Listar OrdenesTrabajo por usuario
+    public List<OrdenTrabajoResponse> listarMisOrdenTrabajo(String email) {
+        Usuario usuario = usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new NotFoundException("Usuario no encontrado"));
+        return ordenTrabajoRepository.findByEmpleadoUsuarioId(usuario.getId()).stream()
+                .map(OrdenTrabajoMapper::convertToDTO_OrdenTrabajo)
+                .collect(Collectors.toList());
     }
 
 

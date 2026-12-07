@@ -14,6 +14,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class DetalleEmpleadoDto {
+    private Long idEmpleado;
     private String numeroEmpleado;
     private String email;
     private String nombre;

@@ -10,7 +10,7 @@ public class ClienteMapper {
 
     public static DetalleClienteDto convertoDTO(Cliente cliente){
         DetalleClienteDto dto = new DetalleClienteDto();
-
+        dto.setIdCliente(cliente.getId());
         dto.setNumeroCliente(cliente.getNumeroCliente());
         dto.setNombre(cliente.getNombre());
         dto.setApellidos(cliente.getApellidos());
@@ -21,7 +21,6 @@ public class ClienteMapper {
         dto.setDispositivos(cliente.getDispositivos().stream()
                 .map(DispositivoMapper::convertoDispositivoDTO)
                 .collect(Collectors.toList()));
-
         return dto;
     }
 }

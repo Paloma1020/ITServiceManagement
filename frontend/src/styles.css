@@ -548,6 +548,9 @@ input:focus-visible {
 }
 .dashboard-header {
   min-height: 76px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
   padding: 0.8rem clamp(1.5rem, 4vw, 3.5rem);
   display: flex;
   align-items: center;
@@ -791,6 +794,31 @@ input:focus-visible {
   color: var(--color-muted);
   font-size: 0.82rem;
 }
+.records-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-left: auto;
+}
+.records-delete-button {
+  border-color: var(--color-danger);
+  background: var(--color-danger);
+  color: white;
+  white-space: nowrap;
+}
+.records-delete-button:hover:not(:disabled) {
+  background: #8f3030;
+}
+.records-delete-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.records-selection-notice {
+  margin: 0;
+  padding: 0.75rem 1.5rem;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
 .records-search {
   width: min(320px, 100%);
   min-height: 42px;
@@ -837,6 +865,18 @@ input:focus-visible {
 }
 .records-table tbody tr:last-child td {
   border-bottom: 0;
+}
+.records-table tbody tr.row-selected td {
+  background: var(--color-primary-soft);
+}
+.records-table tbody tr.row-selected td:first-child {
+  box-shadow: inset 3px 0 var(--color-primary);
+}
+.record-select {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--color-primary);
+  cursor: pointer;
 }
 .record-id {
   display: block;
@@ -1118,14 +1158,14 @@ input:focus-visible {
     width: 100%;
     min-height: auto;
     height: auto;
-    flex-direction: row;
-    align-items: center;
+    flex-direction: column;
+    align-items: stretch;
     padding: 0.8rem 1rem;
     border-right: 0;
     border-bottom: 1px solid var(--color-border);
   }
   .dashboard-brand {
-    margin: 0;
+    margin: 0 0 0.7rem;
   }
   .workspace-label,
   .sidebar-bottom {
@@ -1133,12 +1173,16 @@ input:focus-visible {
   }
   .dashboard-nav {
     display: flex;
-    margin: 0 0 0 auto;
+    margin: 0;
+    overflow-x: auto;
+    padding-bottom: 0.15rem;
   }
   .nav-link {
+    flex: 0 0 auto;
     min-height: 38px;
     padding: 0.5rem;
     font-size: 0.75rem;
+    white-space: nowrap;
   }
   .nav-link-disabled {
     display: none;
@@ -1155,7 +1199,13 @@ input:focus-visible {
     gap: 0.45rem;
   }
   .user-meta {
-    display: none;
+    display: block;
+  }
+  .user-meta strong {
+    max-width: 9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .user-avatar {
     width: 32px;
@@ -1172,6 +1222,9 @@ input:focus-visible {
     align-items: stretch;
     flex-direction: column;
     padding: 1.2rem;
+  }
+  .records-toolbar-actions {
+    margin-left: 0;
   }
   .records-search {
     width: auto;

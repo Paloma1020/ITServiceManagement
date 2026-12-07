@@ -1,6 +1,8 @@
 import { DispositivoDto } from './dispositivo.dto';
 
 export interface DetalleClienteDto {
+  idCliente?: number | null;
+  id?: number | null;
   numeroCliente: string;
   nombre: string;
   apellidos: string;

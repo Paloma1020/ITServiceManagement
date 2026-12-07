@@ -7,6 +7,8 @@ import { UserProfile } from '../../domain/entities/user-profile';
 import { ApiConfig, API_CONFIG, endpointUrl, isEndpointConfigured } from '../http/api.config';
 import { PerfilDto } from '../dto/perfil.dto';
 import { mapPerfil, mapRole } from '../mappers/perfil.mapper';
+import { CambiarPassword } from '../../domain/models/cambiar-password.model';
+import { CambiarPasswordDto } from '../dto/cambiar-password.dto';
 
 export type LoginResponseMapper = (response: unknown) => LoginResult;
 export type LoginRequestMapper = (credentials: LoginCredentials) => unknown;
@@ -139,5 +141,37 @@ export class AuthHttpRepository extends AuthRepository {
     return this.http
       .request<PerfilDto>(method, url, {})
       .pipe(map((profile) => mapPerfil(profile)));
+  }
+
+  override changePassword(id: number, data: CambiarPassword): Observable<void> {
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      throw new Error('El identificador del usuario debe ser un entero positivo.');
+    }
+    if (!data.currentPassword?.trim() || !data.newPassword?.trim()) {
+      throw new Error('Las contraseñas actual y nueva son obligatorias.');
+    }
+    if (data.newPassword.trim().length < 6) {
+      throw new Error('La nueva contraseña debe tener mínimo 6 caracteres.');
+    }
+
+    const endpoint = this.config.changePassword;
+    if (!isEndpointConfigured(this.config.baseUrl, endpoint)) {
+      throw new Error('Configura el endpoint para cambiar la contraseña.');
+    }
+    if (endpoint.method !== 'PUT' || !endpoint.url.includes('{id}')) {
+      throw new Error('El cambio de contraseña debe usar PUT y el marcador {id}.');
+    }
+
+    const url = endpointUrl(this.config.baseUrl, {
+      ...endpoint,
+      url: endpoint.url.replace('{id}', encodeURIComponent(String(id))),
+    });
+    const body: CambiarPasswordDto = {
+      currentPassword: data.currentPassword,
+      newPassword: data.newPassword,
+    };
+
+    return this.http.request(endpoint.method, url, { body, responseType: 'text' })
+      .pipe(map(() => undefined));
   }
 }

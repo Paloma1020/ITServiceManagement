@@ -4,5 +4,8 @@ import com.paloma.bitcare.operacion.application.port.OperacionRepositoryPort;
 import com.paloma.bitcare.operacion.domain.model.Operacion;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface OperacionRepository extends JpaRepository<Operacion, Long>, OperacionRepositoryPort {
+import java.util.List;
+
+public interface OperacionRepository extends JpaRepository<Operacion, Long> {
+    List<Operacion> findByEmpleadoUsuarioId(Long usuarioId);
 }

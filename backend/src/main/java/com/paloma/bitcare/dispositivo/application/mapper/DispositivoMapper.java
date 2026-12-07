@@ -8,7 +8,7 @@ public class DispositivoMapper {
 
     public static DispositivoDto convertoDispositivoDTO(Dispositivo dispositivo){
         DispositivoDto dto = new DispositivoDto();
-
+        dto.setIdDispositivo(dispositivo.getId());
         dto.setNumeroDispositivo(dispositivo.getNumeroDispositivo());
         dto.setTipo(dispositivo.getTipo());
         dto.setMarca(dispositivo.getMarca());
@@ -22,7 +22,7 @@ public class DispositivoMapper {
 
     public static DispositivoDetalleDto convertoDispositivoDetalleDTO(Dispositivo dispositivo){
         DispositivoDetalleDto dto = new DispositivoDetalleDto();
-
+        dto.setIdDispositivo(dispositivo.getId());
         dto.setNumeroDispositivo(dispositivo.getNumeroDispositivo());
         dto.setTipo(dispositivo.getTipo());
         dto.setMarca(dispositivo.getMarca());

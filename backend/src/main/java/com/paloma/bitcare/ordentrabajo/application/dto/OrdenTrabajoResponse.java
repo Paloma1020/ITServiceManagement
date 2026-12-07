@@ -9,16 +9,23 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class OrdenTrabajoResponse {
+
+    private Long idOrdenTrabajo;
     private String numeroOrden;
     private String descripcion;
     private LocalDate fechaEntrega;
     private Estado estado;
+
+    // Fechas
+    private LocalDateTime dateCreation;
+    private LocalDateTime dateUpdate;
 
     // Cliente
     private String numeroCliente;

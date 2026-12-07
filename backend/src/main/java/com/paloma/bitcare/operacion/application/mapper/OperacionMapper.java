@@ -7,9 +7,12 @@ public class OperacionMapper {
 
     public static OperacionDto convertDTO(Operacion operacion){
         OperacionDto dto = new OperacionDto();
+        dto.setIdOperacion(operacion.getId());
         dto.setNumeroOperacion(operacion.getNumeroOperacion());
         dto.setDescripcion(operacion.getDescripcion());
         dto.setEstado(operacion.getEstado());
+        dto.setDateCreation(operacion.getDateCreation());
+        dto.setDateUpdate(operacion.getDateUpdate());
         if (operacion.getEmpleado() != null) {
             dto.setEmpleadoId(operacion.getEmpleado().getId());
             dto.setNumeroEmpleado(operacion.getEmpleado().getNumeroEmpleado());

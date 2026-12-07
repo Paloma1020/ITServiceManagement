@@ -4,5 +4,8 @@ import com.paloma.bitcare.ordentrabajo.application.port.OrdenTrabajoRepositoryPo
 import com.paloma.bitcare.ordentrabajo.domain.model.OrdenTrabajo;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface OrdenTrabajoRepository extends JpaRepository<OrdenTrabajo, Long>, OrdenTrabajoRepositoryPort {
+import java.util.List;
+
+public interface OrdenTrabajoRepository extends JpaRepository<OrdenTrabajo, Long> {
+    List<OrdenTrabajo> findByEmpleadoUsuarioId(Long usuarioId);
 }
