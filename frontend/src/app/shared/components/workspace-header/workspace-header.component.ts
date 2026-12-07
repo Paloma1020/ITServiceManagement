@@ -5,6 +5,7 @@ import { GetCurrentUserUseCase } from '../../../application/use-cases/auth/get-c
 import { AuthService } from '../../../core/auth/services/auth.service';
 import { SessionService } from '../../../core/auth/services/session.service';
 import { UserRole } from '../../../domain/enums/user-role';
+import { ClientNotificationsComponent } from '../../../features/client/components/client-notifications.component';
 
 interface HeaderSearchItem {
   label: string;
@@ -15,7 +16,7 @@ interface HeaderSearchItem {
 @Component({
   selector: 'app-workspace-header',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, ClientNotificationsComponent],
   template: `
     <header class="dashboard-header">
       <div class="dashboard-search">
@@ -48,6 +49,9 @@ interface HeaderSearchItem {
       </div>
 
       <div class="user-menu">
+        @if (isClient) {
+          <app-client-notifications />
+        }
         <div class="user-meta">
           <strong>{{ displayName }}</strong>
           <span>{{ roleLabel }}</span>
@@ -95,6 +99,10 @@ export class WorkspaceHeaderComponent implements OnInit {
       default:
         return 'Usuario';
     }
+  }
+
+  get isClient(): boolean {
+    return this.session.role() === UserRole.CLIENT;
   }
 
   get searchResults(): HeaderSearchItem[] {

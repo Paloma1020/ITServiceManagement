@@ -24,6 +24,7 @@ import { EmpleadosRepository } from './domain/repositories/empleados.repository'
 import { DispositivosRepository } from './domain/repositories/dispositivos.repository';
 import { OrdenesTrabajoRepository } from './domain/repositories/ordenes-trabajo.repository';
 import { OperacionesRepository } from './domain/repositories/operaciones.repository';
+import { NotificacionesRepository } from './domain/repositories/notificaciones.repository';
 import { GetOperacionUseCase } from './application/use-cases/operaciones/get-operacion.use-case';
 import {
   AuthHttpRepository,
@@ -32,6 +33,7 @@ import {
   EmpleadosHttpRepository,
   OrdenesTrabajoHttpRepository,
   OperacionesHttpRepository,
+  NotificacionesHttpRepository,
 } from './infrastructure/repositories';
 import { TokenService } from './infrastructure/security/token.service';
 import { SessionService } from './core/auth/services/session.service';
@@ -54,6 +56,8 @@ import { RegisterOperacionUseCase } from './application/use-cases/ordenes-trabaj
 import { DeleteOperacionUseCase } from './application/use-cases/ordenes-trabajo/delete-operacion.use-case';
 import { UpdateOperacionUseCase } from './application/use-cases/operaciones/update-operacion.use-case';
 import { UpdateOperacionEstadoUseCase } from './application/use-cases/operaciones/update-operacion-estado.use-case';
+import { ListMisNotificacionesUseCase } from './application/use-cases/notificaciones/list-mis-notificaciones.use-case';
+import { DeleteNotificacionUseCase } from './application/use-cases/notificaciones/delete-notificacion.use-case';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -88,6 +92,14 @@ export const appConfig: ApplicationConfig = {
     {
       provide: ListDispositivosClienteActualUseCase,
       useFactory: () => new ListDispositivosClienteActualUseCase(inject(DispositivosRepository)),
+    },
+    {
+      provide: ListMisNotificacionesUseCase,
+      useFactory: () => new ListMisNotificacionesUseCase(inject(NotificacionesRepository)),
+    },
+    {
+      provide: DeleteNotificacionUseCase,
+      useFactory: () => new DeleteNotificacionUseCase(inject(NotificacionesRepository)),
     },
     {
       provide: UpdateDispositivoUseCase,
@@ -140,5 +152,6 @@ export const appConfig: ApplicationConfig = {
     { provide: DispositivosRepository, useExisting: DispositivosHttpRepository },
     { provide: OrdenesTrabajoRepository, useExisting: OrdenesTrabajoHttpRepository },
     { provide: OperacionesRepository, useExisting: OperacionesHttpRepository },
+    { provide: NotificacionesRepository, useExisting: NotificacionesHttpRepository },
   ],
 };

@@ -23,6 +23,8 @@ export interface ApiConfig {
   registerClientDevice: BackendEndpoint;
   deleteClientDevice: BackendEndpoint;
   clientDevices: BackendEndpoint;
+  clientNotifications?: BackendEndpoint;
+  deleteNotification?: BackendEndpoint;
   employees: BackendEndpoint;
   employeeById?: BackendEndpoint;
   createEmployee: BackendEndpoint;
@@ -80,6 +82,16 @@ export const API_CONFIG = new InjectionToken<ApiConfig>('API_CONFIG', {
       responseKind: 'text',
     },
     clientDevices: { url: '/dispositivo/misdispositivos', method: 'GET', responseKind: 'json' },
+    clientNotifications: {
+      url: '/notificacion/listarmisnotificaciones',
+      method: 'GET',
+      responseKind: 'json',
+    },
+    deleteNotification: {
+      url: '/notificacion/eliminarNotificacion/{idNotificacion}',
+      method: 'DELETE',
+      responseKind: 'text',
+    },
     employees: { url: '/empleado/listarempleados', method: 'GET', responseKind: 'json' },
     employeeById: { url: '/empleado/verempleado/{id}', method: 'GET', responseKind: 'json' },
     createEmployee: { url: '/empleado/registarempleado', method: 'POST', responseKind: 'json' },

@@ -11,6 +11,8 @@ import { GetOrdenTrabajoUseCase } from '../../../src/app/application/use-cases/o
 import { ListOrdenesTrabajoUseCase } from '../../../src/app/application/use-cases/ordenes-trabajo/list-ordenes-trabajo.use-case';
 import { UpdateOrdenTrabajoUseCase } from '../../../src/app/application/use-cases/ordenes-trabajo/update-orden-trabajo.use-case';
 import { UpdateEstadoOrdenTrabajoUseCase } from '../../../src/app/application/use-cases/ordenes-trabajo/update-estado-orden-trabajo.use-case';
+import { ListMisNotificacionesUseCase } from '../../../src/app/application/use-cases/notificaciones/list-mis-notificaciones.use-case';
+import { DeleteNotificacionUseCase } from '../../../src/app/application/use-cases/notificaciones/delete-notificacion.use-case';
 import { Estado } from '../../../src/app/domain/enums/estado';
 import { UserRole } from '../../../src/app/domain/enums/user-role';
 
@@ -29,6 +31,44 @@ const orderFixture = {
 };
 
 describe('record query use cases', () => {
+  it('lists current-client notifications through the repository port', async () => {
+    const notifications = [
+      {
+        id: 8,
+        numeroNotificacion: 'NOT-8',
+        mensaje: 'La orden está lista.',
+        fecha: '2026-12-07T17:30:00',
+        clienteId: 3,
+        ordenTrabajoId: 12,
+      },
+    ];
+    const getForCurrentClient = vi.fn(() => of(notifications));
+
+    await expect(
+      firstValueFrom(
+        new ListMisNotificacionesUseCase({
+          getForCurrentClient,
+          delete: vi.fn(() => of(undefined)),
+        }).execute(),
+      ),
+    ).resolves.toEqual(notifications);
+    expect(getForCurrentClient).toHaveBeenCalledOnce();
+  });
+
+  it('deletes a notification through the repository port', async () => {
+    const deleteNotification = vi.fn(() => of(undefined));
+
+    await expect(
+      firstValueFrom(
+        new DeleteNotificacionUseCase({
+          getForCurrentClient: vi.fn(() => of([])),
+          delete: deleteNotification,
+        }).execute(8),
+      ),
+    ).resolves.toBeUndefined();
+    expect(deleteNotification).toHaveBeenCalledWith(8);
+  });
+
   it('lists clients through the client repository port', async () => {
     const clients = [
       {
