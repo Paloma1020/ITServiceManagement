@@ -33,6 +33,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 
@@ -73,8 +74,29 @@ public class OrdenTrabajoService {
         if (!dispositivo.getCliente().getId().equals(ordenTrabajoDto.getClienteId())) {
             throw new RuntimeException("El dispositivo no pertenece al cliente seleccionado");
         }
+        // 4. Comprobamos si el dispositivo ta tiene una orden abierta
+        List<Estado> estadosAbiertos = List.of(
+                Estado.PENDIENTE,
+                Estado.EN_PROCESO
+        );
 
-        // 4. Buscar empleado
+        Optional<OrdenTrabajo> ordenAbierta =
+                ordenTrabajoRepositoryPort.findFirstByDispositivoIdAndEstadoIn(
+                        dispositivo.getId(),
+                        estadosAbiertos
+                );
+
+        if (ordenAbierta.isPresent()) {
+            throw new RuntimeException(
+                    "El dispositivo ya tiene una orden de trabajo abierta. " +
+                            "Número de orden: " +
+                            ordenAbierta.get().getNumeroOrden() +
+                            " - Estado: " +
+                            ordenAbierta.get().getEstado()
+            );
+        }
+
+        // 5. Buscar empleado
         Empleado empleado = empleadoRepositoryPort.findById(ordenTrabajoDto.getEmpleadoId())
                 .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
 

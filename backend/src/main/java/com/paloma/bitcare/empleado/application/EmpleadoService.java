@@ -56,6 +56,7 @@ public class EmpleadoService {
         Usuario usuarioGuardado = authRepositoryPort.save(usuario);
 
         Empleado empleado = new Empleado();
+        empleado.setUsuario(usuarioGuardado);
         empleado.setNombre(register.getNombre());
         empleado.setApellidos(register.getApellidos());
         empleado.setTelefono(register.getTelefono());

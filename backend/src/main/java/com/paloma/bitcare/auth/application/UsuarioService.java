@@ -1,6 +1,7 @@
 package com.paloma.bitcare.auth.application;
 
 import com.paloma.bitcare.auth.application.dto.PerfilDto;
+import com.paloma.bitcare.auth.application.mapper.UsuarioMapper;
 import com.paloma.bitcare.auth.application.port.AuthRepositoryPort;
 import com.paloma.bitcare.cliente.application.port.ClienteRepositoryPort;
 import com.paloma.bitcare.common.exception.NotFoundException;
@@ -31,33 +32,26 @@ public class UsuarioService {
 
         PerfilDto dto = new PerfilDto();
         dto.setEmail(usuario.getEmail());
-        dto.setRole(usuario.getRoles().name());
+        dto.setRole(usuario.getRoles());
 
         switch (usuario.getRoles()){
             case Role.CLIENTE:
                 Cliente cliente = clienteRepositoryPort.findById(usuario.getId())
                         .orElseThrow(() -> new NotFoundException("Datos de cliente no encontrados"));
-                dto.setNombre(cliente.getNombre());
-                dto.setApellidos(cliente.getApellidos());
-                dto.setTelefono(cliente.getTelefono());
-                break;
+                return UsuarioMapper.convertirDTOCliente(usuario, cliente);
             case Role.EMPLOYEE:
             case Role.ADMIN:
                 Empleado empleado = empleadoRepositoryPort.findById(usuario.getId())
                         .orElseThrow(() -> new NotFoundException("Datos de usuario no econtrados"));
-                dto.setNombre(empleado.getNombre());
-                dto.setApellidos(empleado.getApellidos());
-                dto.setTelefono(empleado.getTelefono());
-                dto.setDepartamento(empleado.getDepartamento());
-                dto.setEspecialidad(empleado.getEspecialidad());
-                break;
+                return UsuarioMapper.convertirDTOEmpleado(usuario, empleado);
+            default:
+                throw new IllegalArgumentException("Rol no válido");
         }
-        return dto;
     }
 
     // Actualizar perfil
-    public PerfilDto actualizarPerfil(Long idUsuario, PerfilDto dto){
-        Usuario usuario = authRepositoryPort.findById(idUsuario)
+    public PerfilDto actualizarPerfil(String email, PerfilDto dto){
+        Usuario usuario = authRepositoryPort.findByEmail(email)
                 .orElseThrow(()-> new NotFoundException("usuario no encontrado"));
         switch (usuario.getRoles()){
             case Role.CLIENTE :
@@ -66,8 +60,7 @@ public class UsuarioService {
                 cliente.setNombre(dto.getNombre());
                 cliente.setApellidos((dto.getApellidos()));
                 cliente.setTelefono(dto.getTelefono());
-                clienteRepositoryPort.save(cliente);
-                break;
+                return UsuarioMapper.convertirDTOCliente(usuario, clienteRepositoryPort.save(cliente));
             case Role.EMPLOYEE:
             case Role.ADMIN:
                 Empleado empleado = empleadoRepositoryPort.findById(usuario.getId())
@@ -77,10 +70,11 @@ public class UsuarioService {
                 empleado.setTelefono(dto.getTelefono());
                 empleado.setDepartamento(dto.getDepartamento());
                 empleado.setEspecialidad(dto.getEspecialidad());
-                empleadoRepositoryPort.save(empleado);
-                break;
+                return UsuarioMapper.convertirDTOEmpleado(usuario, empleadoRepositoryPort.save(empleado));
+            default:
+                throw new IllegalArgumentException("Rol no válido");
         }
-        return dto;
+
     }
 
 

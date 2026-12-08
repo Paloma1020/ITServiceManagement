@@ -1,8 +1,10 @@
 package com.paloma.bitcare.dispositivo.application.mapper;
 
+import com.paloma.bitcare.common.enums.Estado;
 import com.paloma.bitcare.dispositivo.application.dto.DispositivoDetalleDto;
 import com.paloma.bitcare.dispositivo.application.dto.DispositivoDto;
 import com.paloma.bitcare.dispositivo.domain.model.Dispositivo;
+import com.paloma.bitcare.ordentrabajo.domain.model.OrdenTrabajo;
 
 public class DispositivoMapper {
 
@@ -30,6 +32,16 @@ public class DispositivoMapper {
         dto.setNumSerie(dispositivo.getNumSerie());
         dto.setDescripcion(dispositivo.getDescripcion());
         dto.setFechaRegistro(dispositivo.getFechaRegistro());
+        dto.setEstado(dispositivo.getOrdenTrabajos()
+                .stream()
+                .filter(orden ->
+                                orden.getEstado() == Estado.PENDIENTE ||
+                                orden.getEstado() == Estado.EN_PROCESO
+                )
+                .map(OrdenTrabajo::getEstado)
+                .findFirst()
+                .orElse(null)
+        );
         dto.setIdCliente(dispositivo.getCliente().getId());
         dto.setNombreCliente(dispositivo.getCliente().getNombre());
 

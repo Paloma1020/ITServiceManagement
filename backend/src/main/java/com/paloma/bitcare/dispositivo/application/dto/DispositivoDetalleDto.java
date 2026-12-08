@@ -1,5 +1,6 @@
 package com.paloma.bitcare.dispositivo.application.dto;
 
+import com.paloma.bitcare.common.enums.Estado;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -20,6 +21,7 @@ public class DispositivoDetalleDto {
     private String numSerie;
     private String descripcion;
     private LocalDate fechaRegistro;
+    private Estado estado;
 
     private Long idCliente;
     private String nombreCliente;

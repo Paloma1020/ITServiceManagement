@@ -46,6 +46,7 @@ public class ClienteService {
         return ClienteMapper.convertoDTO(cliente);
     }
     // Crear cliente
+    @Transactional
     public DetalleClienteDto registrarCliente(RegistroClienteDto register){
         if (authRepositoryPort.findByEmail(register.getEmail()).isPresent()){
             throw new EmailAlreadyExistsException("El email ya está registrado");
@@ -56,18 +57,19 @@ public class ClienteService {
         usuario.setRoles(Role.CLIENTE);
         usuario.setEnabled(true);
 
-        Usuario clienteGuardado = authRepositoryPort.save(usuario);
+        Usuario usuarioGuardado = authRepositoryPort.save(usuario);
 
         Cliente cliente = new Cliente();
+        cliente.setUsuario(usuarioGuardado);
         cliente.setNombre(register.getNombre());
         cliente.setApellidos(register.getApellidos());
         cliente.setTelefono(register.getTelefono());
         cliente.setTelefonoEmpresa(register.getTelefonoEmpresa());
+        cliente.setFechaNacimiento(register.getFechaNacimiento());
         cliente.setDireccion(register.getDireccion());
         cliente.setNumeroCliente(
-                String.format("OT-%05d", clienteGuardado.getId())
+                String.format("OT-%05d", usuarioGuardado.getId())
         );
-
         return ClienteMapper.convertoDTO(clienteRepositoryPort.save(cliente));
     }
 
@@ -80,6 +82,7 @@ public class ClienteService {
                 );
         // Crear un dispositivo
         Dispositivo dispositivo = new Dispositivo();
+        dispositivo.setTipo(request.getTipo());
         dispositivo.setMarca(request.getMarca());
         dispositivo.setModelo(request.getModelo());
         dispositivo.setNumSerie(request.getNumSerie());

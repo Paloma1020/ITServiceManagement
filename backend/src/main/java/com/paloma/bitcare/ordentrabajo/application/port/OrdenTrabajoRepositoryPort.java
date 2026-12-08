@@ -1,5 +1,6 @@
 package com.paloma.bitcare.ordentrabajo.application.port;
 
+import com.paloma.bitcare.common.enums.Estado;
 import com.paloma.bitcare.ordentrabajo.domain.model.OrdenTrabajo;
 
 import java.util.List;
@@ -11,4 +12,8 @@ public interface OrdenTrabajoRepositoryPort {
     OrdenTrabajo save(OrdenTrabajo ordenTrabajo);
     void delete(OrdenTrabajo ordenTrabajo);
     List<OrdenTrabajo> findByEmpleadoUsuarioId(Long usuarioId);
+    Optional<OrdenTrabajo> findFirstByDispositivoIdAndEstadoIn(
+            Long dispositivoId,
+            List<Estado> estados
+    );
 }

@@ -82,8 +82,8 @@ public class AuthService {
 
     }
     // Cambiar la contraseña
-    public void cambiarPassword(Long idUsuario, CambiarPasswordRequestDto dto){
-        Usuario usuario = authRepositoryPort.findById(idUsuario)
+    public void cambiarPassword(String email, CambiarPasswordRequestDto dto){
+        Usuario usuario = authRepositoryPort.findByEmail(email)
                 .orElseThrow(() -> new NotFoundException("Usuario no econtrado"));
 
         if(!passwordEncoder.matches(dto.getCurrentPassword(), usuario.getPassword())){

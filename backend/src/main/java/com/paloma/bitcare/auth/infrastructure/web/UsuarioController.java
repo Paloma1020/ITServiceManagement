@@ -27,11 +27,12 @@ public class UsuarioController {
         return ResponseEntity.ok(perfilDto);
     }
 
-    @PutMapping("/actualizarperfil/{idUsuario}")
-    public ResponseEntity<PerfilDto> actualizarPerfil(
-            @PathVariable Long idUsuario,
-            @RequestBody PerfilDto dto) {
-        PerfilDto perfilDto = usuarioService.actualizarPerfil(idUsuario,dto);
+    @PutMapping("/actualizarperfil")
+    public ResponseEntity<PerfilDto> actualizarPerfil(@RequestBody PerfilDto dto) {
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
+        PerfilDto perfilDto = usuarioService.actualizarPerfil(email,dto);
         return ResponseEntity.ok(perfilDto);
     }
 

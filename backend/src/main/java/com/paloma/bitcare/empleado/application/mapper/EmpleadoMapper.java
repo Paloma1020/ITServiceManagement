@@ -9,7 +9,7 @@ import java.util.stream.Collectors;
 public class EmpleadoMapper {
     public static DetalleEmpleadoDto convertToDTO(Empleado empleado){
         DetalleEmpleadoDto dto = new DetalleEmpleadoDto();
-
+        dto.setIdEmpleado(empleado.getId());
         dto.setNumeroEmpleado(empleado.getNumeroEmpleado());
         dto.setEmail(empleado.getUsuario().getEmail());
         dto.setNombre(empleado.getNombre());
