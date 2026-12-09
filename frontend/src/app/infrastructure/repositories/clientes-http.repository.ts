@@ -5,9 +5,9 @@ import { Cliente } from '../../domain/entities/cliente';
 import { ClientesRepository } from '../../domain/repositories/clientes.repository';
 import { ApiConfig, API_CONFIG, endpointUrl, isEndpointConfigured } from '../http/api.config';
 import { mapCliente, mapClientes } from '../mappers/cliente.mapper';
-import { RegistroCliente } from '../../domain/models/registro-cliente.model';
+import { ActualizarCliente, RegistroCliente } from '../../domain/models/registro-cliente.model';
 import { RegistrarDispositivo } from '../../domain/models/registrar-dispositivo.model';
-import { RegistroClienteDto } from '../dto/registro-cliente.dto';
+import { ActualizarClienteDto, RegistroClienteDto } from '../dto/registro-cliente.dto';
 import { RegistrarDispositivoDto } from '../dto/registrar-dispositivo.dto';
 
 @Injectable({ providedIn: 'root' })
@@ -75,14 +75,14 @@ export class ClientesHttpRepository extends ClientesRepository {
       .pipe(map(mapCliente));
   }
 
-  override update(id: number, data: RegistroCliente): Observable<Cliente> {
+  override update(id: number, data: ActualizarCliente): Observable<Cliente> {
     if (!Number.isSafeInteger(id) || id <= 0) throw new Error('El identificador del cliente debe ser un entero positivo.');
     const endpoint = this.config.updateClient;
     if (!isEndpointConfigured(this.config.baseUrl, endpoint) || endpoint.method !== 'PUT' || !endpoint.url.includes('{id}')) {
       throw new Error('Configura el endpoint PUT de actualización de clientes.');
     }
     const url = endpointUrl(this.config.baseUrl, { ...endpoint, url: endpoint.url.replace('{id}', encodeURIComponent(String(id))) });
-    const body: RegistroClienteDto = { ...data };
+    const body: ActualizarClienteDto = { ...data };
     return this.http.request<unknown>(endpoint.method, url, { body }).pipe(map(mapCliente));
   }
 

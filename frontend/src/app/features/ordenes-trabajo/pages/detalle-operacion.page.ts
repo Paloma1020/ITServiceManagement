@@ -518,9 +518,13 @@ export class DetalleOperacionPage implements OnInit {
         return 'Pendiente';
       case 'EN_PROCESO':
         return 'En proceso';
-      case 'FINALIZADA':
+      case Estado.FINALIZADO:
         return 'Finalizada';
-      case 'CANCELADA':
+      case Estado.REPARADO:
+        return 'Reparado';
+      case Estado.ENTREGADO:
+        return 'Entregado';
+      case Estado.CANCELADO:
         return 'Cancelada';
       default:
         return 'Desconocido';
@@ -600,8 +604,8 @@ export class DetalleOperacionPage implements OnInit {
       const nextState = operations.some((operation) => operation.estado === Estado.EN_PROCESO)
         ? Estado.EN_PROCESO
         : operations.length > 0 &&
-            operations.every((operation) => operation.estado === Estado.FINALIZADA)
-          ? Estado.FINALIZADA
+            operations.every((operation) => operation.estado === Estado.FINALIZADO)
+          ? Estado.FINALIZADO
           : null;
 
       if (nextState === null || nextState === order.estado) {

@@ -15,6 +15,7 @@ export interface ApiConfig {
   login: BackendEndpoint;
   register: BackendEndpoint;
   changePassword: BackendEndpoint;
+  updateProfile?: BackendEndpoint;
   clients: BackendEndpoint;
   clientById?: BackendEndpoint;
   createClient: BackendEndpoint;
@@ -65,7 +66,8 @@ export const API_CONFIG = new InjectionToken<ApiConfig>('API_CONFIG', {
       method: 'POST',
       responseKind: 'json',
     },
-    changePassword: { url: '/cambiarpassword/{id}', method: 'PUT', responseKind: 'text' },
+    changePassword: { url: '/auth/cambiarpassword', method: 'PUT', responseKind: 'text' },
+    updateProfile: { url: '/perfil/actualizarperfil', method: 'PUT', responseKind: 'text' },
     clients: { url: '/cliente/listaclientes', method: 'GET', responseKind: 'json' },
     clientById: { url: '/cliente/vercliente/{id}', method: 'GET', responseKind: 'json' },
     createClient: { url: '/cliente/registrarcliente', method: 'POST', responseKind: 'json' },

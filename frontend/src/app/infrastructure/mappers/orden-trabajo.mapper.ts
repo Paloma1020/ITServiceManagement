@@ -145,10 +145,16 @@ function mapEstado(value: string): Estado {
       return Estado.PENDIENTE;
     case Estado.EN_PROCESO:
       return Estado.EN_PROCESO;
-    case Estado.FINALIZADA:
-      return Estado.FINALIZADA;
-    case Estado.CANCELADA:
-      return Estado.CANCELADA;
+    case Estado.FINALIZADO:
+    case 'FINALIZADA':
+      return Estado.FINALIZADO;
+    case Estado.REPARADO:
+      return Estado.REPARADO;
+    case Estado.ENTREGADO:
+      return Estado.ENTREGADO;
+    case Estado.CANCELADO:
+    case 'CANCELADA':
+      return Estado.CANCELADO;
     default:
       throw new Error(`Estado no reconocido: ${value}`);
   }

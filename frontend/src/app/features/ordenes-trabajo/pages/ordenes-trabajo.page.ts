@@ -43,8 +43,20 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                 <strong>{{ countByState(Estado.EN_PROCESO) }}</strong>
               </article>
               <article>
-                <span>Finalizadas</span>
-                <strong>{{ countByState(Estado.FINALIZADA) }}</strong>
+                <span>Finalizados</span>
+                <strong>{{ countByState(Estado.FINALIZADO) }}</strong>
+              </article>
+              <article>
+                <span>Reparados</span>
+                <strong>{{ countByState(Estado.REPARADO) }}</strong>
+              </article>
+              <article>
+                <span>Entregados</span>
+                <strong>{{ countByState(Estado.ENTREGADO) }}</strong>
+              </article>
+              <article>
+                <span>Cancelados</span>
+                <strong>{{ countByState(Estado.CANCELADO) }}</strong>
               </article>
             </section>
 
@@ -151,6 +163,7 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                         <td>{{ order.nombreEmpleado }} · {{ order.numeroEmpleado }}</td>
                         <td>
                           {{ order.dispositivo.tipo }} · {{ order.dispositivo.numeroDispositivo }}
+                          <span class="record-id">Estado: {{ order.dispositivo.estado }}</span>
                         </td>
                         <td>{{ order.estado }}</td>
                         <td>{{ order.fechaEntrega }}</td>

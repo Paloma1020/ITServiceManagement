@@ -22,6 +22,16 @@ describe('AuthHttpRepository login', () => {
             baseUrl: 'http://localhost:8080',
             login: { url: '/auth/login', method: 'POST', responseKind: 'json' },
             register: { url: '/auth/register', method: 'POST', responseKind: 'json' },
+            changePassword: {
+              url: '/auth/cambiarpassword',
+              method: 'PUT',
+              responseKind: 'text',
+            },
+            updateProfile: {
+              url: '/perfil/actualizarperfil',
+              method: 'PUT',
+              responseKind: 'text',
+            },
             clients: { url: '[CLIENTS_ENDPOINT]', method: null, responseKind: 'json' },
             clientDevices: { url: '[CLIENT_DEVICES_ENDPOINT]', method: null, responseKind: 'json' },
             employees: { url: '[EMPLOYEES_ENDPOINT]', method: null, responseKind: 'json' },
@@ -174,6 +184,59 @@ describe('AuthHttpRepository login', () => {
       apellidos: 'Pérez',
       telefono: '600000000',
     });
+    http.verify();
+  });
+
+  it('changes the authenticated user password with the repeated password field', async () => {
+    const repository = TestBed.inject(AuthHttpRepository);
+    const http = TestBed.inject(HttpTestingController);
+    const data = {
+      currentPassword: 'current-123',
+      newPassword: 'new-pass-123',
+      repeatPassword: 'new-pass-123',
+    };
+    const result = firstValueFrom(repository.changePassword(data));
+
+    const request = http.expectOne('http://localhost:8080/auth/cambiarpassword');
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual(data);
+    request.flush('Contraseña cambiada');
+
+    await expect(result).resolves.toBeUndefined();
+    http.verify();
+  });
+
+  it('rejects a password change when the new password confirmation differs', () => {
+    const repository = TestBed.inject(AuthHttpRepository);
+
+    expect(() =>
+      repository.changePassword({
+        currentPassword: 'current-123',
+        newPassword: 'new-pass-123',
+        repeatPassword: 'other-pass-123',
+      }),
+    ).toThrow('La nueva contraseña y su repetición no coinciden.');
+  });
+
+  it('updates the authenticated user profile with the configured PUT endpoint', async () => {
+    const repository = TestBed.inject(AuthHttpRepository);
+    const http = TestBed.inject(HttpTestingController);
+    const data = {
+      email: 'ana.actualizada@example.com',
+      nombre: 'Ana',
+      apellidos: 'Pérez',
+      telefono: '611111111',
+      departamento: 'Atención',
+      especialidad: '',
+    };
+    const result = firstValueFrom(repository.updateProfile(data));
+
+    const request = http.expectOne('http://localhost:8080/perfil/actualizarperfil');
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual(data);
+    request.flush('Perfil actualizado');
+
+    await expect(result).resolves.toBeUndefined();
     http.verify();
   });
 });

@@ -12,6 +12,21 @@ const apiConfig: ApiConfig = {
   register: { url: '/auth/register', method: 'POST', responseKind: 'json' },
   clients: { url: '/clientes', method: 'GET', responseKind: 'json' },
   clientById: { url: '/vercliente/{id}', method: 'GET', responseKind: 'json' },
+  updateClient: {
+    url: '/cliente/actualizarcliente/{id}',
+    method: 'PUT',
+    responseKind: 'json',
+  },
+  registerClientDevice: {
+    url: '/cliente/registrardispositivo/{idCliente}/dispositivo',
+    method: 'POST',
+    responseKind: 'json',
+  },
+  deleteClientDevice: {
+    url: '/cliente/eliminardispositivo/{idCliente}/dispositivo/{idDispositivo}',
+    method: 'DELETE',
+    responseKind: 'text',
+  },
   clientDevices: { url: '[CLIENT_DEVICES_ENDPOINT]', method: null, responseKind: 'json' },
   employees: { url: '[EMPLOYEES_ENDPOINT]', method: null, responseKind: 'json' },
   updateDevice: { url: '[UPDATE_DEVICE_ENDPOINT]', method: null, responseKind: 'text' },
@@ -150,6 +165,79 @@ describe('ClientesHttpRepository', () => {
     });
 
     await expect(result).resolves.toMatchObject({ id: 7, numeroCliente: 'CL-7', nombre: 'Ana' });
+    httpTesting.verify();
+  });
+
+  it('updates client details without sending a password or client number', async () => {
+    const repository = TestBed.inject(ClientesHttpRepository);
+    const httpTesting = TestBed.inject(HttpTestingController);
+    const data = {
+      nombre: 'Ana',
+      apellidos: 'Pérez',
+      fechaNacimiento: '1990-04-12',
+      telefono: '5551234',
+      telefonoEmpresa: '',
+      direccion: 'Calle Nueva 2',
+      email: 'ana.nueva@example.com',
+      rol: 'CLIENTE',
+    };
+    const result = firstValueFrom(repository.update(7, data));
+
+    const request = httpTesting.expectOne(
+      'http://localhost:8080/cliente/actualizarcliente/7',
+    );
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual(data);
+    request.flush({
+      idCliente: 7,
+      numeroCliente: 'CL-7',
+      ...data,
+      dispositivos: [],
+    });
+
+    await expect(result).resolves.toMatchObject({
+      id: 7,
+      email: 'ana.nueva@example.com',
+      direccion: 'Calle Nueva 2',
+    });
+    httpTesting.verify();
+  });
+
+  it('registers a device for the selected client', async () => {
+    const repository = TestBed.inject(ClientesHttpRepository);
+    const httpTesting = TestBed.inject(HttpTestingController);
+    const device = {
+      tipo: 'Portátil',
+      marca: 'Bitcare',
+      modelo: 'M1',
+      numSerie: 'SN-31',
+      descripcion: 'Equipo asignado al cliente',
+    };
+    const result = firstValueFrom(repository.registerDevice(7, device));
+
+    const request = httpTesting.expectOne(
+      'http://localhost:8080/cliente/registrardispositivo/7/dispositivo',
+    );
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(device);
+    request.flush('Dispositivo registrado');
+
+    await expect(result).resolves.toBeUndefined();
+    httpTesting.verify();
+  });
+
+  it('deletes a device from the selected client', async () => {
+    const repository = TestBed.inject(ClientesHttpRepository);
+    const httpTesting = TestBed.inject(HttpTestingController);
+    const result = firstValueFrom(repository.deleteDevice(7, 31));
+
+    const request = httpTesting.expectOne(
+      'http://localhost:8080/cliente/eliminardispositivo/7/dispositivo/31',
+    );
+    expect(request.request.method).toBe('DELETE');
+    request.flush('Dispositivo eliminado');
+
+    await expect(result).resolves.toBeUndefined();
     httpTesting.verify();
   });
 

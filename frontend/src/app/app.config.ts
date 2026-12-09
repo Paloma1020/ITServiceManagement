@@ -40,6 +40,7 @@ import { SessionService } from './core/auth/services/session.service';
 import { routes } from './app.routes';
 import { authInterceptor } from './infrastructure/http/auth.interceptor';
 import { ChangePasswordUseCase } from './application/use-cases/auth/change-password.use-case';
+import { UpdateProfileUseCase } from './application/use-cases/auth/update-profile.use-case';
 import { CreateClienteUseCase } from './application/use-cases/clientes/create-cliente.use-case';
 import { UpdateClienteUseCase } from './application/use-cases/clientes/update-cliente.use-case';
 import { DeleteClienteUseCase } from './application/use-cases/clientes/delete-cliente.use-case';
@@ -130,6 +131,7 @@ export const appConfig: ApplicationConfig = {
       useFactory: () => new CreateOrdenTrabajoUseCase(inject(OrdenesTrabajoRepository)),
     },
     { provide: ChangePasswordUseCase, useFactory: () => new ChangePasswordUseCase(inject(AuthRepository)) },
+    { provide: UpdateProfileUseCase, useFactory: () => new UpdateProfileUseCase(inject(AuthRepository)) },
     { provide: CreateClienteUseCase, useFactory: () => new CreateClienteUseCase(inject(ClientesRepository)) },
     { provide: UpdateClienteUseCase, useFactory: () => new UpdateClienteUseCase(inject(ClientesRepository)) },
     { provide: DeleteClienteUseCase, useFactory: () => new DeleteClienteUseCase(inject(ClientesRepository)) },

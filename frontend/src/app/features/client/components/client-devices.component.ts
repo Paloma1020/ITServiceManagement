@@ -43,10 +43,6 @@ import { DispositivoDetalle } from '../../../domain/entities/dispositivo-detalle
       } @else if (loading()) {
         <p class="records-state" role="status">Cargando dispositivos…</p>
       } @else {
-        <p class="notice" role="note">
-          El contrato actual de dispositivos no incluye un campo de estado. Se mostrará cuando el
-          backend confirme ese dato.
-        </p>
         <div class="devices-list">
           @for (device of devices(); track device.numeroDispositivo) {
             <article class="device-card">
@@ -56,6 +52,8 @@ import { DispositivoDetalle } from '../../../domain/entities/dispositivo-detalle
                 {{ device.modelo || '' }}
               </p>
               <dl>
+                <dt>Estado</dt>
+                <dd>{{ device.estado }}</dd>
                 <dt>Número de serie</dt>
                 <dd>{{ device.numSerie || '—' }}</dd>
                 <dt>Cliente</dt>

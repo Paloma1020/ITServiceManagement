@@ -1,5 +1,5 @@
 export interface RegistroClienteDto {
-  numeroCliente: string;
+  numeroCliente?: string;
   nombre: string;
   apellidos: string;
   fechaNacimiento: string;
@@ -10,3 +10,5 @@ export interface RegistroClienteDto {
   password: string;
   rol: string;
 }
+
+export type ActualizarClienteDto = Omit<RegistroClienteDto, 'password' | 'numeroCliente'>;

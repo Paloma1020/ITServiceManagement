@@ -3,6 +3,7 @@ import { provideHttpClientTesting, HttpTestingController } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
+import { UserRole } from '../../../src/app/domain/enums/user-role';
 import { ApiConfig, API_CONFIG } from '../../../src/app/infrastructure/http/api.config';
 import { EmpleadosHttpRepository } from '../../../src/app/infrastructure/repositories/empleados-http.repository';
 
@@ -15,6 +16,11 @@ const apiConfig: ApiConfig = {
   clientDevices: { url: '[CLIENT_DEVICES_ENDPOINT]', method: null, responseKind: 'json' },
   employees: { url: '/empleado/listaempleados', method: 'GET', responseKind: 'json' },
   employeeById: { url: '/verempleado/{id}', method: 'GET', responseKind: 'json' },
+  updateEmployee: {
+    url: '/empleado/actualizarempleado/{id}',
+    method: 'PUT',
+    responseKind: 'json',
+  },
   updateDevice: { url: '[UPDATE_DEVICE_ENDPOINT]', method: null, responseKind: 'text' },
   workOrders: { url: '[WORK_ORDERS_ENDPOINT]', method: null, responseKind: 'json' },
   workOrderById: { url: '[WORK_ORDER_BY_ID_ENDPOINT]', method: null, responseKind: 'json' },
@@ -172,6 +178,40 @@ describe('EmpleadosHttpRepository', () => {
     });
 
     await expect(result).resolves.toMatchObject({ id: 12, numeroEmpleado: 'EMP-12' });
+    httpTesting.verify();
+  });
+
+  it('updates employee details without sending a password or employee number', async () => {
+    const repository = TestBed.inject(EmpleadosHttpRepository);
+    const httpTesting = TestBed.inject(HttpTestingController);
+    const data = {
+      email: 'carlos.nuevo@example.com',
+      roles: UserRole.EMPLOYEE,
+      nombre: 'Carlos',
+      apellidos: 'García',
+      telefono: '612345678',
+      especialidad: 'Soporte',
+      departamento: 'Atención',
+    };
+    const result = firstValueFrom(repository.update(12, data));
+
+    const request = httpTesting.expectOne(
+      'http://localhost:8080/empleado/actualizarempleado/12',
+    );
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual(data);
+    request.flush({
+      idEmpleado: 12,
+      numeroEmpleado: 'EMP-12',
+      ...data,
+      operacion: [],
+    });
+
+    await expect(result).resolves.toMatchObject({
+      id: 12,
+      email: 'carlos.nuevo@example.com',
+      nombre: 'Carlos',
+    });
     httpTesting.verify();
   });
 

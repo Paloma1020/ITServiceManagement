@@ -367,8 +367,8 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                       <select id="order-state" [formControl]="estadoControl">
                         <option [value]="Estado.PENDIENTE">Pendiente</option>
                         <option [value]="Estado.EN_PROCESO">En proceso</option>
-                        <option [value]="Estado.FINALIZADA">Finalizada</option>
-                        <option [value]="Estado.CANCELADA">Cancelada</option>
+                        <option [value]="Estado.FINALIZADO">Finalizada</option>
+                        <option [value]="Estado.CANCELADO">Cancelada</option>
                       </select>
                     </div>
                   </div>
@@ -641,8 +641,8 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                       <select id="new-operation-state" formControlName="estado">
                         <option [value]="Estado.PENDIENTE">Pendiente</option>
                         <option [value]="Estado.EN_PROCESO">En proceso</option>
-                        <option [value]="Estado.FINALIZADA">Finalizada</option>
-                        <option [value]="Estado.CANCELADA">Cancelada</option>
+                        <option [value]="Estado.FINALIZADO">Finalizada</option>
+                        <option [value]="Estado.CANCELADO">Cancelada</option>
                       </select>
                     </div>
                     <div class="form-field">
@@ -719,8 +719,8 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                           >
                             <option [value]="Estado.PENDIENTE">Pendiente</option>
                             <option [value]="Estado.EN_PROCESO">En proceso</option>
-                            <option [value]="Estado.FINALIZADA">Finalizada</option>
-                            <option [value]="Estado.CANCELADA">Cancelada</option>
+                            <option [value]="Estado.FINALIZADO">Finalizada</option>
+                            <option [value]="Estado.CANCELADO">Cancelada</option>
                           </select>
                         </div>
                         <div class="form-field">
@@ -1500,8 +1500,8 @@ export class DetalleOrdenPage implements OnInit {
     const nextState = operations.some((operation) => operation.estado === Estado.EN_PROCESO)
       ? Estado.EN_PROCESO
       : operations.length > 0 &&
-          operations.every((operation) => operation.estado === Estado.FINALIZADA)
-        ? Estado.FINALIZADA
+          operations.every((operation) => operation.estado === Estado.FINALIZADO)
+        ? Estado.FINALIZADO
         : null;
 
     if (nextState === null || nextState === order.estado) {

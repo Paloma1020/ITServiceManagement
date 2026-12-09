@@ -164,12 +164,12 @@ describe('OperacionesHttpRepository', () => {
     const repository = TestBed.inject(OperacionesHttpRepository);
     const http = TestBed.inject(HttpTestingController);
     const result = firstValueFrom(
-      repository.updateState(19, { estado: Estado.FINALIZADA }),
+      repository.updateState(19, { estado: Estado.FINALIZADO }),
     );
 
     const request = http.expectOne('http://localhost:8080/operacion/19/estado');
     expect(request.request.method).toBe('PATCH');
-    expect(request.request.body).toEqual({ estado: Estado.FINALIZADA });
+    expect(request.request.body).toEqual({ estado: Estado.FINALIZADO });
     request.flush('');
 
     await expect(result).resolves.toBeUndefined();

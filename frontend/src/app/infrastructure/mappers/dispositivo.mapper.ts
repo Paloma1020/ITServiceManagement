@@ -1,4 +1,5 @@
 import { DispositivoDetalle } from '../../domain/entities/dispositivo-detalle';
+import { Estado } from '../../domain/enums/estado';
 import { DispositivoDetalleDto } from '../dto/dispositivo-detalle.dto';
 
 export function mapDispositivosDetalle(response: unknown): DispositivoDetalle[] {

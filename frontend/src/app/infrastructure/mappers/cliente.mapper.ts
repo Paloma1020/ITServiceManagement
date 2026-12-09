@@ -38,9 +38,7 @@ function mapClienteDto(dto: DetalleClienteDto): Cliente {
     ...(dto.telefono != null ? { telefono: dto.telefono } : {}),
     ...(dto.telefonoEmpresa != null ? { telefonoEmpresa: dto.telefonoEmpresa } : {}),
     ...(dto.direccion != null ? { direccion: dto.direccion } : {}),
-    ...(dto.dispositivos != null
-      ? { dispositivos: dto.dispositivos.map(mapDispositivo) }
-      : {}),
+    ...(dto.dispositivos != null ? { dispositivos: dto.dispositivos.map(mapDispositivo) } : {}),
   };
 }
 
@@ -54,9 +52,7 @@ function isClienteDto(value: unknown): value is DetalleClienteDto {
         Number.isSafeInteger(item['idCliente']) &&
         item['idCliente'] > 0)) &&
     (item['id'] == null ||
-      (typeof item['id'] === 'number' &&
-        Number.isSafeInteger(item['id']) &&
-        item['id'] > 0)) &&
+      (typeof item['id'] === 'number' && Number.isSafeInteger(item['id']) && item['id'] > 0)) &&
     typeof item['numeroCliente'] === 'string' &&
     typeof item['nombre'] === 'string' &&
     typeof item['apellidos'] === 'string' &&
@@ -80,9 +76,7 @@ function isDispositivoDto(value: unknown): value is DispositivoDto {
         Number.isSafeInteger(item['idDispositivo']) &&
         item['idDispositivo'] > 0)) &&
     (item['id'] == null ||
-      (typeof item['id'] === 'number' &&
-        Number.isSafeInteger(item['id']) &&
-        item['id'] > 0)) &&
+      (typeof item['id'] === 'number' && Number.isSafeInteger(item['id']) && item['id'] > 0)) &&
     typeof item['numeroDispositivo'] === 'string' &&
     typeof item['tipo'] === 'string' &&
     typeof item['fechaRegistro'] === 'string' &&
@@ -99,7 +93,11 @@ function mapDispositivo(dto: DispositivoDto): Dispositivo {
   }
 
   return {
-    ...(dto.idDispositivo != null ? { id: dto.idDispositivo } : dto.id != null ? { id: dto.id } : {}),
+    ...(dto.idDispositivo != null
+      ? { id: dto.idDispositivo }
+      : dto.id != null
+        ? { id: dto.id }
+        : {}),
     numeroDispositivo: dto.numeroDispositivo,
     tipo: dto.tipo,
     fechaRegistro: dto.fechaRegistro,
@@ -121,8 +119,6 @@ function isLocalDate(value: string): boolean {
   date.setUTCHours(0, 0, 0, 0);
   date.setUTCFullYear(year, month - 1, day);
   return (
-    date.getUTCFullYear() === year &&
-    date.getUTCMonth() === month - 1 &&
-    date.getUTCDate() === day
+    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
   );
 }

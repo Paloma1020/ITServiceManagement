@@ -4,7 +4,7 @@ import type { AuthRepository } from '../../../domain/repositories/auth.repositor
 
 export class ChangePasswordUseCase {
   constructor(private readonly repository: AuthRepository) {}
-  execute(id: number, data: CambiarPassword): Observable<void> {
-    return this.repository.changePassword(id, data);
+  execute(data: CambiarPassword): Observable<void> {
+    return this.repository.changePassword(data);
   }
 }

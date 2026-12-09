@@ -1,6 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { DeleteClienteUseCase } from '../../../application/use-cases/clientes/delete-cliente.use-case';
 import { ListClientesUseCase } from '../../../application/use-cases/clientes/list-clientes.use-case';
 import { Cliente } from '../../../domain/entities/cliente';
 import { UserRole } from '../../../domain/enums/user-role';
@@ -11,10 +12,6 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
 @Component({
   standalone: true,
   imports: [RouterLink, WorkspaceLayoutComponent],
-  styles: [
-    `
-    `,
-  ],
   template: `
     <app-workspace-layout>
         <main class="dashboard-content">
@@ -56,16 +53,31 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                   />
                 </label>
                 <div class="records-toolbar-actions">
+                  <a class="button button-primary" routerLink="/clientes/crear">Añadir cliente</a>
                   <button
                     class="button records-delete-button"
                     type="button"
-                    [disabled]="selectedClients().size === 0"
-                    (click)="notifyDeleteUnavailable()"
+                    [disabled]="selectedClients().size === 0 || deletingClients()"
+                    (click)="requestDeleteSelected()"
                   >
-                    Eliminar ({{ selectedClients().size }})
+                    {{ deletingClients() ? 'Eliminando...' : 'Eliminar (' + selectedClients().size + ')' }}
                   </button>
                 </div>
               </div>
+              @if (confirmingDelete()) {
+                <div class="records-selection-notice" role="group" aria-label="Confirmar eliminación">
+                  <span>
+                    Vas a eliminar {{ clientsToDelete.length === 1 ? 'el cliente' : 'los clientes' }}:
+                    {{ clientsToDelete.join(', ') }}. Esta acción no se puede deshacer. ¿Quieres confirmar?
+                  </span>
+                  <button class="button" type="button" (click)="cancelDeleteSelected()" [disabled]="deletingClients()">
+                    Cancelar
+                  </button>
+                  <button class="button records-delete-button" type="button" (click)="deleteSelectedClients()" [disabled]="deletingClients()">
+                    {{ deletingClients() ? 'Eliminando...' : 'Confirmar eliminación' }}
+                  </button>
+                </div>
+              }
               @if (deleteNotice()) {
                 <p class="records-selection-notice" role="status">{{ deleteNotice() }}</p>
               }
@@ -88,6 +100,7 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                             class="record-select"
                             type="checkbox"
                             [checked]="selectedClients().has(client.numeroCliente)"
+                            [disabled]="deletingClients()"
                             [attr.aria-label]="'Seleccionar cliente ' + client.numeroCliente"
                             (change)="toggleClientSelection(client.numeroCliente)"
                           />
@@ -130,11 +143,14 @@ export class ClientesPage implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly session = inject(SessionService);
   private readonly listClientes = inject(ListClientesUseCase);
+  private readonly deleteCliente = inject(DeleteClienteUseCase);
 
   readonly profile = this.session.profile;
   readonly clients = signal<Cliente[]>([]);
   readonly selectedClients = signal<Set<string>>(new Set());
   readonly searchQuery = signal('');
+  readonly deletingClients = signal(false);
+  readonly confirmingDelete = signal(false);
   readonly loading = signal(false);
   readonly logoutLoading = signal(false);
   readonly error = signal('');
@@ -183,14 +199,94 @@ export class ClientesPage implements OnInit {
 
   toggleClientSelection(numeroCliente: string): void {
     this.deleteNotice.set('');
+    this.confirmingDelete.set(false);
     const selected = new Set(this.selectedClients());
     if (selected.has(numeroCliente)) selected.delete(numeroCliente);
     else selected.add(numeroCliente);
     this.selectedClients.set(selected);
   }
 
-  notifyDeleteUnavailable(): void {
-    this.deleteNotice.set('La eliminación requiere configurar el endpoint DELETE del backend.');
+  get clientsToDelete(): string[] {
+    return this.clients()
+      .filter((client) => this.selectedClients().has(client.numeroCliente))
+      .map((client) => `${client.nombre} ${client.apellidos} (${client.numeroCliente})`);
+  }
+
+  requestDeleteSelected(): void {
+    if (this.selectedClients().size === 0 || this.deletingClients()) return;
+    const selected = this.clients().filter((client) =>
+      this.selectedClients().has(client.numeroCliente),
+    );
+    if (selected.some((client) => this.detailClientId(client) === null)) {
+      this.deleteNotice.set(
+        'No se pueden eliminar todos los clientes seleccionados: falta el ID numérico de alguno.',
+      );
+      return;
+    }
+    this.deleteNotice.set('');
+    this.confirmingDelete.set(true);
+  }
+
+  cancelDeleteSelected(): void {
+    if (this.deletingClients()) return;
+    this.confirmingDelete.set(false);
+  }
+
+  async deleteSelectedClients(): Promise<void> {
+    if (!this.confirmingDelete() || this.deletingClients()) return;
+    const selected = this.clients()
+      .filter((client) => this.selectedClients().has(client.numeroCliente))
+      .map((client) => ({ client, id: this.detailClientId(client) }));
+    if (
+      selected.length === 0 ||
+      selected.some((item) => item.id === null)
+    ) {
+      this.confirmingDelete.set(false);
+      this.deleteNotice.set('No se pudieron eliminar los clientes: falta un ID numérico válido.');
+      return;
+    }
+
+    const validSelection = selected.filter(
+      (item): item is { client: Cliente; id: number } => item.id !== null,
+    );
+    this.deletingClients.set(true);
+    this.deleteNotice.set('');
+    try {
+      const results = await Promise.allSettled(
+        validSelection.map((item) => firstValueFrom(this.deleteCliente.execute(item.id))),
+      );
+      const deletedNumbers = new Set(
+        validSelection
+          .filter((_, index) => results[index]?.status === 'fulfilled')
+          .map((item) => item.client.numeroCliente),
+      );
+      const failedResult = results.find((result) => result.status === 'rejected');
+      this.clients.update((clients) =>
+        clients.filter((client) => !deletedNumbers.has(client.numeroCliente)),
+      );
+      this.selectedClients.update(
+        (selectedClients) =>
+          new Set([...selectedClients].filter((numero) => !deletedNumbers.has(numero))),
+      );
+      this.confirmingDelete.set(false);
+
+      if (failedResult?.status === 'rejected') {
+        const message =
+          failedResult.reason instanceof Error ? failedResult.reason.message : 'Error del servidor.';
+        this.deleteNotice.set(
+          `${deletedNumbers.size} cliente(s) eliminado(s); ${results.length - deletedNumbers.size} no se pudieron eliminar. ${message}`,
+        );
+      } else {
+        this.deleteNotice.set(`${deletedNumbers.size} cliente(s) eliminado(s) correctamente.`);
+      }
+    } catch (error: unknown) {
+      this.confirmingDelete.set(false);
+      this.deleteNotice.set(
+        error instanceof Error ? error.message : 'No se pudieron eliminar los clientes.',
+      );
+    } finally {
+      this.deletingClients.set(false);
+    }
   }
 
   async loadClients(): Promise<void> {

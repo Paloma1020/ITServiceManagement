@@ -5,8 +5,8 @@ import { Empleado } from '../../domain/entities/empleado';
 import { EmpleadosRepository } from '../../domain/repositories/empleados.repository';
 import { ApiConfig, API_CONFIG, endpointUrl, isEndpointConfigured } from '../http/api.config';
 import { mapEmpleado, mapEmpleados } from '../mappers/empleado.mapper';
-import { RegistroEmpleado } from '../../domain/models/registro-empleado.model';
-import { RegistroEmpleadoDto } from '../dto/registro-empleado.dto';
+import { ActualizarEmpleado, RegistroEmpleado } from '../../domain/models/registro-empleado.model';
+import { ActualizarEmpleadoDto, RegistroEmpleadoDto } from '../dto/registro-empleado.dto';
 
 @Injectable({ providedIn: 'root' })
 export class EmpleadosHttpRepository extends EmpleadosRepository {
@@ -73,14 +73,14 @@ export class EmpleadosHttpRepository extends EmpleadosRepository {
       .pipe(map(mapEmpleado));
   }
 
-  override update(id: number, data: RegistroEmpleado): Observable<Empleado> {
+  override update(id: number, data: ActualizarEmpleado): Observable<Empleado> {
     if (!Number.isSafeInteger(id) || id <= 0) throw new Error('El identificador del empleado debe ser un entero positivo.');
     const endpoint = this.config.updateEmployee;
     if (!isEndpointConfigured(this.config.baseUrl, endpoint) || endpoint.method !== 'PUT' || !endpoint.url.includes('{id}')) {
       throw new Error('Configura el endpoint PUT de actualización de empleados.');
     }
     const url = endpointUrl(this.config.baseUrl, { ...endpoint, url: endpoint.url.replace('{id}', encodeURIComponent(String(id))) });
-    const body: RegistroEmpleadoDto = { ...data, roles: data.roles };
+    const body: ActualizarEmpleadoDto = { ...data, roles: data.roles };
     return this.http.request<unknown>(endpoint.method, url, { body }).pipe(map(mapEmpleado));
   }
 

@@ -9,6 +9,8 @@ import { PerfilDto } from '../dto/perfil.dto';
 import { mapPerfil, mapRole } from '../mappers/perfil.mapper';
 import { CambiarPassword } from '../../domain/models/cambiar-password.model';
 import { CambiarPasswordDto } from '../dto/cambiar-password.dto';
+import { ActualizarPerfil } from '../../domain/models/actualizar-perfil.model';
+import { ActualizarPerfilDto } from '../dto/actualizar-perfil.dto';
 
 export type LoginResponseMapper = (response: unknown) => LoginResult;
 export type LoginRequestMapper = (credentials: LoginCredentials) => unknown;
@@ -143,35 +145,66 @@ export class AuthHttpRepository extends AuthRepository {
       .pipe(map((profile) => mapPerfil(profile)));
   }
 
-  override changePassword(id: number, data: CambiarPassword): Observable<void> {
-    if (!Number.isSafeInteger(id) || id <= 0) {
-      throw new Error('El identificador del usuario debe ser un entero positivo.');
+  override changePassword(data: CambiarPassword): Observable<void> {
+    if (
+      !data.currentPassword?.trim() ||
+      !data.newPassword?.trim() ||
+      !data.repeatPassword?.trim()
+    ) {
+      throw new Error('Las contraseñas actual, nueva y repetida son obligatorias.');
     }
-    if (!data.currentPassword?.trim() || !data.newPassword?.trim()) {
-      throw new Error('Las contraseñas actual y nueva son obligatorias.');
+    if (
+      data.currentPassword.length < 6 ||
+      data.newPassword.length < 6 ||
+      data.repeatPassword.length < 6
+    ) {
+      throw new Error('Las contraseñas deben tener mínimo 6 caracteres.');
     }
-    if (data.newPassword.trim().length < 6) {
-      throw new Error('La nueva contraseña debe tener mínimo 6 caracteres.');
+    if (data.newPassword !== data.repeatPassword) {
+      throw new Error('La nueva contraseña y su repetición no coinciden.');
     }
-
     const endpoint = this.config.changePassword;
     if (!isEndpointConfigured(this.config.baseUrl, endpoint)) {
       throw new Error('Configura el endpoint para cambiar la contraseña.');
     }
-    if (endpoint.method !== 'PUT' || !endpoint.url.includes('{id}')) {
-      throw new Error('El cambio de contraseña debe usar PUT y el marcador {id}.');
+    if (endpoint.method !== 'PUT' || endpoint.url.includes('{id}')) {
+      throw new Error('El cambio de contraseña debe usar PUT y no requerir un ID.');
     }
 
-    const url = endpointUrl(this.config.baseUrl, {
-      ...endpoint,
-      url: endpoint.url.replace('{id}', encodeURIComponent(String(id))),
-    });
+    const url = endpointUrl(this.config.baseUrl, endpoint);
     const body: CambiarPasswordDto = {
       currentPassword: data.currentPassword,
       newPassword: data.newPassword,
+      repeatPassword: data.repeatPassword,
     };
 
-    return this.http.request(endpoint.method, url, { body, responseType: 'text' })
+    return this.http
+      .request(endpoint.method, url, { body, responseType: 'text' })
+      .pipe(map(() => undefined));
+  }
+
+  override updateProfile(data: ActualizarPerfil): Observable<void> {
+    const endpoint = this.config.updateProfile;
+    if (!endpoint || !isEndpointConfigured(this.config.baseUrl, endpoint)) {
+      throw new Error('Configura el endpoint para actualizar el perfil.');
+    }
+    if (endpoint.method !== 'PUT' || endpoint.responseKind !== 'text') {
+      throw new Error('La actualización del perfil debe usar PUT y respuesta de texto.');
+    }
+
+    const body: ActualizarPerfilDto = {
+      email: data.email,
+      nombre: data.nombre,
+      apellidos: data.apellidos,
+      telefono: data.telefono,
+      departamento: data.departamento,
+      especialidad: data.especialidad,
+    };
+    return this.http
+      .request(endpoint.method, endpointUrl(this.config.baseUrl, endpoint), {
+        body,
+        responseType: 'text',
+      })
       .pipe(map(() => undefined));
   }
 }

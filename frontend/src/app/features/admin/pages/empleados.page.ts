@@ -1,16 +1,20 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { DeleteEmpleadoUseCase } from '../../../application/use-cases/empleados/delete-empleado.use-case';
+import { UpdateEmpleadoUseCase } from '../../../application/use-cases/empleados/update-empleado.use-case';
 import { ListEmpleadosUseCase } from '../../../application/use-cases/empleados/list-empleados.use-case';
 import { GetEmpleadoUseCase } from '../../../application/use-cases/empleados/get-empleado.use-case';
 import { Empleado } from '../../../domain/entities/empleado';
+import { ActualizarEmpleado } from '../../../domain/models/registro-empleado.model';
 import { AuthService } from '../../../core/auth/services/auth.service';
 import { SessionService } from '../../../core/auth/services/session.service';
 import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-layout/workspace-layout.component';
 
 @Component({
   standalone: true,
-  imports: [RouterLink, WorkspaceLayoutComponent],
+  imports: [ReactiveFormsModule, RouterLink, WorkspaceLayoutComponent],
   styles: [
     `
       .record-detail {
@@ -29,6 +33,22 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
 
       .record-detail-section h2 {
         margin: 0 0 1rem;
+      }
+
+      .record-detail-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1.25rem;
+      }
+
+      .record-edit-field {
+        width: min(100%, 24rem);
+        min-height: 2.5rem;
+        padding: 0.5rem 0.65rem;
+        border: 1px solid var(--color-border, #e5e7eb);
+        border-radius: 0.5rem;
+        font: inherit;
       }
 
       .record-detail-section dl {
@@ -108,17 +128,118 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                   <dl>
                     <dt>Número de empleado</dt>
                     <dd>{{ employee.numeroEmpleado }}</dd>
+                    <dt>Nombre</dt>
+                    <dd>
+                      @if (editingEmployee()) {
+                        <input
+                          class="record-edit-field"
+                          aria-label="Nombre"
+                          [formControl]="employeeForm.controls.nombre"
+                        />
+                      } @else {
+                        {{ employee.nombre }}
+                      }
+                    </dd>
+                    <dt>Apellidos</dt>
+                    <dd>
+                      @if (editingEmployee()) {
+                        <input
+                          class="record-edit-field"
+                          aria-label="Apellidos"
+                          [formControl]="employeeForm.controls.apellidos"
+                        />
+                      } @else {
+                        {{ employee.apellidos }}
+                      }
+                    </dd>
                     <dt>Email</dt>
-                    <dd>{{ employee.email }}</dd>
+                    <dd>
+                      @if (editingEmployee()) {
+                        <input
+                          class="record-edit-field"
+                          type="email"
+                          aria-label="Email"
+                          [formControl]="employeeForm.controls.email"
+                        />
+                      } @else {
+                        {{ employee.email }}
+                      }
+                    </dd>
                     <dt>Teléfono</dt>
-                    <dd>{{ employee.telefono || '—' }}</dd>
+                    <dd>
+                      @if (editingEmployee()) {
+                        <input
+                          class="record-edit-field"
+                          type="tel"
+                          aria-label="Teléfono"
+                          [formControl]="employeeForm.controls.telefono"
+                        />
+                      } @else {
+                        {{ employee.telefono || '—' }}
+                      }
+                    </dd>
                     <dt>Especialidad</dt>
-                    <dd>{{ employee.especialidad || '—' }}</dd>
+                    <dd>
+                      @if (editingEmployee()) {
+                        <input
+                          class="record-edit-field"
+                          aria-label="Especialidad"
+                          [formControl]="employeeForm.controls.especialidad"
+                        />
+                      } @else {
+                        {{ employee.especialidad || '—' }}
+                      }
+                    </dd>
                     <dt>Departamento</dt>
-                    <dd>{{ employee.departamento || '—' }}</dd>
+                    <dd>
+                      @if (editingEmployee()) {
+                        <input
+                          class="record-edit-field"
+                          aria-label="Departamento"
+                          [formControl]="employeeForm.controls.departamento"
+                        />
+                      } @else {
+                        {{ employee.departamento || '—' }}
+                      }
+                    </dd>
                     <dt>Rol</dt>
                     <dd>{{ employee.roles }}</dd>
                   </dl>
+                  @if (updateError()) {
+                    <p class="notice notice-error" role="alert">{{ updateError() }}</p>
+                  }
+                  @if (updateSuccess()) {
+                    <p class="notice notice-success" role="status">{{ updateSuccess() }}</p>
+                  }
+                  <div class="record-detail-actions">
+                    @if (!editingEmployee()) {
+                      <button
+                        class="button button-primary"
+                        type="button"
+                        (click)="editEmployee(employee)"
+                        [disabled]="savingEmployee()"
+                      >
+                        Editar empleado
+                      </button>
+                    } @else {
+                      <button
+                        class="button"
+                        type="button"
+                        (click)="cancelEmployeeEdit(employee)"
+                        [disabled]="savingEmployee()"
+                      >
+                        Cancelar
+                      </button>
+                      <button
+                        class="button button-primary"
+                        type="button"
+                        (click)="saveEmployee(employee)"
+                        [disabled]="savingEmployee()"
+                      >
+                        {{ savingEmployee() ? 'Guardando...' : 'Guardar' }}
+                      </button>
+                    }
+                  </div>
                 </section>
                 <section class="record-detail-section" aria-labelledby="employee-operations-title">
                   <h2 id="employee-operations-title">
@@ -176,16 +297,31 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                   />
                 </label>
                 <div class="records-toolbar-actions">
+                  <a class="button button-primary" routerLink="/empleados/crear">Añadir empleado</a>
                   <button
                     class="button records-delete-button"
                     type="button"
-                    [disabled]="selectedEmployees().size === 0"
-                    (click)="notifyDeleteUnavailable()"
+                    [disabled]="selectedEmployees().size === 0 || deletingEmployees()"
+                    (click)="requestDeleteSelected()"
                   >
-                    Eliminar ({{ selectedEmployees().size }})
+                    {{ deletingEmployees() ? 'Eliminando...' : 'Eliminar (' + selectedEmployees().size + ')' }}
                   </button>
                 </div>
               </div>
+              @if (confirmingDelete()) {
+                <div class="records-selection-notice" role="group" aria-label="Confirmar eliminación">
+                  <span>
+                    Vas a eliminar {{ employeesToDelete().length === 1 ? 'el empleado' : 'los empleados' }}:
+                    {{ employeesToDelete().join(', ') }}. Esta acción no se puede deshacer. ¿Quieres confirmar?
+                  </span>
+                  <button class="button" type="button" (click)="cancelDeleteSelected()" [disabled]="deletingEmployees()">
+                    Cancelar
+                  </button>
+                  <button class="button records-delete-button" type="button" (click)="deleteSelectedEmployees()" [disabled]="deletingEmployees()">
+                    {{ deletingEmployees() ? 'Eliminando...' : 'Confirmar eliminación' }}
+                  </button>
+                </div>
+              }
               @if (deleteNotice()) {
                 <p class="records-selection-notice" role="status">{{ deleteNotice() }}</p>
               }
@@ -208,6 +344,7 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                             class="record-select"
                             type="checkbox"
                             [checked]="selectedEmployees().has(employee.numeroEmpleado)"
+                            [disabled]="deletingEmployees()"
                             [attr.aria-label]="'Seleccionar empleado ' + employee.numeroEmpleado"
                             (change)="toggleEmployeeSelection(employee.numeroEmpleado, $event)"
                           />
@@ -252,16 +389,33 @@ export class EmpleadosPage implements OnInit {
   private readonly session = inject(SessionService);
   private readonly listEmpleados = inject(ListEmpleadosUseCase);
   private readonly getEmpleado = inject(GetEmpleadoUseCase);
+  private readonly deleteEmpleado = inject(DeleteEmpleadoUseCase);
+  private readonly updateEmpleado = inject(UpdateEmpleadoUseCase);
+  private readonly builder = inject(FormBuilder).nonNullable;
 
   readonly profile = this.session.profile;
   readonly employees = signal<Empleado[]>([]);
   readonly employeeDetail = signal<Empleado | null>(null);
   readonly selectedEmployees = signal<Set<string>>(new Set());
   readonly searchQuery = signal('');
+  readonly deletingEmployees = signal(false);
+  readonly confirmingDelete = signal(false);
   readonly loading = signal(false);
   readonly logoutLoading = signal(false);
   readonly error = signal('');
   readonly deleteNotice = signal('');
+  readonly editingEmployee = signal(false);
+  readonly savingEmployee = signal(false);
+  readonly updateError = signal('');
+  readonly updateSuccess = signal('');
+  readonly employeeForm = this.builder.group({
+    nombre: ['', Validators.required],
+    apellidos: ['', Validators.required],
+    email: ['', [Validators.required, Validators.email]],
+    telefono: [''],
+    especialidad: [''],
+    departamento: [''],
+  });
   get idParam(): string | null {
     return this.route.snapshot.paramMap.get('id');
   }
@@ -271,6 +425,80 @@ export class EmpleadosPage implements OnInit {
     if (!id || !/^[1-9]\d*$/.test(id)) return null;
     const parsedId = Number(id);
     return Number.isSafeInteger(parsedId) ? parsedId : null;
+  }
+
+  editEmployee(employee: Empleado): void {
+    if (this.employeeId === null) {
+      this.updateError.set('No se puede actualizar el empleado porque falta un ID numérico válido.');
+      return;
+    }
+
+    this.employeeForm.reset({
+      nombre: employee.nombre,
+      apellidos: employee.apellidos,
+      email: employee.email,
+      telefono: employee.telefono ?? '',
+      especialidad: employee.especialidad ?? '',
+      departamento: employee.departamento ?? '',
+    });
+    this.updateError.set('');
+    this.updateSuccess.set('');
+    this.editingEmployee.set(true);
+  }
+
+  cancelEmployeeEdit(employee: Empleado): void {
+    this.employeeForm.reset({
+      nombre: employee.nombre,
+      apellidos: employee.apellidos,
+      email: employee.email,
+      telefono: employee.telefono ?? '',
+      especialidad: employee.especialidad ?? '',
+      departamento: employee.departamento ?? '',
+    });
+    this.editingEmployee.set(false);
+    this.updateError.set('');
+    this.updateSuccess.set('');
+  }
+
+  async saveEmployee(employee: Empleado): Promise<void> {
+    const id = this.employeeId;
+    if (id === null) {
+      this.updateError.set('No se puede actualizar el empleado porque falta un ID numérico válido.');
+      return;
+    }
+    if (this.employeeForm.invalid) {
+      this.employeeForm.markAllAsTouched();
+      this.updateError.set('Revisa el nombre, los apellidos y el correo electrónico.');
+      return;
+    }
+
+    const values = this.employeeForm.getRawValue();
+    const data: ActualizarEmpleado = {
+      ...values,
+      roles: employee.roles,
+    };
+    this.savingEmployee.set(true);
+    this.updateError.set('');
+    this.updateSuccess.set('');
+    try {
+      const response = await firstValueFrom(this.updateEmpleado.execute(id, data));
+      const updatedEmployee: Empleado = {
+        ...employee,
+        ...data,
+        ...response,
+        id: response.id ?? employee.id ?? id,
+        operacion: employee.operacion,
+      };
+      this.employeeDetail.set(updatedEmployee);
+      this.editingEmployee.set(false);
+      this.updateSuccess.set('Empleado actualizado correctamente.');
+    } catch (error: unknown) {
+      this.updateError.set(
+        error instanceof Error ? error.message : 'No se pudo actualizar el empleado.',
+      );
+    } finally {
+      this.savingEmployee.set(false);
+    }
   }
 
   ngOnInit(): void {
@@ -302,14 +530,107 @@ export class EmpleadosPage implements OnInit {
     if (!(target instanceof HTMLInputElement)) return;
 
     this.deleteNotice.set('');
+    this.confirmingDelete.set(false);
     const selected = new Set(this.selectedEmployees());
     if (target.checked) selected.add(numeroEmpleado);
     else selected.delete(numeroEmpleado);
     this.selectedEmployees.set(selected);
   }
 
-  notifyDeleteUnavailable(): void {
-    this.deleteNotice.set('La eliminación requiere configurar el endpoint DELETE del backend.');
+  employeesToDelete(): string[] {
+    return this.employees()
+      .filter((employee) => this.selectedEmployees().has(employee.numeroEmpleado))
+      .map((employee) => `${employee.nombre} ${employee.apellidos} (${employee.numeroEmpleado})`);
+  }
+
+  requestDeleteSelected(): void {
+    if (this.selectedEmployees().size === 0 || this.deletingEmployees()) return;
+    const selected = this.employees().filter((employee) =>
+      this.selectedEmployees().has(employee.numeroEmpleado),
+    );
+    if (
+      selected.some(
+        (employee) =>
+          employee.id === undefined ||
+          !Number.isSafeInteger(employee.id) ||
+          employee.id <= 0,
+      )
+    ) {
+      this.deleteNotice.set(
+        'No se pueden eliminar todos los empleados seleccionados: falta el ID numérico de alguno.',
+      );
+      return;
+    }
+    this.deleteNotice.set('');
+    this.confirmingDelete.set(true);
+  }
+
+  cancelDeleteSelected(): void {
+    if (this.deletingEmployees()) return;
+    this.confirmingDelete.set(false);
+  }
+
+  async deleteSelectedEmployees(): Promise<void> {
+    if (!this.confirmingDelete() || this.deletingEmployees()) return;
+    const selected = this.employees()
+      .filter((employee) => this.selectedEmployees().has(employee.numeroEmpleado))
+      .map((employee) => ({ employee, id: employee.id }));
+    if (
+      selected.length === 0 ||
+      selected.some(
+        (item) =>
+          item.id === undefined ||
+          !Number.isSafeInteger(item.id) ||
+          item.id <= 0,
+      )
+    ) {
+      this.confirmingDelete.set(false);
+      this.deleteNotice.set('No se pudieron eliminar los empleados: falta un ID numérico válido.');
+      return;
+    }
+
+    const validSelection = selected.filter(
+      (item): item is { employee: Empleado; id: number } =>
+        item.id !== undefined && Number.isSafeInteger(item.id) && item.id > 0,
+    );
+    this.deletingEmployees.set(true);
+    this.deleteNotice.set('');
+    try {
+      const results = await Promise.allSettled(
+        validSelection.map((item) => firstValueFrom(this.deleteEmpleado.execute(item.id))),
+      );
+      const deletedNumbers = new Set(
+        validSelection
+          .filter((_, index) => results[index]?.status === 'fulfilled')
+          .map((item) => item.employee.numeroEmpleado),
+      );
+      const failedResult = results.find((result) => result.status === 'rejected');
+      this.employees.update((employees) =>
+        employees.filter((employee) => !deletedNumbers.has(employee.numeroEmpleado)),
+      );
+      this.selectedEmployees.update(
+        (selectedEmployees) =>
+          new Set([...selectedEmployees].filter((numero) => !deletedNumbers.has(numero))),
+      );
+      this.confirmingDelete.set(false);
+
+      if (failedResult?.status === 'rejected') {
+        const message =
+          failedResult.reason instanceof Error ? failedResult.reason.message : 'Error del servidor.';
+        this.deleteNotice.set(
+          `${deletedNumbers.size} empleado(s) eliminado(s); ${results.length - deletedNumbers.size} no se pudieron eliminar. ${message}`,
+        );
+      } else {
+        this.deleteNotice.set(`${deletedNumbers.size} empleado(s) eliminado(s) correctamente.`);
+      }
+    } catch (error: unknown) {
+      this.confirmingDelete.set(false);
+      this.deleteNotice.set(
+        error instanceof Error ? error.message : 'No se pudieron eliminar los empleados.',
+      );
+    } finally {
+      this.deletingEmployees.set(false);
+    }
   }
 
   async loadEmployees(): Promise<void> {

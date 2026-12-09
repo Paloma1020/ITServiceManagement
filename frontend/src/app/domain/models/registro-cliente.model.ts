@@ -1,5 +1,5 @@
 export interface RegistroCliente {
-  numeroCliente: string;
+  numeroCliente?: string;
   nombre: string;
   apellidos: string;
   fechaNacimiento: string;
@@ -10,3 +10,15 @@ export interface RegistroCliente {
   password: string;
   rol: string;
 }
+
+export type ActualizarCliente = Pick<
+  RegistroCliente,
+  | 'nombre'
+  | 'apellidos'
+  | 'fechaNacimiento'
+  | 'telefono'
+  | 'telefonoEmpresa'
+  | 'direccion'
+  | 'email'
+  | 'rol'
+>;

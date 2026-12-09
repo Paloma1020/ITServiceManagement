@@ -92,6 +92,15 @@ export const routes: Routes = [
     data: { roles: [UserRole.ADMIN, UserRole.EMPLOYEE] },
   },
   {
+    path: 'clientes/crear',
+    loadComponent: () =>
+      import('./features/clientes/pages/crear-cliente.page').then(
+        (page) => page.CrearClientePage,
+      ),
+    canActivate: [authGuard, roleGuard],
+    data: { roles: [UserRole.ADMIN, UserRole.EMPLOYEE] },
+  },
+  {
     path: 'clientes/listaclientes/:id',
     loadComponent: () =>
       import('./features/clientes/pages/detalle-cliente.page').then(
@@ -106,6 +115,15 @@ export const routes: Routes = [
       import('./features/clientes/pages/clientes.page').then((page) => page.ClientesPage),
     canActivate: [authGuard, roleGuard],
     data: { roles: [UserRole.ADMIN, UserRole.EMPLOYEE] },
+  },
+  {
+    path: 'empleados/crear',
+    loadComponent: () =>
+      import('./features/admin/pages/crear-empleado.page').then(
+        (page) => page.CrearEmpleadoPage,
+      ),
+    canActivate: [authGuard, roleGuard],
+    data: { role: UserRole.ADMIN },
   },
   {
     path: 'empleados/listaempleados/:id',

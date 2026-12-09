@@ -432,8 +432,10 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                     <select id="order-state" formControlName="estado">
                       <option [value]="Estado.PENDIENTE">Pendiente</option>
                       <option [value]="Estado.EN_PROCESO">En proceso</option>
-                      <option [value]="Estado.FINALIZADA">Finalizada</option>
-                      <option [value]="Estado.CANCELADA">Cancelada</option>
+                      <option [value]="Estado.FINALIZADO">Finalizado</option>
+                      <option [value]="Estado.REPARADO">Reparado</option>
+                      <option [value]="Estado.ENTREGADO">Entregado</option>
+                      <option [value]="Estado.CANCELADO">Cancelado</option>
                     </select>
                   </div>
                   <div class="form-field form-field-wide">
@@ -670,6 +672,7 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                               : 'Sin número de serie'
                           }}
                         </span>
+                        <span>Estado: {{ device.estado }}</span>
                       </button>
                     }
                   </div>
@@ -682,7 +685,8 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                   @if (selectedDevice()) {
                     <p class="inline-note" role="status">
                       Seleccionado: {{ selectedDevice()?.tipo }} ·
-                      {{ selectedDevice()?.numeroDispositivo }}
+                      {{ selectedDevice()?.numeroDispositivo }} ·
+                      Estado: {{ selectedDevice()?.estado }}
                     </p>
                   }
                   <button
