@@ -83,6 +83,7 @@ export class DispositivosHttpRepository extends DispositivosRepository {
       modelo: device.modelo,
       numSerie: device.numSerie,
       descripcion: device.descripcion,
+      ...(device.estado != null ? { estado: device.estado } : {}),
     };
 
     return this.http

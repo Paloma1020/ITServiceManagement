@@ -3,6 +3,7 @@ import { provideHttpClientTesting, HttpTestingController } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
+import { Estado } from '../../../src/app/domain/enums/estado';
 import { ApiConfig, API_CONFIG } from '../../../src/app/infrastructure/http/api.config';
 import { ClientesHttpRepository } from '../../../src/app/infrastructure/repositories/clientes-http.repository';
 
@@ -79,6 +80,7 @@ describe('ClientesHttpRepository', () => {
             tipo: 'Monitor',
             fechaRegistro: '2025-01-03',
             marca: 'Bitcare',
+            estado: 'REPARADO',
           },
         ],
       },
@@ -112,6 +114,7 @@ describe('ClientesHttpRepository', () => {
             tipo: 'Monitor',
             fechaRegistro: '2025-01-03',
             marca: 'Bitcare',
+            estado: Estado.REPARADO,
           },
         ],
       },

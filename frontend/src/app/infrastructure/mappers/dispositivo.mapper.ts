@@ -33,6 +33,7 @@ export function mapDispositivosDetalle(response: unknown): DispositivoDetalle[] 
       ...(item.modelo != null ? { modelo: item.modelo } : {}),
       ...(item.numSerie != null ? { numSerie: item.numSerie } : {}),
       ...(item.descripcion != null ? { descripcion: item.descripcion } : {}),
+      estado: mapEstado(item.estado),
     };
   });
 }
@@ -61,8 +62,31 @@ function isDispositivoDetalleDto(value: unknown): value is DispositivoDetalleDto
     isOptionalString(item['marca']) &&
     isOptionalString(item['modelo']) &&
     isOptionalString(item['numSerie']) &&
-    isOptionalString(item['descripcion'])
+    isOptionalString(item['descripcion']) &&
+    (item['estado'] == null || typeof item['estado'] === 'string')
   );
+}
+
+function mapEstado(value: unknown): Estado {
+  if (value == null) return Estado.PENDIENTE;
+  switch (value) {
+    case Estado.PENDIENTE:
+      return Estado.PENDIENTE;
+    case Estado.EN_PROCESO:
+      return Estado.EN_PROCESO;
+    case Estado.FINALIZADO:
+    case 'FINALIZADA':
+      return Estado.FINALIZADO;
+    case Estado.REPARADO:
+      return Estado.REPARADO;
+    case Estado.ENTREGADO:
+      return Estado.ENTREGADO;
+    case Estado.CANCELADO:
+    case 'CANCELADA':
+      return Estado.CANCELADO;
+    default:
+      throw new Error(`Estado de dispositivo no reconocido: ${value}`);
+  }
 }
 
 function isOptionalString(value: unknown): value is string | null | undefined {

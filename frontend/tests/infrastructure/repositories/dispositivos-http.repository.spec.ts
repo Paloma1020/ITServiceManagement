@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { ApiConfig, API_CONFIG } from '../../../src/app/infrastructure/http/api.config';
 import { DispositivosHttpRepository } from '../../../src/app/infrastructure/repositories/dispositivos-http.repository';
+import { Estado } from '../../../src/app/domain/enums/estado';
 
 const apiConfig: ApiConfig = {
   baseUrl: 'http://localhost:8080',
@@ -59,6 +60,7 @@ describe('DispositivosHttpRepository', () => {
         numSerie: 'SN-15',
         descripcion: 'Monitor de oficina',
         fechaRegistro: '2025-03-10',
+        estado: 'PENDIENTE',
         idCliente: 27,
         nombreCliente: 'Ana García',
       },
@@ -74,6 +76,7 @@ describe('DispositivosHttpRepository', () => {
         numSerie: 'SN-15',
         descripcion: 'Monitor de oficina',
         fechaRegistro: '2025-03-10',
+        estado: 'PENDIENTE',
         idCliente: 27,
         nombreCliente: 'Ana García',
       },
@@ -110,6 +113,7 @@ describe('DispositivosHttpRepository', () => {
       modelo: 'M3',
       numSerie: 'SN-15',
       descripcion: 'Monitor actualizado',
+      estado: Estado.EN_PROCESO,
     };
     const result = firstValueFrom(repository.update(15, device));
 

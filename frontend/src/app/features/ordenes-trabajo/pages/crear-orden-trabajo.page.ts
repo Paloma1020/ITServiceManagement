@@ -382,371 +382,367 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
   ],
   template: `
     <app-workspace-layout>
-        <main class="dashboard-content">
-          <a class="order-back-link" routerLink="/ordenes-trabajo">← Volver a órdenes</a>
-          <span class="eyebrow">GESTIÓN DE OPERACIONES</span>
-          <div class="dashboard-title-row">
-            <div>
-              <h1>Crear orden de trabajo</h1>
-              <p>Completa los datos de la orden, el cliente, el empleado y el dispositivo.</p>
-            </div>
-            <span class="welcome-icon" aria-hidden="true">▤</span>
+      <main class="dashboard-content">
+        <a class="order-back-link" routerLink="/ordenes-trabajo">← Volver a órdenes</a>
+        <span class="eyebrow">GESTIÓN DE OPERACIONES</span>
+        <div class="dashboard-title-row">
+          <div>
+            <h1>Crear orden de trabajo</h1>
+            <p>Completa los datos de la orden, el cliente, el empleado y el dispositivo.</p>
           </div>
+          <span class="welcome-icon" aria-hidden="true">▤</span>
+        </div>
 
-          @if (createdOrder()) {
-            <div class="notice-success" role="status">
-              Orden {{ createdOrder() }} creada correctamente.
-              <a routerLink="/ordenes-trabajo">Volver al listado de órdenes</a>
-            </div>
-          } @else {
-            @if (error()) {
-              <div class="notice-error" role="alert">{{ error() }}</div>
-            }
+        @if (createdOrder()) {
+          <div class="notice-success" role="status">
+            Orden {{ createdOrder() }} creada correctamente.
+            <a routerLink="/ordenes-trabajo">Volver al listado de órdenes</a>
+          </div>
+        } @else {
+          @if (error()) {
+            <div class="notice-error" role="alert">{{ error() }}</div>
+          }
 
-            <form class="create-order-card" [formGroup]="form" (ngSubmit)="createOrder()">
-              <header class="card-heading">
-                <h2>Información de la orden</h2>
-                <p>Asigna un cliente, un empleado y uno de sus dispositivos.</p>
-              </header>
+          <form class="create-order-card" [formGroup]="form" (ngSubmit)="createOrder()">
+            <header class="card-heading">
+              <h2>Información de la orden</h2>
+              <p>Asigna un cliente, un empleado y uno de sus dispositivos.</p>
+            </header>
 
-              <section class="order-section" aria-labelledby="order-data-heading">
-                <div class="section-heading">
-                  <span class="section-number">01</span>
-                  <div>
-                    <h2 id="order-data-heading">Datos de la orden</h2>
-                    <p>Define el motivo y la fecha prevista.</p>
-                  </div>
+            <section class="order-section" aria-labelledby="order-data-heading">
+              <div class="section-heading">
+                <span class="section-number">01</span>
+                <div>
+                  <h2 id="order-data-heading">Datos de la orden</h2>
+                  <p>Define el motivo y la fecha prevista.</p>
                 </div>
-                <div class="order-fields">
-                  <div class="form-field">
-                    <label for="order-delivery-date">Fecha de entrega</label>
-                    <input
-                      id="order-delivery-date"
-                      type="date"
-                      formControlName="fechaEntrega"
-                      required
-                    />
-                  </div>
-                  <div class="form-field">
-                    <label for="order-state">Estado inicial</label>
-                    <select id="order-state" formControlName="estado">
-                      <option [value]="Estado.PENDIENTE">Pendiente</option>
-                      <option [value]="Estado.EN_PROCESO">En proceso</option>
-                      <option [value]="Estado.FINALIZADO">Finalizado</option>
-                      <option [value]="Estado.REPARADO">Reparado</option>
-                      <option [value]="Estado.ENTREGADO">Entregado</option>
-                      <option [value]="Estado.CANCELADO">Cancelado</option>
-                    </select>
-                  </div>
-                  <div class="form-field form-field-wide">
-                    <label for="order-description">Descripción</label>
-                    <input id="order-description" formControlName="descripcion" required />
-                  </div>
-                </div>
-              </section>
-
-              <section class="order-section" aria-labelledby="client-heading">
-                <div class="section-heading">
-                  <span class="section-number">02</span>
-                  <div>
-                    <h2 id="client-heading">Cliente</h2>
-                    <p>Busca por número, nombre o apellidos.</p>
-                  </div>
-                </div>
-                <div class="form-field picker">
-                  <label for="client-search">Buscar cliente</label>
+              </div>
+              <div class="order-fields">
+                <div class="form-field">
+                  <label for="order-delivery-date">Fecha de entrega</label>
                   <input
-                    id="client-search"
-                    type="search"
-                    [value]="clientSearch()"
-                    (input)="updateClientSearch($event)"
-                    placeholder="Ej. 10025 o María García"
+                    id="order-delivery-date"
+                    type="date"
+                    formControlName="fechaEntrega"
+                    required
                   />
-                  <div class="picker-results" id="client-results">
-                    @if (loadingClients()) {
-                      <p class="picker-message" role="status">Cargando clientes...</p>
-                    } @else if (clientsError()) {
-                      <p class="notice-error" role="alert">
-                        {{ clientsError() }}
-                        <button type="button" class="text-button" (click)="loadClients()">
-                          Reintentar
-                        </button>
-                      </p>
-                    } @else if (filteredClients.length) {
-                      <table class="picker-table" aria-label="Resultados de clientes">
-                        <thead>
-                          <tr>
-                            <th scope="col">Cliente</th>
-                            <th scope="col">Número</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          @for (client of filteredClients; track client.numeroCliente) {
-                            <tr
-                              [class.picker-row-selected]="
-                                form.controls.numeroCliente.value === client.numeroCliente
-                              "
-                            >
-                              <td>
-                                <button
-                                  type="button"
-                                  class="picker-table-select"
-                                  (click)="selectClient(client)"
-                                >
-                                  {{ client.nombre }} {{ client.apellidos }}
-                                </button>
-                              </td>
-                              <td>{{ client.numeroCliente }}</td>
-                            </tr>
-                          }
-                        </tbody>
-                      </table>
-                    } @else {
-                      <p class="picker-message">
-                        {{
-                          clients().length
-                            ? 'No hay coincidencias.'
-                            : 'No hay clientes disponibles.'
-                        }}
-                      </p>
-                    }
-                  </div>
                 </div>
-                @if (selectedClient) {
+                <div class="form-field">
+                  <label for="order-state">Estado inicial</label>
+                  <select id="order-state" formControlName="estado">
+                    <option [value]="Estado.PENDIENTE">Pendiente</option>
+                    <option [value]="Estado.EN_PROCESO">En proceso</option>
+                    <option [value]="Estado.FINALIZADO">Finalizado</option>
+                    <option [value]="Estado.REPARADO">Reparado</option>
+                    <option [value]="Estado.ENTREGADO">Entregado</option>
+                    <option [value]="Estado.CANCELADO">Cancelado</option>
+                  </select>
+                </div>
+                <div class="form-field form-field-wide">
+                  <label for="order-description">Descripción</label>
+                  <input id="order-description" formControlName="descripcion" required />
+                </div>
+              </div>
+            </section>
+
+            <section class="order-section" aria-labelledby="client-heading">
+              <div class="section-heading">
+                <span class="section-number">02</span>
+                <div>
+                  <h2 id="client-heading">Cliente</h2>
+                  <p>Busca por número, nombre o apellidos.</p>
+                </div>
+              </div>
+              <div class="form-field picker">
+                <label for="client-search">Buscar cliente</label>
+                <input
+                  id="client-search"
+                  type="search"
+                  [value]="clientSearch()"
+                  (input)="updateClientSearch($event)"
+                  placeholder="Ej. 10025 o María García"
+                />
+                <div class="picker-results" id="client-results">
+                  @if (loadingClients()) {
+                    <p class="picker-message" role="status">Cargando clientes...</p>
+                  } @else if (clientsError()) {
+                    <p class="notice-error" role="alert">
+                      {{ clientsError() }}
+                      <button type="button" class="text-button" (click)="loadClients()">
+                        Reintentar
+                      </button>
+                    </p>
+                  } @else if (filteredClients.length) {
+                    <table class="picker-table" aria-label="Resultados de clientes">
+                      <thead>
+                        <tr>
+                          <th scope="col">Cliente</th>
+                          <th scope="col">Número</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (client of filteredClients; track client.numeroCliente) {
+                          <tr
+                            [class.picker-row-selected]="
+                              form.controls.numeroCliente.value === client.numeroCliente
+                            "
+                          >
+                            <td>
+                              <button
+                                type="button"
+                                class="picker-table-select"
+                                (click)="selectClient(client)"
+                              >
+                                {{ client.nombre }} {{ client.apellidos }}
+                              </button>
+                            </td>
+                            <td>{{ client.numeroCliente }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  } @else {
+                    <p class="picker-message">
+                      {{
+                        clients().length ? 'No hay coincidencias.' : 'No hay clientes disponibles.'
+                      }}
+                    </p>
+                  }
+                </div>
+              </div>
+              @if (selectedClient) {
+                <p class="inline-note" role="status">
+                  Seleccionado: {{ selectedClient.nombre }} {{ selectedClient.apellidos }} ·
+                  {{ selectedClient.numeroCliente }}
+                </p>
+              }
+              @if (!selectedClient) {
+                <button
+                  type="button"
+                  class="secondary-button"
+                  (click)="showCreateClient.set(!showCreateClient())"
+                >
+                  {{ showCreateClient() ? 'Cerrar alta de cliente' : '+ Crear cliente' }}
+                </button>
+              }
+              @if (showCreateClient()) {
+                <div class="pending-panel" role="status">
+                  <strong>Alta de cliente</strong>
+                  <p>
+                    El formulario permanecerá deshabilitado hasta configurar el endpoint de creación
+                    de clientes.
+                  </p>
+                  <div class="order-fields">
+                    <div class="form-field">
+                      <label for="new-client-number">Número de cliente</label>
+                      <input id="new-client-number" disabled placeholder="Se asignará al crear" />
+                    </div>
+                    <div class="form-field">
+                      <label for="new-client-name">Nombre</label>
+                      <input id="new-client-name" disabled />
+                    </div>
+                    <div class="form-field">
+                      <label for="new-client-surname">Apellidos</label>
+                      <input id="new-client-surname" disabled />
+                    </div>
+                    <div class="form-field">
+                      <label for="new-client-email">Email</label>
+                      <input id="new-client-email" type="email" disabled />
+                    </div>
+                  </div>
+                  <button type="button" class="secondary-button" disabled>
+                    Guardar cliente · Próximamente
+                  </button>
+                </div>
+              }
+            </section>
+
+            <section class="order-section" aria-labelledby="employee-heading">
+              <div class="section-heading">
+                <span class="section-number">03</span>
+                <div>
+                  <h2 id="employee-heading">Empleado responsable</h2>
+                  <p>Busca por número, nombre o apellidos.</p>
+                </div>
+              </div>
+              <div class="form-field picker">
+                <label for="employee-search">Buscar empleado</label>
+                <input
+                  id="employee-search"
+                  type="search"
+                  [value]="employeeSearch()"
+                  (input)="updateEmployeeSearch($event)"
+                  placeholder="Ej. E-102 o Ana López"
+                />
+                <div class="picker-results" id="employee-results">
+                  @if (loadingEmployees()) {
+                    <p class="picker-message" role="status">Cargando empleados...</p>
+                  } @else if (employeesError()) {
+                    <p class="notice-error" role="alert">
+                      {{ employeesError() }}
+                      <button type="button" class="text-button" (click)="loadEmployees()">
+                        Reintentar
+                      </button>
+                    </p>
+                  } @else if (filteredEmployees.length) {
+                    <table class="picker-table" aria-label="Resultados de empleados">
+                      <thead>
+                        <tr>
+                          <th scope="col">Empleado</th>
+                          <th scope="col">Número</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (employee of filteredEmployees; track employee.numeroEmpleado) {
+                          <tr
+                            [class.picker-row-selected]="
+                              form.controls.numeroEmpleado.value === employee.numeroEmpleado
+                            "
+                          >
+                            <td>
+                              <button
+                                type="button"
+                                class="picker-table-select"
+                                (click)="selectEmployee(employee)"
+                              >
+                                {{ employee.nombre }} {{ employee.apellidos }}
+                              </button>
+                            </td>
+                            <td>{{ employee.numeroEmpleado }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  } @else {
+                    <p class="picker-message">
+                      {{
+                        employees().length
+                          ? 'No hay coincidencias.'
+                          : 'No hay empleados disponibles.'
+                      }}
+                    </p>
+                  }
+                </div>
+              </div>
+              @if (selectedEmployee) {
+                <p class="inline-note" role="status">
+                  Seleccionado: {{ selectedEmployee.nombre }} {{ selectedEmployee.apellidos }} ·
+                  {{ selectedEmployee.numeroEmpleado }}
+                </p>
+              }
+            </section>
+
+            <section class="order-section" aria-labelledby="device-heading">
+              <div class="section-heading">
+                <span class="section-number">04</span>
+                <div>
+                  <h2 id="device-heading">Dispositivo</h2>
+                  <p>Selecciona uno de los dispositivos asociados al cliente.</p>
+                </div>
+              </div>
+              @if (!selectedClient) {
+                <div class="empty-state">
+                  <p>Primero selecciona un cliente para consultar sus dispositivos.</p>
+                </div>
+              } @else if (selectedClient.dispositivos?.length) {
+                <div class="device-list" role="group" aria-label="Dispositivos del cliente">
+                  @for (device of selectedClient.dispositivos; track device.numeroDispositivo) {
+                    <button
+                      type="button"
+                      class="device-option"
+                      [class.device-option-selected]="
+                        selectedDevice()?.numeroDispositivo === device.numeroDispositivo
+                      "
+                      [attr.aria-pressed]="
+                        selectedDevice()?.numeroDispositivo === device.numeroDispositivo
+                      "
+                      (click)="selectDevice(device)"
+                    >
+                      <strong>{{ device.tipo }} · {{ device.numeroDispositivo }}</strong>
+                      <span>
+                        {{ device.marca || 'Marca no indicada' }}
+                        {{ device.modelo ? '· ' + device.modelo : '' }}
+                      </span>
+                      <span>
+                        {{
+                          device.numSerie ? 'N.º serie: ' + device.numSerie : 'Sin número de serie'
+                        }}
+                      </span>
+                      <span>Estado: {{ device.estado }}</span>
+                    </button>
+                  }
+                </div>
+              } @else {
+                <div class="empty-state">
+                  <p>Este cliente no tiene dispositivos disponibles en el listado.</p>
+                </div>
+              }
+              @if (selectedClient) {
+                @if (selectedDevice()) {
                   <p class="inline-note" role="status">
-                    Seleccionado: {{ selectedClient.nombre }} {{ selectedClient.apellidos }} ·
-                    {{ selectedClient.numeroCliente }}
+                    Seleccionado: {{ selectedDevice()?.tipo }} ·
+                    {{ selectedDevice()?.numeroDispositivo }} · Estado:
+                    {{ selectedDevice()?.estado }}
                   </p>
                 }
-                @if (!selectedClient) {
-                  <button
-                    type="button"
-                    class="secondary-button"
-                    (click)="showCreateClient.set(!showCreateClient())"
-                  >
-                    {{ showCreateClient() ? 'Cerrar alta de cliente' : '+ Crear cliente' }}
-                  </button>
-                }
-                @if (showCreateClient()) {
+                <button
+                  type="button"
+                  class="secondary-button"
+                  (click)="showAddDevice.set(!showAddDevice())"
+                >
+                  {{ showAddDevice() ? 'Cerrar opción' : '+ Añadir dispositivo al cliente' }}
+                </button>
+                @if (showAddDevice()) {
                   <div class="pending-panel" role="status">
-                    <strong>Alta de cliente</strong>
+                    <strong>Añadir dispositivo a {{ selectedClient.nombre }}</strong>
                     <p>
-                      El formulario permanecerá deshabilitado hasta configurar el endpoint de
-                      creación de clientes.
+                      El formulario permanecerá deshabilitado hasta configurar el endpoint para
+                      crear y asociar dispositivos.
                     </p>
                     <div class="order-fields">
                       <div class="form-field">
-                        <label for="new-client-number">Número de cliente</label>
-                        <input id="new-client-number" disabled placeholder="Se asignará al crear" />
+                        <label for="new-device-number">Número de dispositivo</label>
+                        <input id="new-device-number" disabled />
                       </div>
                       <div class="form-field">
-                        <label for="new-client-name">Nombre</label>
-                        <input id="new-client-name" disabled />
+                        <label for="new-device-type">Tipo</label>
+                        <input id="new-device-type" disabled />
                       </div>
                       <div class="form-field">
-                        <label for="new-client-surname">Apellidos</label>
-                        <input id="new-client-surname" disabled />
+                        <label for="new-device-brand">Marca</label>
+                        <input id="new-device-brand" disabled />
                       </div>
                       <div class="form-field">
-                        <label for="new-client-email">Email</label>
-                        <input id="new-client-email" type="email" disabled />
+                        <label for="new-device-model">Modelo</label>
+                        <input id="new-device-model" disabled />
                       </div>
                     </div>
                     <button type="button" class="secondary-button" disabled>
-                      Guardar cliente · Próximamente
+                      Guardar dispositivo · Próximamente
                     </button>
                   </div>
                 }
-              </section>
+              }
+            </section>
 
-              <section class="order-section" aria-labelledby="employee-heading">
-                <div class="section-heading">
-                  <span class="section-number">03</span>
-                  <div>
-                    <h2 id="employee-heading">Empleado responsable</h2>
-                    <p>Busca por número, nombre o apellidos.</p>
-                  </div>
-                </div>
-                <div class="form-field picker">
-                  <label for="employee-search">Buscar empleado</label>
-                  <input
-                    id="employee-search"
-                    type="search"
-                    [value]="employeeSearch()"
-                    (input)="updateEmployeeSearch($event)"
-                    placeholder="Ej. E-102 o Ana López"
-                  />
-                  <div class="picker-results" id="employee-results">
-                    @if (loadingEmployees()) {
-                      <p class="picker-message" role="status">Cargando empleados...</p>
-                    } @else if (employeesError()) {
-                      <p class="notice-error" role="alert">
-                        {{ employeesError() }}
-                        <button type="button" class="text-button" (click)="loadEmployees()">
-                          Reintentar
-                        </button>
-                      </p>
-                    } @else if (filteredEmployees.length) {
-                      <table class="picker-table" aria-label="Resultados de empleados">
-                        <thead>
-                          <tr>
-                            <th scope="col">Empleado</th>
-                            <th scope="col">Número</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          @for (employee of filteredEmployees; track employee.numeroEmpleado) {
-                            <tr
-                              [class.picker-row-selected]="
-                                form.controls.numeroEmpleado.value === employee.numeroEmpleado
-                              "
-                            >
-                              <td>
-                                <button
-                                  type="button"
-                                  class="picker-table-select"
-                                  (click)="selectEmployee(employee)"
-                                >
-                                  {{ employee.nombre }} {{ employee.apellidos }}
-                                </button>
-                              </td>
-                              <td>{{ employee.numeroEmpleado }}</td>
-                            </tr>
-                          }
-                        </tbody>
-                      </table>
-                    } @else {
-                      <p class="picker-message">
-                        {{
-                          employees().length
-                            ? 'No hay coincidencias.'
-                            : 'No hay empleados disponibles.'
-                        }}
-                      </p>
-                    }
-                  </div>
-                </div>
-                @if (selectedEmployee) {
-                  <p class="inline-note" role="status">
-                    Seleccionado: {{ selectedEmployee.nombre }} {{ selectedEmployee.apellidos }} ·
-                    {{ selectedEmployee.numeroEmpleado }}
-                  </p>
-                }
-              </section>
-
-              <section class="order-section" aria-labelledby="device-heading">
-                <div class="section-heading">
-                  <span class="section-number">04</span>
-                  <div>
-                    <h2 id="device-heading">Dispositivo</h2>
-                    <p>Selecciona uno de los dispositivos asociados al cliente.</p>
-                  </div>
-                </div>
-                @if (!selectedClient) {
-                  <div class="empty-state">
-                    <p>Primero selecciona un cliente para consultar sus dispositivos.</p>
-                  </div>
-                } @else if (selectedClient.dispositivos?.length) {
-                  <div class="device-list" role="group" aria-label="Dispositivos del cliente">
-                    @for (device of selectedClient.dispositivos; track device.numeroDispositivo) {
-                      <button
-                        type="button"
-                        class="device-option"
-                        [class.device-option-selected]="
-                          selectedDevice()?.numeroDispositivo === device.numeroDispositivo
-                        "
-                        [attr.aria-pressed]="
-                          selectedDevice()?.numeroDispositivo === device.numeroDispositivo
-                        "
-                        (click)="selectDevice(device)"
-                      >
-                        <strong>{{ device.tipo }} · {{ device.numeroDispositivo }}</strong>
-                        <span>
-                          {{ device.marca || 'Marca no indicada' }}
-                          {{ device.modelo ? '· ' + device.modelo : '' }}
-                        </span>
-                        <span>
-                          {{
-                            device.numSerie
-                              ? 'N.º serie: ' + device.numSerie
-                              : 'Sin número de serie'
-                          }}
-                        </span>
-                        <span>Estado: {{ device.estado }}</span>
-                      </button>
-                    }
-                  </div>
-                } @else {
-                  <div class="empty-state">
-                    <p>Este cliente no tiene dispositivos disponibles en el listado.</p>
-                  </div>
-                }
-                @if (selectedClient) {
-                  @if (selectedDevice()) {
-                    <p class="inline-note" role="status">
-                      Seleccionado: {{ selectedDevice()?.tipo }} ·
-                      {{ selectedDevice()?.numeroDispositivo }} ·
-                      Estado: {{ selectedDevice()?.estado }}
-                    </p>
-                  }
-                  <button
-                    type="button"
-                    class="secondary-button"
-                    (click)="showAddDevice.set(!showAddDevice())"
-                  >
-                    {{ showAddDevice() ? 'Cerrar opción' : '+ Añadir dispositivo al cliente' }}
-                  </button>
-                  @if (showAddDevice()) {
-                    <div class="pending-panel" role="status">
-                      <strong>Añadir dispositivo a {{ selectedClient.nombre }}</strong>
-                      <p>
-                        El formulario permanecerá deshabilitado hasta configurar el endpoint para
-                        crear y asociar dispositivos.
-                      </p>
-                      <div class="order-fields">
-                        <div class="form-field">
-                          <label for="new-device-number">Número de dispositivo</label>
-                          <input id="new-device-number" disabled />
-                        </div>
-                        <div class="form-field">
-                          <label for="new-device-type">Tipo</label>
-                          <input id="new-device-type" disabled />
-                        </div>
-                        <div class="form-field">
-                          <label for="new-device-brand">Marca</label>
-                          <input id="new-device-brand" disabled />
-                        </div>
-                        <div class="form-field">
-                          <label for="new-device-model">Modelo</label>
-                          <input id="new-device-model" disabled />
-                        </div>
-                      </div>
-                      <button type="button" class="secondary-button" disabled>
-                        Guardar dispositivo · Próximamente
-                      </button>
-                    </div>
-                  }
-                }
-              </section>
-
-              <div class="form-actions">
-                <a routerLink="/ordenes-trabajo">Cancelar</a>
-                <button
-                  type="submit"
-                  [disabled]="
-                    saving() ||
-                    form.invalid ||
-                    !selectedClient ||
-                    !selectedEmployee ||
-                    !selectedDevice()
-                  "
-                >
-                  {{ saving() ? 'Creando…' : 'Crear orden' }}
-                </button>
-              </div>
-            </form>
-          }
-        </main>
+            <div class="form-actions">
+              <a routerLink="/ordenes-trabajo">Cancelar</a>
+              <button
+                type="submit"
+                [disabled]="
+                  saving() ||
+                  form.invalid ||
+                  !selectedClient ||
+                  !selectedEmployee ||
+                  !selectedDevice()
+                "
+              >
+                {{ saving() ? 'Creando…' : 'Crear orden' }}
+              </button>
+            </div>
+          </form>
+        }
+      </main>
     </app-workspace-layout>
   `,
 })
@@ -969,7 +965,6 @@ export class CrearOrdenTrabajoPage implements OnInit {
       this.logoutLoading.set(false);
     }
   }
-
 }
 
 function getOrderCreationErrorMessage(error: unknown): string {

@@ -1,3 +1,5 @@
+import { Estado } from '../enums/estado';
+
 export interface Dispositivo {
   id?: number;
   numeroDispositivo: string;
@@ -7,4 +9,5 @@ export interface Dispositivo {
   numSerie?: string;
   descripcion?: string;
   fechaRegistro: string;
+  estado?: Estado;
 }

@@ -4,4 +4,5 @@ export interface ActualizarDispositivoDto {
   modelo: string;
   numSerie: string;
   descripcion: string;
+  estado?: string;
 }

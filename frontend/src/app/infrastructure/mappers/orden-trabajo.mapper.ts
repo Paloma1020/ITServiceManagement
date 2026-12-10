@@ -114,7 +114,8 @@ function isDispositivoDto(value: unknown): value is DispositivoDto {
     isOptionalString(item['marca']) &&
     isOptionalString(item['modelo']) &&
     isOptionalString(item['numSerie']) &&
-    isOptionalString(item['descripcion'])
+    isOptionalString(item['descripcion']) &&
+    (item['estado'] == null || typeof item['estado'] === 'string')
   );
 }
 
@@ -136,6 +137,7 @@ function mapDispositivo(dto: DispositivoDto): Dispositivo {
     ...(dto.modelo != null ? { modelo: dto.modelo } : {}),
     ...(dto.numSerie != null ? { numSerie: dto.numSerie } : {}),
     ...(dto.descripcion != null ? { descripcion: dto.descripcion } : {}),
+    estado: mapEstado(dto.estado ?? Estado.PENDIENTE),
   };
 }
 

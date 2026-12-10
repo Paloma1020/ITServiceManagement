@@ -11,6 +11,7 @@ import { AuthService } from '../../../core/auth/services/auth.service';
 import { SessionService } from '../../../core/auth/services/session.service';
 import { Cliente } from '../../../domain/entities/cliente';
 import { Dispositivo } from '../../../domain/entities/dispositivo';
+import { Estado } from '../../../domain/enums/estado';
 import { UserRole } from '../../../domain/enums/user-role';
 import { ActualizarDispositivo } from '../../../domain/models/actualizar-dispositivo.model';
 import { RegistrarDispositivo } from '../../../domain/models/registrar-dispositivo.model';
@@ -22,407 +23,424 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
   imports: [ReactiveFormsModule, RouterLink, WorkspaceLayoutComponent],
   template: `
     <app-workspace-layout>
-        <main class="dashboard-content">
-          <a class="record-back-link" routerLink="/clientes/listaclientes">
-            ← Volver a clientes
-          </a>
-          <span class="eyebrow">GESTIÓN DE CLIENTES</span>
-          <div class="dashboard-title-row">
-            <div>
-              <h1>Detalle del cliente</h1>
-              <p>Consulta la información del cliente y sus dispositivos asociados.</p>
-            </div>
-            <span class="welcome-icon" aria-hidden="true">◎</span>
+      <main class="dashboard-content">
+        <a class="record-back-link" routerLink="/clientes/listaclientes"> ← Volver a clientes </a>
+        <span class="eyebrow">GESTIÓN DE CLIENTES</span>
+        <div class="dashboard-title-row">
+          <div>
+            <h1>Detalle del cliente</h1>
+            <p>Consulta la información del cliente y sus dispositivos asociados.</p>
           </div>
+          <span class="welcome-icon" aria-hidden="true">◎</span>
+        </div>
 
-          @if (error()) {
-            <div class="notice notice-error records-error" role="alert">
-              <span>{{ error() }}</span>
-              <button class="records-retry" type="button" (click)="loadClient()">Reintentar</button>
-            </div>
-          } @else if (loading()) {
-            <p class="records-state" role="status">Cargando cliente…</p>
-          } @else if (client(); as item) {
-            <article class="record-detail" aria-label="Información del cliente">
-              <section class="record-detail-section" aria-labelledby="client-info-title">
-                <h2 id="client-info-title">{{ item.nombre }} {{ item.apellidos }}</h2>
-                <dl>
-                  <dt>Número de cliente</dt>
-                  <dd>{{ item.numeroCliente }}</dd>
-                  <dt>Nombre</dt>
-                  <dd>
-                    @if (editing()) {
-                      <input
-                        class="record-edit-field"
-                        aria-label="Nombre"
-                        [formControl]="form.controls.nombre"
-                      />
-                    } @else {
-                      {{ item.nombre }}
-                    }
-                  </dd>
-                  <dt>Apellidos</dt>
-                  <dd>
-                    @if (editing()) {
-                      <input
-                        class="record-edit-field"
-                        aria-label="Apellidos"
-                        [formControl]="form.controls.apellidos"
-                      />
-                    } @else {
-                      {{ item.apellidos }}
-                    }
-                  </dd>
-                  <dt>Email</dt>
-                  <dd>
-                    @if (editing()) {
-                      <input
-                        class="record-edit-field"
-                        type="email"
-                        aria-label="Email"
-                        [formControl]="form.controls.email"
-                      />
-                    } @else {
-                      {{ item.email || '—' }}
-                    }
-                  </dd>
-                  <dt>Fecha de nacimiento</dt>
-                  <dd>
-                    @if (editing()) {
-                      <input
-                        class="record-edit-field"
-                        type="date"
-                        aria-label="Fecha de nacimiento"
-                        [formControl]="form.controls.fechaNacimiento"
-                      />
-                    } @else {
-                      {{ item.fechaNacimiento }}
-                    }
-                  </dd>
-                  <dt>Teléfono</dt>
-                  <dd>
-                    @if (editing()) {
-                      <input
-                        class="record-edit-field"
-                        type="tel"
-                        aria-label="Teléfono"
-                        [formControl]="form.controls.telefono"
-                      />
-                    } @else {
-                      {{ item.telefono || '—' }}
-                    }
-                  </dd>
-                  <dt>Teléfono empresa</dt>
-                  <dd>
-                    @if (editing()) {
-                      <input
-                        class="record-edit-field"
-                        type="tel"
-                        aria-label="Teléfono empresa"
-                        [formControl]="form.controls.telefonoEmpresa"
-                      />
-                    } @else {
-                      {{ item.telefonoEmpresa || '—' }}
-                    }
-                  </dd>
-                  <dt>Dirección</dt>
-                  <dd>
-                    @if (editing()) {
-                      <input
-                        class="record-edit-field"
-                        aria-label="Dirección"
-                        [formControl]="form.controls.direccion"
-                      />
-                    } @else {
-                      {{ item.direccion || '—' }}
-                    }
-                  </dd>
-                </dl>
-                @if (updateError()) {
-                  <p class="notice notice-error" role="alert">{{ updateError() }}</p>
-                }
-                @if (updateSuccess()) {
-                  <p class="notice notice-success" role="status">{{ updateSuccess() }}</p>
-                }
-                <div class="record-detail-actions">
-                  @if (!editing()) {
-                    <button
-                      class="button button-primary"
-                      type="button"
-                      (click)="editClient(item)"
-                      [disabled]="saving()"
-                    >
-                      Editar cliente
-                    </button>
+        @if (error()) {
+          <div class="notice notice-error records-error" role="alert">
+            <span>{{ error() }}</span>
+            <button class="records-retry" type="button" (click)="loadClient()">Reintentar</button>
+          </div>
+        } @else if (loading()) {
+          <p class="records-state" role="status">Cargando cliente…</p>
+        } @else if (client(); as item) {
+          <article class="record-detail" aria-label="Información del cliente">
+            <section class="record-detail-section" aria-labelledby="client-info-title">
+              <h2 id="client-info-title">{{ item.nombre }} {{ item.apellidos }}</h2>
+              <dl>
+                <dt>Número de cliente</dt>
+                <dd>{{ item.numeroCliente }}</dd>
+                <dt>Nombre</dt>
+                <dd>
+                  @if (editing()) {
+                    <input
+                      class="record-edit-field"
+                      aria-label="Nombre"
+                      [formControl]="form.controls.nombre"
+                    />
                   } @else {
+                    {{ item.nombre }}
+                  }
+                </dd>
+                <dt>Apellidos</dt>
+                <dd>
+                  @if (editing()) {
+                    <input
+                      class="record-edit-field"
+                      aria-label="Apellidos"
+                      [formControl]="form.controls.apellidos"
+                    />
+                  } @else {
+                    {{ item.apellidos }}
+                  }
+                </dd>
+                <dt>Email</dt>
+                <dd>
+                  @if (editing()) {
+                    <input
+                      class="record-edit-field"
+                      type="email"
+                      aria-label="Email"
+                      [formControl]="form.controls.email"
+                    />
+                  } @else {
+                    {{ item.email || '—' }}
+                  }
+                </dd>
+                <dt>Fecha de nacimiento</dt>
+                <dd>
+                  @if (editing()) {
+                    <input
+                      class="record-edit-field"
+                      type="date"
+                      aria-label="Fecha de nacimiento"
+                      [formControl]="form.controls.fechaNacimiento"
+                    />
+                  } @else {
+                    {{ item.fechaNacimiento }}
+                  }
+                </dd>
+                <dt>Teléfono</dt>
+                <dd>
+                  @if (editing()) {
+                    <input
+                      class="record-edit-field"
+                      type="tel"
+                      aria-label="Teléfono"
+                      [formControl]="form.controls.telefono"
+                    />
+                  } @else {
+                    {{ item.telefono || '—' }}
+                  }
+                </dd>
+                <dt>Teléfono empresa</dt>
+                <dd>
+                  @if (editing()) {
+                    <input
+                      class="record-edit-field"
+                      type="tel"
+                      aria-label="Teléfono empresa"
+                      [formControl]="form.controls.telefonoEmpresa"
+                    />
+                  } @else {
+                    {{ item.telefonoEmpresa || '—' }}
+                  }
+                </dd>
+                <dt>Dirección</dt>
+                <dd>
+                  @if (editing()) {
+                    <input
+                      class="record-edit-field"
+                      aria-label="Dirección"
+                      [formControl]="form.controls.direccion"
+                    />
+                  } @else {
+                    {{ item.direccion || '—' }}
+                  }
+                </dd>
+              </dl>
+              @if (updateError()) {
+                <p class="notice notice-error" role="alert">{{ updateError() }}</p>
+              }
+              @if (updateSuccess()) {
+                <p class="notice notice-success" role="status">{{ updateSuccess() }}</p>
+              }
+              <div class="record-detail-actions">
+                @if (!editing()) {
+                  <button
+                    class="button button-primary"
+                    type="button"
+                    (click)="editClient(item)"
+                    [disabled]="saving()"
+                  >
+                    Editar cliente
+                  </button>
+                } @else {
+                  <button
+                    class="button"
+                    type="button"
+                    (click)="cancelEdit(item)"
+                    [disabled]="saving()"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    class="button button-primary"
+                    type="button"
+                    (click)="saveClient(item)"
+                    [disabled]="saving()"
+                  >
+                    {{ saving() ? 'Guardando...' : 'Guardar' }}
+                  </button>
+                }
+              </div>
+            </section>
+            <section class="record-detail-section" aria-labelledby="client-devices-title">
+              <div class="device-section-heading">
+                <h2 id="client-devices-title">
+                  Dispositivos ({{ item.dispositivos?.length ?? 0 }})
+                </h2>
+                <button
+                  class="button button-primary"
+                  type="button"
+                  (click)="toggleDeviceForm()"
+                  [disabled]="
+                    registeringDevice() ||
+                    deletingDevice() !== null ||
+                    savingDevice() !== null ||
+                    editingDeviceId() !== null ||
+                    confirmingDeleteDevice() !== null
+                  "
+                >
+                  {{ showAddDeviceForm() ? 'Cancelar' : 'Añadir dispositivo' }}
+                </button>
+              </div>
+              @if (deviceError()) {
+                <p class="notice notice-error" role="alert">{{ deviceError() }}</p>
+              }
+              @if (deviceSuccess()) {
+                <p class="notice notice-success" role="status">{{ deviceSuccess() }}</p>
+              }
+              @if (showAddDeviceForm()) {
+                <form class="device-form" [formGroup]="deviceForm" (ngSubmit)="addDevice()">
+                  <div class="device-form-grid">
+                    <label class="device-form-field">
+                      <span>Tipo</span>
+                      <input formControlName="tipo" required />
+                    </label>
+                    <label class="device-form-field">
+                      <span>Marca</span>
+                      <input formControlName="marca" />
+                    </label>
+                    <label class="device-form-field">
+                      <span>Modelo</span>
+                      <input formControlName="modelo" />
+                    </label>
+                    <label class="device-form-field">
+                      <span>Número de serie</span>
+                      <input formControlName="numSerie" />
+                    </label>
+                    <label class="device-form-field device-form-field-wide">
+                      <span>Descripción</span>
+                      <textarea formControlName="descripcion"></textarea>
+                    </label>
+                  </div>
+                  <div class="device-form-actions">
                     <button
                       class="button"
                       type="button"
-                      (click)="cancelEdit(item)"
-                      [disabled]="saving()"
+                      (click)="toggleDeviceForm()"
+                      [disabled]="registeringDevice()"
                     >
                       Cancelar
                     </button>
                     <button
                       class="button button-primary"
-                      type="button"
-                      (click)="saveClient(item)"
-                      [disabled]="saving()"
+                      type="submit"
+                      [disabled]="registeringDevice()"
                     >
-                      {{ saving() ? 'Guardando...' : 'Guardar' }}
+                      {{ registeringDevice() ? 'Añadiendo...' : 'Guardar dispositivo' }}
                     </button>
-                  }
-                </div>
-              </section>
-              <section class="record-detail-section" aria-labelledby="client-devices-title">
-                <div class="device-section-heading">
-                  <h2 id="client-devices-title">
-                    Dispositivos ({{ item.dispositivos?.length ?? 0 }})
-                  </h2>
-                  <button
-                    class="button button-primary"
-                    type="button"
-                    (click)="toggleDeviceForm()"
-                    [disabled]="
-                      registeringDevice() ||
-                      deletingDevice() !== null ||
-                      savingDevice() !== null ||
-                      editingDeviceId() !== null ||
-                      confirmingDeleteDevice() !== null
-                    "
-                  >
-                    {{ showAddDeviceForm() ? 'Cancelar' : 'Añadir dispositivo' }}
-                  </button>
-                </div>
-                @if (deviceError()) {
-                  <p class="notice notice-error" role="alert">{{ deviceError() }}</p>
-                }
-                @if (deviceSuccess()) {
-                  <p class="notice notice-success" role="status">{{ deviceSuccess() }}</p>
-                }
-                @if (showAddDeviceForm()) {
-                  <form
-                    class="device-form"
-                    [formGroup]="deviceForm"
-                    (ngSubmit)="addDevice()"
-                  >
-                    <div class="device-form-grid">
-                      <label class="device-form-field">
-                        <span>Tipo</span>
-                        <input formControlName="tipo" required />
-                      </label>
-                      <label class="device-form-field">
-                        <span>Marca</span>
-                        <input formControlName="marca" />
-                      </label>
-                      <label class="device-form-field">
-                        <span>Modelo</span>
-                        <input formControlName="modelo" />
-                      </label>
-                      <label class="device-form-field">
-                        <span>Número de serie</span>
-                        <input formControlName="numSerie" />
-                      </label>
-                      <label class="device-form-field device-form-field-wide">
-                        <span>Descripción</span>
-                        <textarea formControlName="descripcion"></textarea>
-                      </label>
-                    </div>
-                    <div class="device-form-actions">
-                      <button
-                        class="button"
-                        type="button"
-                        (click)="toggleDeviceForm()"
-                        [disabled]="registeringDevice()"
-                      >
-                        Cancelar
-                      </button>
-                      <button
-                        class="button button-primary"
-                        type="submit"
-                        [disabled]="registeringDevice()"
-                      >
-                        {{ registeringDevice() ? 'Añadiendo...' : 'Guardar dispositivo' }}
-                      </button>
-                    </div>
-                  </form>
-                }
-                @for (device of item.dispositivos ?? []; track device.id ?? device.numeroDispositivo) {
-                  <article class="record-detail-item">
-                    <header class="device-card-heading">
-                      <h3>{{ device.tipo }} · {{ device.numeroDispositivo }}</h3>
-                      <div class="device-card-actions">
-                        @if (editingDeviceId() === device.id) {
-                          <button
-                            class="button"
-                            type="button"
-                            (click)="cancelDeviceEdit()"
-                            [disabled]="savingDevice() !== null"
-                          >
-                            Cancelar
-                          </button>
-                          <button
-                            class="button button-primary"
-                            type="button"
-                            (click)="saveDevice(device)"
-                            [disabled]="savingDevice() !== null"
-                          >
-                            {{
-                              savingDevice() === device.id ? 'Guardando...' : 'Guardar'
-                            }}
-                          </button>
-                        } @else {
-                          <button
-                            class="button"
-                            type="button"
-                            (click)="editDevice(device)"
-                            [disabled]="
-                              !hasDeviceId(device) ||
-                              savingDevice() !== null ||
-                              deletingDevice() !== null ||
-                              registeringDevice() ||
-                              editingDeviceId() !== null ||
-                              showAddDeviceForm() ||
-                              confirmingDeleteDevice() !== null
-                            "
-                          >
-                            Editar
-                          </button>
-                        }
+                  </div>
+                </form>
+              }
+              @for (
+                device of item.dispositivos ?? [];
+                track device.id ?? device.numeroDispositivo
+              ) {
+                <article class="record-detail-item">
+                  <header class="device-card-heading">
+                    <h3>{{ device.tipo }} · {{ device.numeroDispositivo }}</h3>
+                    <div class="device-card-actions">
+                      @if (editingDeviceId() === device.id) {
                         <button
-                          class="device-remove-button"
+                          class="button"
                           type="button"
-                          [attr.aria-label]="'Eliminar dispositivo ' + device.numeroDispositivo"
+                          (click)="cancelDeviceEdit()"
+                          [disabled]="savingDevice() !== null"
+                        >
+                          Cancelar
+                        </button>
+                        <button
+                          class="button button-primary"
+                          type="button"
+                          (click)="saveDevice(device)"
+                          [disabled]="savingDevice() !== null"
+                        >
+                          {{ savingDevice() === device.id ? 'Guardando...' : 'Guardar' }}
+                        </button>
+                      } @else {
+                        <button
+                          class="button"
+                          type="button"
+                          (click)="editDevice(device)"
                           [disabled]="
+                            !hasDeviceId(device) ||
+                            savingDevice() !== null ||
                             deletingDevice() !== null ||
                             registeringDevice() ||
-                            savingDevice() !== null ||
                             editingDeviceId() !== null ||
-                            showAddDeviceForm()
+                            showAddDeviceForm() ||
+                            confirmingDeleteDevice() !== null
                           "
-                          (click)="requestDeleteDevice(device)"
                         >
-                          ×
+                          Editar
+                        </button>
+                      }
+                      <button
+                        class="device-remove-button"
+                        type="button"
+                        [attr.aria-label]="'Eliminar dispositivo ' + device.numeroDispositivo"
+                        [disabled]="
+                          deletingDevice() !== null ||
+                          registeringDevice() ||
+                          savingDevice() !== null ||
+                          editingDeviceId() !== null ||
+                          showAddDeviceForm()
+                        "
+                        (click)="requestDeleteDevice(device)"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  </header>
+                  @if (confirmingDeleteDevice()?.numeroDispositivo === device.numeroDispositivo) {
+                    @if (hasDeviceId(device)) {
+                      <div
+                        class="device-delete-warning"
+                        role="group"
+                        aria-label="Confirmar eliminación"
+                      >
+                        <p>
+                          Advertencia: se va a eliminar el dispositivo
+                          {{ device.numeroDispositivo }}. Esta acción no se puede deshacer.
+                        </p>
+                        <button
+                          class="button"
+                          type="button"
+                          (click)="cancelDeleteDevice()"
+                          [disabled]="deletingDevice() !== null"
+                        >
+                          Cancelar
+                        </button>
+                        <button
+                          class="button device-delete-confirm"
+                          type="button"
+                          (click)="deleteDevice(device)"
+                          [disabled]="deletingDevice() !== null"
+                        >
+                          {{
+                            deletingDevice() === device.id
+                              ? 'Eliminando...'
+                              : 'Confirmar eliminación'
+                          }}
                         </button>
                       </div>
-                    </header>
-                    @if (confirmingDeleteDevice()?.numeroDispositivo === device.numeroDispositivo) {
-                      @if (hasDeviceId(device)) {
-                        <div class="device-delete-warning" role="group" aria-label="Confirmar eliminación">
-                          <p>
-                            Advertencia: se va a eliminar el dispositivo
-                            {{ device.numeroDispositivo }}. Esta acción no se puede deshacer.
-                          </p>
-                          <button
-                            class="button"
-                            type="button"
-                            (click)="cancelDeleteDevice()"
-                            [disabled]="deletingDevice() !== null"
-                          >
-                            Cancelar
-                          </button>
-                          <button
-                            class="button device-delete-confirm"
-                            type="button"
-                            (click)="deleteDevice(device)"
-                            [disabled]="deletingDevice() !== null"
-                          >
-                            {{
-                              deletingDevice() === device.id
-                                ? 'Eliminando...'
-                                : 'Confirmar eliminación'
-                            }}
-                          </button>
-                        </div>
-                      } @else {
-                        <div class="device-delete-warning" role="group" aria-label="Eliminar dispositivo">
-                          <p class="notice notice-error" role="alert">
-                            No se puede eliminar este dispositivo porque el backend no devolvió un ID numérico válido.
-                          </p>
-                          <button
-                            class="button"
-                            type="button"
-                            (click)="cancelDeleteDevice()"
-                          >
-                            Cerrar
-                          </button>
-                        </div>
-                      }
+                    } @else {
+                      <div
+                        class="device-delete-warning"
+                        role="group"
+                        aria-label="Eliminar dispositivo"
+                      >
+                        <p class="notice notice-error" role="alert">
+                          No se puede eliminar este dispositivo porque el backend no devolvió un ID
+                          numérico válido.
+                        </p>
+                        <button class="button" type="button" (click)="cancelDeleteDevice()">
+                          Cerrar
+                        </button>
+                      </div>
                     }
-                    <dl>
-                      <dt>Estado</dt>
-                      <dd>{{ device.estado }}</dd>
-                      <dt>Marca</dt>
-                      <dd>
-                        @if (editingDeviceId() === device.id) {
-                          <input
-                            class="record-edit-field"
-                            aria-label="Marca"
-                            [formControl]="deviceEditForm.controls.marca"
-                          />
-                        } @else {
-                          {{ device.marca || '—' }}
-                        }
-                      </dd>
-                      <dt>Modelo</dt>
-                      <dd>
-                        @if (editingDeviceId() === device.id) {
-                          <input
-                            class="record-edit-field"
-                            aria-label="Modelo"
-                            [formControl]="deviceEditForm.controls.modelo"
-                          />
-                        } @else {
-                          {{ device.modelo || '—' }}
-                        }
-                      </dd>
-                      <dt>Tipo</dt>
-                      <dd>
-                        @if (editingDeviceId() === device.id) {
-                          <input
-                            class="record-edit-field"
-                            aria-label="Tipo"
-                            [formControl]="deviceEditForm.controls.tipo"
-                          />
-                        } @else {
-                          {{ device.tipo }}
-                        }
-                      </dd>
-                      <dt>Número de serie</dt>
-                      <dd>
-                        @if (editingDeviceId() === device.id) {
-                          <input
-                            class="record-edit-field"
-                            aria-label="Número de serie"
-                            [formControl]="deviceEditForm.controls.numSerie"
-                          />
-                        } @else {
-                          {{ device.numSerie || '—' }}
-                        }
-                      </dd>
-                      <dt>Fecha de registro</dt>
-                      <dd>{{ device.fechaRegistro }}</dd>
-                      <dt>Descripción</dt>
-                      <dd>
-                        @if (editingDeviceId() === device.id) {
-                          <textarea
-                            class="record-edit-field device-description-edit"
-                            aria-label="Descripción"
-                            [formControl]="deviceEditForm.controls.descripcion"
-                          ></textarea>
-                        } @else {
-                          {{ device.descripcion || '—' }}
-                        }
-                      </dd>
-                    </dl>
-                  </article>
-                } @empty {
-                  <p class="records-state">Este cliente no tiene dispositivos asociados.</p>
-                }
-              </section>
-            </article>
-          }
-        </main>
+                  }
+                  <dl>
+                    <dt>Estado</dt>
+                    <dd>
+                      @if (editingDeviceId() === device.id) {
+                        <select
+                          class="record-edit-field"
+                          aria-label="Estado"
+                          [formControl]="deviceEditForm.controls.estado"
+                        >
+                          <option [value]="Estado.PENDIENTE">Pendiente</option>
+                          <option [value]="Estado.EN_PROCESO">En proceso</option>
+                          <option [value]="Estado.FINALIZADO">Finalizado</option>
+                          <option [value]="Estado.REPARADO">Reparado</option>
+                          <option [value]="Estado.ENTREGADO">Entregado</option>
+                          <option [value]="Estado.CANCELADO">Cancelado</option>
+                        </select>
+                      } @else {
+                        {{ device.estado || '—' }}
+                      }
+                    </dd>
+                    <dt>Marca</dt>
+                    <dd>
+                      @if (editingDeviceId() === device.id) {
+                        <input
+                          class="record-edit-field"
+                          aria-label="Marca"
+                          [formControl]="deviceEditForm.controls.marca"
+                        />
+                      } @else {
+                        {{ device.marca || '—' }}
+                      }
+                    </dd>
+                    <dt>Modelo</dt>
+                    <dd>
+                      @if (editingDeviceId() === device.id) {
+                        <input
+                          class="record-edit-field"
+                          aria-label="Modelo"
+                          [formControl]="deviceEditForm.controls.modelo"
+                        />
+                      } @else {
+                        {{ device.modelo || '—' }}
+                      }
+                    </dd>
+                    <dt>Tipo</dt>
+                    <dd>
+                      @if (editingDeviceId() === device.id) {
+                        <input
+                          class="record-edit-field"
+                          aria-label="Tipo"
+                          [formControl]="deviceEditForm.controls.tipo"
+                        />
+                      } @else {
+                        {{ device.tipo }}
+                      }
+                    </dd>
+                    <dt>Número de serie</dt>
+                    <dd>
+                      @if (editingDeviceId() === device.id) {
+                        <input
+                          class="record-edit-field"
+                          aria-label="Número de serie"
+                          [formControl]="deviceEditForm.controls.numSerie"
+                        />
+                      } @else {
+                        {{ device.numSerie || '—' }}
+                      }
+                    </dd>
+                    <dt>Fecha de registro</dt>
+                    <dd>{{ device.fechaRegistro }}</dd>
+                    <dt>Descripción</dt>
+                    <dd>
+                      @if (editingDeviceId() === device.id) {
+                        <textarea
+                          class="record-edit-field device-description-edit"
+                          aria-label="Descripción"
+                          [formControl]="deviceEditForm.controls.descripcion"
+                        ></textarea>
+                      } @else {
+                        {{ device.descripcion || '—' }}
+                      }
+                    </dd>
+                  </dl>
+                </article>
+              } @empty {
+                <p class="records-state">Este cliente no tiene dispositivos asociados.</p>
+              }
+            </section>
+          </article>
+        }
+      </main>
     </app-workspace-layout>
   `,
   styles: [
@@ -664,6 +682,7 @@ export class DetalleClientePage implements OnInit {
   private readonly builder = inject(FormBuilder).nonNullable;
 
   readonly profile = this.session.profile;
+  readonly Estado = Estado;
   readonly client = signal<Cliente | null>(null);
   readonly loading = signal(false);
   readonly logoutLoading = signal(false);
@@ -691,6 +710,7 @@ export class DetalleClientePage implements OnInit {
   });
   readonly deviceForm = this.builder.group({
     tipo: ['', Validators.required],
+    estado: [''],
     marca: [''],
     modelo: [''],
     numSerie: [''],
@@ -698,6 +718,7 @@ export class DetalleClientePage implements OnInit {
   });
   readonly deviceEditForm = this.builder.group({
     tipo: ['', Validators.required],
+    estado: this.builder.control(Estado.PENDIENTE, Validators.required),
     marca: [''],
     modelo: [''],
     numSerie: [''],
@@ -742,7 +763,9 @@ export class DetalleClientePage implements OnInit {
   async addDevice(): Promise<void> {
     const idCliente = this.clientId;
     if (idCliente === null) {
-      this.deviceError.set('No se puede registrar el dispositivo porque falta un ID de cliente válido.');
+      this.deviceError.set(
+        'No se puede registrar el dispositivo porque falta un ID de cliente válido.',
+      );
       return;
     }
 
@@ -796,7 +819,9 @@ export class DetalleClientePage implements OnInit {
   editDevice(device: Dispositivo): void {
     const id = device.id;
     if (id === undefined || !this.hasDeviceId(device)) {
-      this.deviceError.set('No se puede actualizar el dispositivo porque falta un ID numérico válido.');
+      this.deviceError.set(
+        'No se puede actualizar el dispositivo porque falta un ID numérico válido.',
+      );
       return;
     }
     if (
@@ -811,6 +836,7 @@ export class DetalleClientePage implements OnInit {
 
     this.deviceEditForm.reset({
       tipo: device.tipo,
+      estado: device.estado ?? Estado.PENDIENTE,
       marca: device.marca ?? '',
       modelo: device.modelo ?? '',
       numSerie: device.numSerie ?? '',
@@ -832,7 +858,9 @@ export class DetalleClientePage implements OnInit {
   async saveDevice(device: Dispositivo): Promise<void> {
     const id = device.id;
     if (id === undefined || !this.hasDeviceId(device)) {
-      this.deviceError.set('No se puede actualizar el dispositivo porque falta un ID numérico válido.');
+      this.deviceError.set(
+        'No se puede actualizar el dispositivo porque falta un ID numérico válido.',
+      );
       return;
     }
     if (this.editingDeviceId() !== id) return;
@@ -845,6 +873,7 @@ export class DetalleClientePage implements OnInit {
     const values = this.deviceEditForm.getRawValue();
     const data: ActualizarDispositivo = {
       tipo: values.tipo.trim(),
+      estado: values.estado,
       marca: values.marca.trim(),
       modelo: values.modelo.trim(),
       numSerie: values.numSerie.trim(),
@@ -887,11 +916,15 @@ export class DetalleClientePage implements OnInit {
     const idCliente = this.clientId;
     const idDispositivo = device.id;
     if (idCliente === null) {
-      this.deviceError.set('No se puede eliminar el dispositivo porque falta un ID de cliente válido.');
+      this.deviceError.set(
+        'No se puede eliminar el dispositivo porque falta un ID de cliente válido.',
+      );
       return;
     }
     if (idDispositivo === undefined || !this.hasDeviceId(device)) {
-      this.deviceError.set('No se puede eliminar el dispositivo porque falta un ID numérico válido.');
+      this.deviceError.set(
+        'No se puede eliminar el dispositivo porque falta un ID numérico válido.',
+      );
       return;
     }
 

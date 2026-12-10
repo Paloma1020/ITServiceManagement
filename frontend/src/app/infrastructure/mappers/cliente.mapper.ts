@@ -1,5 +1,6 @@
 import { Cliente } from '../../domain/entities/cliente';
 import { Dispositivo } from '../../domain/entities/dispositivo';
+import { Estado } from '../../domain/enums/estado';
 import { DetalleClienteDto } from '../dto/cliente.dto';
 import { DispositivoDto } from '../dto/dispositivo.dto';
 
@@ -83,7 +84,8 @@ function isDispositivoDto(value: unknown): value is DispositivoDto {
     isOptionalString(item['marca']) &&
     isOptionalString(item['modelo']) &&
     isOptionalString(item['numSerie']) &&
-    isOptionalString(item['descripcion'])
+    isOptionalString(item['descripcion']) &&
+    (item['estado'] == null || typeof item['estado'] === 'string')
   );
 }
 
@@ -105,7 +107,29 @@ function mapDispositivo(dto: DispositivoDto): Dispositivo {
     ...(dto.modelo != null ? { modelo: dto.modelo } : {}),
     ...(dto.numSerie != null ? { numSerie: dto.numSerie } : {}),
     ...(dto.descripcion != null ? { descripcion: dto.descripcion } : {}),
+    estado: dto.estado != null ? mapEstado(dto.estado) : Estado.PENDIENTE,
   };
+}
+
+function mapEstado(value: string): Estado {
+  switch (value) {
+    case Estado.PENDIENTE:
+      return Estado.PENDIENTE;
+    case Estado.EN_PROCESO:
+      return Estado.EN_PROCESO;
+    case Estado.FINALIZADO:
+    case 'FINALIZADA':
+      return Estado.FINALIZADO;
+    case Estado.REPARADO:
+      return Estado.REPARADO;
+    case Estado.ENTREGADO:
+      return Estado.ENTREGADO;
+    case Estado.CANCELADO:
+    case 'CANCELADA':
+      return Estado.CANCELADO;
+    default:
+      throw new Error(`Estado de dispositivo no reconocido: ${value}`);
+  }
 }
 
 function isOptionalString(value: unknown): value is string | null | undefined {

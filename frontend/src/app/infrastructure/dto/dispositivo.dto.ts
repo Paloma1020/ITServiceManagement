@@ -8,4 +8,5 @@ export interface DispositivoDto {
   numSerie?: string | null;
   descripcion?: string | null;
   fechaRegistro: string;
+  estado?: string | null;
 }

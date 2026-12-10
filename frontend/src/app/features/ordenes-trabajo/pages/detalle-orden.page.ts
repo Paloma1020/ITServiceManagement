@@ -313,560 +313,561 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
 
   template: `
     <app-workspace-layout>
-        <main class="dashboard-content">
-          <a class="order-back-link" routerLink="/ordenes-trabajo"> ← Volver a órdenes </a>
+      <main class="dashboard-content">
+        <a class="order-back-link" routerLink="/ordenes-trabajo"> ← Volver a órdenes </a>
+        <div>
+          <span class="eyebrow">GESTIÓN DE OPERACIONES</span>
+        </div>
+        <div class="dashboard-title-row">
           <div>
-            <span class="eyebrow">GESTIÓN DE OPERACIONES</span>
+            <h1>Detalle de orden de trabajo</h1>
+            <p>Consulta y modifica la información de la orden.</p>
           </div>
-          <div class="dashboard-title-row">
-            <div>
-              <h1>Detalle de orden de trabajo</h1>
-              <p>Consulta y modifica la información de la orden.</p>
+
+          <span class="welcome-icon" aria-hidden="true">▤</span>
+        </div>
+
+        @if (loading()) {
+          <p class="records-state" role="status">Cargando orden de trabajo...</p>
+        } @else if (!loaded()) {
+          @if (error()) {
+            <div class="notice-error" role="alert">
+              {{ error() }}
+              <button type="button" (click)="loadOrder()">Reintentar</button>
             </div>
+          }
+        } @else {
+          @if (error()) {
+            <div class="notice-error" role="alert">{{ error() }}</div>
+          }
+          @if (success()) {
+            <div class="notice-success" role="status">
+              {{ success() }}
+            </div>
+          }
 
-            <span class="welcome-icon" aria-hidden="true">▤</span>
-          </div>
+          <div [formGroup]="form">
+            <section class="order-detail-card" aria-labelledby="order-info-heading">
+              <header class="report-section-header">
+                <div>
+                  <h2 id="order-info-heading">Orden de trabajo</h2>
+                  <p>Resumen general de la orden y su asignación.</p>
+                </div>
+              </header>
 
-          @if (loading()) {
-            <p class="records-state" role="status">Cargando orden de trabajo...</p>
-          } @else if (!loaded()) {
-            @if (error()) {
-              <div class="notice-error" role="alert">
-                {{ error() }}
-                <button type="button" (click)="loadOrder()">Reintentar</button>
-              </div>
-            }
-          } @else {
-            @if (error()) {
-              <div class="notice-error" role="alert">{{ error() }}</div>
-            }
-            @if (success()) {
-              <div class="notice-success" role="status">
-                {{ success() }}
-              </div>
-            }
-
-            <div [formGroup]="form">
-              <section class="order-detail-card" aria-labelledby="order-info-heading">
-                <header class="report-section-header">
-                  <div>
-                    <h2 id="order-info-heading">Orden de trabajo</h2>
-                    <p>Resumen general de la orden y su asignación.</p>
-                  </div>
-                </header>
-
-                <div class="report-grid">
-                  <div class="report-field">
-                    <span class="report-label">Número de orden</span>
-                    <strong class="report-value">{{ form.controls.numeroOrden.value || '—' }}</strong>
-                  </div>
-
-                  <div class="report-field">
-                    <label class="report-label" for="order-state">Estado</label>
-                    <div class="report-status">
-                      <select id="order-state" [formControl]="estadoControl">
-                        <option [value]="Estado.PENDIENTE">Pendiente</option>
-                        <option [value]="Estado.EN_PROCESO">En proceso</option>
-                        <option [value]="Estado.FINALIZADO">Finalizada</option>
-                        <option [value]="Estado.CANCELADO">Cancelada</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div class="report-field">
-                    <span class="report-label">Cliente</span>
-                    <strong class="report-value">{{ clientName }}</strong>
-                  </div>
-
-                  <div class="report-field">
-                    <span class="report-label">Número de cliente</span>
-                    <strong class="report-value">{{ clientNumber }}</strong>
-                  </div>
-
-                  <div class="report-field">
-                    <span class="report-label">Fecha de creación</span>
-                    <strong class="report-value">
-                      {{
-                        orderCreationDate
-                          ? (orderCreationDate | date: 'dd/MM/yyyy HH:mm')
-                          : '—'
-                      }}
-                    </strong>
-                  </div>
-
-                  <div class="report-field">
-                    <span class="report-label">Última actualización</span>
-                    <strong class="report-value">
-                      {{
-                        orderUpdateDate
-                          ? (orderUpdateDate | date: 'dd/MM/yyyy HH:mm')
-                          : '—'
-                      }}
-                    </strong>
-                  </div>
-
-                  @if (editing()) {
-                    <div class="report-field">
-                      <label class="report-label" for="order-delivery-date">Fecha de entrega</label>
-                      <input id="order-delivery-date" type="date" formControlName="fechaEntrega" />
-                    </div>
-
-                    <div class="report-field report-field-wide">
-                      <label class="report-label" for="order-description">Descripción</label>
-                      <textarea id="order-description" formControlName="descripcion"></textarea>
-                    </div>
-
-                    <div class="report-field report-field-wide">
-                      <label class="report-label" for="order-employee-id">Empleado asignado</label>
-                      <select id="order-employee-id" formControlName="idEmpleado">
-                        <option [ngValue]="null" disabled>Selecciona un empleado</option>
-                        @for (employee of selectableEmployees; track employee.id) {
-                          <option [ngValue]="employee.id">
-                            {{ employee.nombre }} {{ employee.apellidos }}
-                          </option>
-                        }
-                      </select>
-                      @if (loadingEmployees()) {
-                        <span role="status">Cargando empleados...</span>
-                      } @else if (employeesError()) {
-                        <span class="notice-error" role="alert">
-                          {{ employeesError() }}
-                          <button type="button" (click)="loadEmployees()">Reintentar</button>
-                        </span>
-                      } @else if (selectableEmployees.length === 0) {
-                        <span class="notice-error" role="alert">
-                          El listado no contiene empleados con un ID numérico disponible.
-                        </span>
-                      }
-                    </div>
-                  } @else {
-                    <div class="report-field">
-                      <span class="report-label">Fecha de entrega</span>
-                      <strong class="report-value">
-                        {{ form.controls.fechaEntrega.value || '—' }}
-                      </strong>
-                    </div>
-                    <div class="report-field report-field-wide">
-                      <span class="report-label">Descripción</span>
-                      <strong class="report-value report-value-description">
-                        {{ form.controls.descripcion.value || '—' }}
-                      </strong>
-                    </div>
-                    <div class="report-field report-field-wide">
-                      <span class="report-label">Empleado asignado</span>
-                      <strong class="report-value">{{ assignedEmployeeName }}</strong>
-                    </div>
-                  }
+              <div class="report-grid">
+                <div class="report-field">
+                  <span class="report-label">Número de orden</span>
+                  <strong class="report-value">{{ form.controls.numeroOrden.value || '—' }}</strong>
                 </div>
 
-                <div class="form-actions">
-                  @if (!editing()) {
-                    <button type="button" (click)="modificar()" [disabled]="orderId() === null">
-                      Editar orden de trabajo
-                    </button>
+                <div class="report-field">
+                  <label class="report-label" for="order-state">Estado</label>
+                  <div class="report-status">
+                    <select id="order-state" [formControl]="estadoControl">
+                      <option [value]="Estado.PENDIENTE">Pendiente</option>
+                      <option [value]="Estado.EN_PROCESO">En proceso</option>
+                      <option [value]="Estado.REPARADO">Reparado</option>
+                      <option [value]="Estado.ENTREGADO">Entregado</option>
+                      <option [value]="Estado.FINALIZADO">Finalizado</option>
+                      <option [value]="Estado.CANCELADO">Cancelado</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="report-field">
+                  <span class="report-label">Cliente</span>
+                  <strong class="report-value">{{ clientName }}</strong>
+                </div>
+
+                <div class="report-field">
+                  <span class="report-label">Número de cliente</span>
+                  <strong class="report-value">{{ clientNumber }}</strong>
+                </div>
+
+                <div class="report-field">
+                  <span class="report-label">Fecha de creación</span>
+                  <strong class="report-value">
+                    {{ orderCreationDate ? (orderCreationDate | date: 'dd/MM/yyyy HH:mm') : '—' }}
+                  </strong>
+                </div>
+
+                <div class="report-field">
+                  <span class="report-label">Última actualización</span>
+                  <strong class="report-value">
+                    {{ orderUpdateDate ? (orderUpdateDate | date: 'dd/MM/yyyy HH:mm') : '—' }}
+                  </strong>
+                </div>
+
+                @if (editing()) {
+                  <div class="report-field">
+                    <label class="report-label" for="order-delivery-date">Fecha de entrega</label>
+                    <input id="order-delivery-date" type="date" formControlName="fechaEntrega" />
+                  </div>
+
+                  <div class="report-field report-field-wide">
+                    <label class="report-label" for="order-description">Descripción</label>
+                    <textarea id="order-description" formControlName="descripcion"></textarea>
+                  </div>
+
+                  <div class="report-field report-field-wide">
+                    <label class="report-label" for="order-employee-id">Empleado asignado</label>
+                    <select id="order-employee-id" formControlName="idEmpleado">
+                      <option [ngValue]="null" disabled>Selecciona un empleado</option>
+                      @for (employee of selectableEmployees; track employee.id) {
+                        <option [ngValue]="employee.id">
+                          {{ employee.nombre }} {{ employee.apellidos }}
+                        </option>
+                      }
+                    </select>
+                    @if (loadingEmployees()) {
+                      <span role="status">Cargando empleados...</span>
+                    } @else if (employeesError()) {
+                      <span class="notice-error" role="alert">
+                        {{ employeesError() }}
+                        <button type="button" (click)="loadEmployees()">Reintentar</button>
+                      </span>
+                    } @else if (selectableEmployees.length === 0) {
+                      <span class="notice-error" role="alert">
+                        El listado no contiene empleados con un ID numérico disponible.
+                      </span>
+                    }
+                  </div>
+                } @else {
+                  <div class="report-field">
+                    <span class="report-label">Fecha de entrega</span>
+                    <strong class="report-value">
+                      {{ form.controls.fechaEntrega.value || '—' }}
+                    </strong>
+                  </div>
+                  <div class="report-field report-field-wide">
+                    <span class="report-label">Descripción</span>
+                    <strong class="report-value report-value-description">
+                      {{ form.controls.descripcion.value || '—' }}
+                    </strong>
+                  </div>
+                  <div class="report-field report-field-wide">
+                    <span class="report-label">Empleado asignado</span>
+                    <strong class="report-value">{{ assignedEmployeeName }}</strong>
+                  </div>
+                }
+              </div>
+
+              <div class="form-actions">
+                @if (!editing()) {
+                  <button type="button" (click)="modificar()" [disabled]="orderId() === null">
+                    Editar orden de trabajo
+                  </button>
+                } @else {
+                  <button type="button" (click)="cancelar()" [disabled]="saving() || savingState()">
+                    Cancelar
+                  </button>
+                  <button
+                    type="button"
+                    class="save-action"
+                    (click)="guardar()"
+                    [disabled]="
+                      saving() ||
+                      savingState() ||
+                      loadingEmployees() ||
+                      employeesError() !== '' ||
+                      selectableEmployees.length === 0
+                    "
+                  >
+                    {{ saving() ? 'Guardando...' : 'Guardar' }}
+                  </button>
+                }
+                @if (estadoChanged()) {
+                  <button
+                    type="button"
+                    class="save-action"
+                    (click)="guardarEstado()"
+                    [disabled]="savingState() || saving()"
+                  >
+                    {{ savingState() ? 'Guardando...' : 'Guardar estado' }}
+                  </button>
+                }
+              </div>
+            </section>
+
+            <section class="order-detail-card" formGroupName="dispositivo">
+              <header class="report-section-header">
+                <div>
+                  <h2>Dispositivo</h2>
+                  <p>Identificación y características del dispositivo asociado.</p>
+                </div>
+              </header>
+
+              <div class="report-grid">
+                <div class="report-field">
+                  <span class="report-label">Número de dispositivo</span>
+                  <strong class="report-value">
+                    {{ form.controls.dispositivo.controls.numeroDispositivo.value || '—' }}
+                  </strong>
+                </div>
+                <div class="report-field">
+                  <span class="report-label">Tipo</span>
+                  @if (editingDevice()) {
+                    <input id="device-type" formControlName="tipo" />
                   } @else {
+                    <strong class="report-value">
+                      {{ form.controls.dispositivo.controls.tipo.value || '—' }}
+                    </strong>
+                  }
+                </div>
+                <div class="report-field">
+                  <span class="report-label">Fecha de registro</span>
+                  <strong class="report-value">{{ deviceRegistrationDate }}</strong>
+                </div>
+                <div class="report-field">
+                  <span class="report-label">Estado</span>
+                  @if (editingDevice()) {
+                    <select id="device-state" formControlName="estado">
+                      <option [value]="Estado.PENDIENTE">Pendiente</option>
+                      <option [value]="Estado.EN_PROCESO">En proceso</option>
+                      <option [value]="Estado.FINALIZADO">Finalizado</option>
+                      <option [value]="Estado.REPARADO">Reparado</option>
+                      <option [value]="Estado.ENTREGADO">Entregado</option>
+                      <option [value]="Estado.CANCELADO">Cancelado</option>
+                    </select>
+                  } @else {
+                    <strong class="report-value">
+                      {{ form.controls.dispositivo.controls.estado.value || 'Pendiente' }}
+                    </strong>
+                  }
+                </div>
+                <div class="report-field">
+                  <span class="report-label">Marca</span>
+                  @if (editingDevice()) {
+                    <input id="device-brand" formControlName="marca" />
+                  } @else {
+                    <strong class="report-value">
+                      {{ form.controls.dispositivo.controls.marca.value || '—' }}
+                    </strong>
+                  }
+                </div>
+                <div class="report-field">
+                  <span class="report-label">Modelo</span>
+                  @if (editingDevice()) {
+                    <input id="device-model" formControlName="modelo" />
+                  } @else {
+                    <strong class="report-value">
+                      {{ form.controls.dispositivo.controls.modelo.value || '—' }}
+                    </strong>
+                  }
+                </div>
+                <div class="report-field">
+                  <span class="report-label">Número de serie</span>
+                  @if (editingDevice()) {
+                    <input id="device-serial" formControlName="numSerie" />
+                  } @else {
+                    <strong class="report-value">
+                      {{ form.controls.dispositivo.controls.numSerie.value || '—' }}
+                    </strong>
+                  }
+                </div>
+                <div class="report-field report-field-wide">
+                  <span class="report-label">Descripción</span>
+                  @if (editingDevice()) {
+                    <textarea id="device-description" formControlName="descripcion"></textarea>
+                  } @else {
+                    <strong class="report-value report-value-description">
+                      {{ form.controls.dispositivo.controls.descripcion.value || '—' }}
+                    </strong>
+                  }
+                </div>
+              </div>
+
+              <div class="form-actions">
+                @if (!editingDevice()) {
+                  <button
+                    type="button"
+                    (click)="editarDispositivo()"
+                    [disabled]="deviceId() === null"
+                  >
+                    Editar dispositivo
+                  </button>
+                } @else {
+                  <button type="button" (click)="cancelarDispositivo()" [disabled]="savingDevice()">
+                    Cancelar
+                  </button>
+                  <button
+                    type="button"
+                    class="save-action"
+                    (click)="guardarDispositivo()"
+                    [disabled]="savingDevice()"
+                  >
+                    {{ savingDevice() ? 'Guardando...' : 'Guardar' }}
+                  </button>
+                }
+              </div>
+              @if (deviceId() === null) {
+                <p class="records-state" role="status">
+                  El backend debe devolver el ID numérico del dispositivo para poder editarlo.
+                </p>
+              }
+            </section>
+
+            <section class="order-detail-card" aria-labelledby="order-operations-title">
+              <div class="operation-toolbar">
+                <h2 id="order-operations-title">Operaciones ({{ operations().length }})</h2>
+                <button
+                  class="add-operation-button"
+                  type="button"
+                  (click)="mostrarFormularioOperacion()"
+                  [disabled]="
+                    addingOperation() ||
+                    savingOperation() ||
+                    deletingOperation() !== null ||
+                    confirmingDeleteOperation() !== null ||
+                    orderId() === null ||
+                    loadingEmployees() ||
+                    editingOperation() !== null
+                  "
+                >
+                  Añadir operación
+                </button>
+              </div>
+              @if (addingOperation()) {
+                <div class="operation-form" formGroupName="operacion">
+                  <h3>Nueva operación</h3>
+                  <div class="form-field">
+                    <label for="new-operation-description">Descripción</label>
+                    <textarea
+                      id="new-operation-description"
+                      formControlName="descripcion"
+                      placeholder="Describe el trabajo realizado..."
+                    ></textarea>
+                  </div>
+                  <div class="form-field">
+                    <label for="new-operation-state">Estado</label>
+                    <select id="new-operation-state" formControlName="estado">
+                      <option [value]="Estado.PENDIENTE">Pendiente</option>
+                      <option [value]="Estado.EN_PROCESO">En proceso</option>
+                      <option [value]="Estado.REPARADO">Reparado</option>
+                      <option [value]="Estado.ENTREGADO">Entregado</option>
+                      <option [value]="Estado.FINALIZADO">Finalizado</option>
+                      <option [value]="Estado.CANCELADO">Cancelado</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label for="new-operation-employee">Empleado asignado</label>
+                    <select id="new-operation-employee" formControlName="empleadoId">
+                      <option [ngValue]="null" disabled>Selecciona un empleado</option>
+                      @for (employee of selectableEmployees; track employee.id) {
+                        <option [ngValue]="employee.id">
+                          {{ employee.nombre }} {{ employee.apellidos }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+                  @if (employeesError()) {
+                    <div class="notice-error" role="alert">{{ employeesError() }}</div>
+                  } @else if (selectableEmployees.length === 0) {
+                    <div class="notice-error" role="alert">
+                      El listado no contiene empleados con un ID numérico disponible.
+                    </div>
+                  }
+                  <div class="form-actions">
                     <button
                       type="button"
-                      (click)="cancelar()"
-                      [disabled]="saving() || savingState()"
+                      (click)="cancelarNuevaOperacion()"
+                      [disabled]="savingOperation()"
                     >
                       Cancelar
                     </button>
                     <button
                       type="button"
                       class="save-action"
-                      (click)="guardar()"
+                      (click)="guardarNuevaOperacion()"
                       [disabled]="
-                        saving() ||
-                        savingState() ||
+                        savingOperation() ||
                         loadingEmployees() ||
                         employeesError() !== '' ||
                         selectableEmployees.length === 0
                       "
                     >
-                      {{ saving() ? 'Guardando...' : 'Guardar' }}
+                      {{ savingOperation() ? 'Guardando...' : 'Guardar operación' }}
                     </button>
-                  }
-                  @if (estadoChanged()) {
-                    <button
-                      type="button"
-                      class="save-action"
-                      (click)="guardarEstado()"
-                      [disabled]="savingState() || saving()"
-                    >
-                      {{ savingState() ? 'Guardando...' : 'Guardar estado' }}
-                    </button>
-                  }
-                </div>
-              </section>
-
-              <section class="order-detail-card" formGroupName="dispositivo">
-                <header class="report-section-header">
-                  <div>
-                    <h2>Dispositivo</h2>
-                    <p>Identificación y características del dispositivo asociado.</p>
-                  </div>
-                </header>
-
-                <div class="report-grid">
-                  <div class="report-field">
-                    <span class="report-label">Número de dispositivo</span>
-                    <strong class="report-value">
-                      {{ form.controls.dispositivo.controls.numeroDispositivo.value || '—' }}
-                    </strong>
-                  </div>
-                  <div class="report-field">
-                    <span class="report-label">Tipo</span>
-                    @if (editingDevice()) {
-                      <input id="device-type" formControlName="tipo" />
-                    } @else {
-                      <strong class="report-value">
-                        {{ form.controls.dispositivo.controls.tipo.value || '—' }}
-                      </strong>
-                    }
-                  </div>
-                  <div class="report-field">
-                    <span class="report-label">Fecha de registro</span>
-                    <strong class="report-value">{{ deviceRegistrationDate }}</strong>
-                  </div>
-                  <div class="report-field">
-                    <span class="report-label">Marca</span>
-                    @if (editingDevice()) {
-                      <input id="device-brand" formControlName="marca" />
-                    } @else {
-                      <strong class="report-value">
-                        {{ form.controls.dispositivo.controls.marca.value || '—' }}
-                      </strong>
-                    }
-                  </div>
-                  <div class="report-field">
-                    <span class="report-label">Modelo</span>
-                    @if (editingDevice()) {
-                      <input id="device-model" formControlName="modelo" />
-                    } @else {
-                      <strong class="report-value">
-                        {{ form.controls.dispositivo.controls.modelo.value || '—' }}
-                      </strong>
-                    }
-                  </div>
-                  <div class="report-field">
-                    <span class="report-label">Número de serie</span>
-                    @if (editingDevice()) {
-                      <input id="device-serial" formControlName="numSerie" />
-                    } @else {
-                      <strong class="report-value">
-                        {{ form.controls.dispositivo.controls.numSerie.value || '—' }}
-                      </strong>
-                    }
-                  </div>
-                  <div class="report-field report-field-wide">
-                    <span class="report-label">Descripción</span>
-                    @if (editingDevice()) {
-                      <textarea id="device-description" formControlName="descripcion"></textarea>
-                    } @else {
-                      <strong class="report-value report-value-description">
-                        {{ form.controls.dispositivo.controls.descripcion.value || '—' }}
-                      </strong>
-                    }
                   </div>
                 </div>
-
-                <div class="form-actions">
-                  @if (!editingDevice()) {
-                    <button
-                      type="button"
-                      (click)="editarDispositivo()"
-                      [disabled]="deviceId() === null"
-                    >
-                      Editar dispositivo
-                    </button>
-                  } @else {
-                    <button
-                      type="button"
-                      (click)="cancelarDispositivo()"
-                      [disabled]="savingDevice()"
-                    >
-                      Cancelar
-                    </button>
-                    <button
-                      type="button"
-                      class="save-action"
-                      (click)="guardarDispositivo()"
-                      [disabled]="savingDevice()"
-                    >
-                      {{ savingDevice() ? 'Guardando...' : 'Guardar' }}
-                    </button>
-                  }
-                </div>
-                @if (deviceId() === null) {
-                  <p class="records-state" role="status">
-                    El backend debe devolver el ID numérico del dispositivo para poder editarlo.
-                  </p>
-                }
-              </section>
-
-              <section class="order-detail-card" aria-labelledby="order-operations-title">
-                <div class="operation-toolbar">
-                  <h2 id="order-operations-title">Operaciones ({{ operations().length }})</h2>
-                  <button
-                    class="add-operation-button"
-                    type="button"
-                    (click)="mostrarFormularioOperacion()"
-                    [disabled]="
-                      addingOperation() ||
-                      savingOperation() ||
-                      deletingOperation() !== null ||
-                      confirmingDeleteOperation() !== null ||
-                      orderId() === null ||
-                      loadingEmployees() ||
-                      editingOperation() !== null
-                    "
-                  >
-                    Añadir operación
-                  </button>
-                </div>
-                @if (addingOperation()) {
-                  <div class="operation-form" formGroupName="operacion">
-                    <h3>Nueva operación</h3>
-                    <div class="form-field">
-                      <label for="new-operation-description">Descripción</label>
-                      <textarea
-                        id="new-operation-description"
-                        formControlName="descripcion"
-                        placeholder="Describe el trabajo realizado..."
-                      ></textarea>
-                    </div>
-                    <div class="form-field">
-                      <label for="new-operation-state">Estado</label>
-                      <select id="new-operation-state" formControlName="estado">
-                        <option [value]="Estado.PENDIENTE">Pendiente</option>
-                        <option [value]="Estado.EN_PROCESO">En proceso</option>
-                        <option [value]="Estado.FINALIZADO">Finalizada</option>
-                        <option [value]="Estado.CANCELADO">Cancelada</option>
-                      </select>
-                    </div>
-                    <div class="form-field">
-                      <label for="new-operation-employee">Empleado asignado</label>
-                      <select id="new-operation-employee" formControlName="empleadoId">
-                        <option [ngValue]="null" disabled>Selecciona un empleado</option>
-                        @for (employee of selectableEmployees; track employee.id) {
-                          <option [ngValue]="employee.id">
-                            {{ employee.nombre }} {{ employee.apellidos }}
-                          </option>
-                        }
-                      </select>
-                    </div>
-                    @if (employeesError()) {
-                      <div class="notice-error" role="alert">{{ employeesError() }}</div>
-                    } @else if (selectableEmployees.length === 0) {
-                      <div class="notice-error" role="alert">
-                        El listado no contiene empleados con un ID numérico disponible.
+              }
+              @for (operation of operations(); track operation.numeroOperacion) {
+                <article class="order-operation">
+                  <h3>
+                    @if (operation.id; as operationId) {
+                      <a [routerLink]="['/operaciones', operationId]">
+                        Operación {{ operation.numeroOperacion }}
+                      </a>
+                    } @else {
+                      Operación {{ operation.numeroOperacion }}
+                    }
+                  </h3>
+                  @if (editingOperation() === operation.numeroOperacion) {
+                    <div formGroupName="operacion">
+                      <div class="form-field">
+                        <label [for]="'operation-description-' + operation.numeroOperacion">
+                          Descripción
+                        </label>
+                        <textarea
+                          [id]="'operation-description-' + operation.numeroOperacion"
+                          formControlName="descripcion"
+                        ></textarea>
                       </div>
-                    }
+                      <div class="form-field">
+                        <label [for]="'operation-state-' + operation.numeroOperacion">
+                          Estado
+                        </label>
+                        <select
+                          [id]="'operation-state-' + operation.numeroOperacion"
+                          formControlName="estado"
+                        >
+                          <option [value]="Estado.PENDIENTE">Pendiente</option>
+                          <option [value]="Estado.EN_PROCESO">En proceso</option>
+                          <option [value]="Estado.REPARADO">Reparado</option>
+                          <option [value]="Estado.ENTREGADO">Entregado</option>
+                          <option [value]="Estado.FINALIZADO">Finalizado</option>
+                          <option [value]="Estado.CANCELADO">Cancelado</option>
+                        </select>
+                      </div>
+                      <div class="form-field">
+                        <label [for]="'operation-employee-' + operation.numeroOperacion">
+                          Empleado asignado
+                        </label>
+                        <select
+                          [id]="'operation-employee-' + operation.numeroOperacion"
+                          formControlName="empleadoId"
+                        >
+                          @for (employee of selectableEmployees; track employee.id) {
+                            <option [ngValue]="employee.id">
+                              {{ employee.nombre }} {{ employee.apellidos }}
+                            </option>
+                          }
+                        </select>
+                      </div>
+                    </div>
                     <div class="form-actions">
-                      <button
-                        type="button"
-                        (click)="cancelarNuevaOperacion()"
-                        [disabled]="savingOperation()"
-                      >
-                        Cancelar
-                      </button>
+                      <button type="button" (click)="cancelarOperacion()">Cancelar</button>
                       <button
                         type="button"
                         class="save-action"
-                        (click)="guardarNuevaOperacion()"
-                        [disabled]="
-                          savingOperation() ||
-                          loadingEmployees() ||
-                          employeesError() !== '' ||
-                          selectableEmployees.length === 0
-                        "
+                        (click)="guardarCambiosOperacion()"
+                        [disabled]="savingOperation()"
                       >
-                        {{ savingOperation() ? 'Guardando...' : 'Guardar operación' }}
+                        {{ savingOperation() ? 'Guardando...' : 'Guardar cambios' }}
                       </button>
                     </div>
-                  </div>
-                }
-                @for (operation of operations(); track operation.numeroOperacion) {
-                  <article class="order-operation">
-                    <h3>
-                      @if (operation.id; as operationId) {
-                        <a [routerLink]="['/operaciones', operationId]">
-                          Operación {{ operation.numeroOperacion }}
-                        </a>
-                      } @else {
-                        Operación {{ operation.numeroOperacion }}
-                      }
-                    </h3>
-                    @if (editingOperation() === operation.numeroOperacion) {
-                      <div formGroupName="operacion">
-                        <div class="form-field">
-                          <label [for]="'operation-description-' + operation.numeroOperacion">
-                            Descripción
-                          </label>
-                          <textarea
-                            [id]="'operation-description-' + operation.numeroOperacion"
-                            formControlName="descripcion"
-                          ></textarea>
-                        </div>
-                        <div class="form-field">
-                          <label [for]="'operation-state-' + operation.numeroOperacion">
-                            Estado
-                          </label>
-                          <select
-                            [id]="'operation-state-' + operation.numeroOperacion"
-                            formControlName="estado"
-                          >
-                            <option [value]="Estado.PENDIENTE">Pendiente</option>
-                            <option [value]="Estado.EN_PROCESO">En proceso</option>
-                            <option [value]="Estado.FINALIZADO">Finalizada</option>
-                            <option [value]="Estado.CANCELADO">Cancelada</option>
-                          </select>
-                        </div>
-                        <div class="form-field">
-                          <label [for]="'operation-employee-' + operation.numeroOperacion">
-                            Empleado asignado
-                          </label>
-                          <select
-                            [id]="'operation-employee-' + operation.numeroOperacion"
-                            formControlName="empleadoId"
-                          >
-                            @for (employee of selectableEmployees; track employee.id) {
-                              <option [ngValue]="employee.id">
-                                {{ employee.nombre }} {{ employee.apellidos }}
-                              </option>
-                            }
-                          </select>
-                        </div>
+                  } @else {
+                    <div class="report-grid">
+                      <div class="report-field report-field-wide">
+                        <span class="report-label">Descripción</span>
+                        <strong class="report-value report-value-description">
+                          {{ operation.descripcion }}
+                        </strong>
                       </div>
-                      <div class="form-actions">
+                      <div class="report-field">
+                        <span class="report-label">Estado</span>
+                        <strong class="report-value">{{ operation.estado }}</strong>
+                      </div>
+                      <div class="report-field">
+                        <span class="report-label">Empleado asignado</span>
+                        <strong class="report-value">
+                          {{ operation.nombreEmpleado }} · {{ operation.numeroEmpleado }}
+                        </strong>
+                      </div>
+                      <div class="report-field">
+                        <span class="report-label">Orden asociada</span>
+                        <strong class="report-value">{{ operation.numeroOrden }}</strong>
+                      </div>
+                      <div class="report-field">
+                        <span class="report-label">Fecha de creación</span>
+                        <strong class="report-value">
+                          {{
+                            operation.dateCreation
+                              ? (operation.dateCreation | date: 'dd/MM/yyyy HH:mm')
+                              : '—'
+                          }}
+                        </strong>
+                      </div>
+                      <div class="report-field">
+                        <span class="report-label">Última actualización</span>
+                        <strong class="report-value">
+                          {{
+                            operation.dateUpdate
+                              ? (operation.dateUpdate | date: 'dd/MM/yyyy HH:mm')
+                              : '—'
+                          }}
+                        </strong>
+                      </div>
+                    </div>
+                    <div class="form-actions">
+                      <button
+                        type="button"
+                        (click)="editarOperacion(operation)"
+                        [disabled]="
+                          addingOperation() ||
+                          editingOperation() !== null ||
+                          deletingOperation() !== null ||
+                          confirmingDeleteOperation() !== null
+                        "
+                      >
+                        Editar operación
+                      </button>
+                      <button
+                        class="records-delete-button"
+                        type="button"
+                        (click)="solicitarEliminarOperacion(operation)"
+                        [disabled]="
+                          addingOperation() ||
+                          editingOperation() !== null ||
+                          savingOperation() ||
+                          deletingOperation() !== null ||
+                          confirmingDeleteOperation() !== null
+                        "
+                      >
+                        Eliminar operación
+                      </button>
+                    </div>
+                    @if (confirmingDeleteOperation() === operation.numeroOperacion) {
+                      <div
+                        class="records-selection-notice"
+                        role="group"
+                        aria-label="Confirmar eliminación de operación"
+                      >
+                        <span>
+                          ¿Eliminar la operación {{ operation.numeroOperacion }}? Esta acción no se
+                          puede deshacer.
+                        </span>
                         <button
                           type="button"
-                          (click)="cancelarOperacion()"
+                          (click)="cancelarEliminacionOperacion()"
+                          [disabled]="deletingOperation() !== null"
                         >
                           Cancelar
                         </button>
                         <button
-                          type="button"
-                          class="save-action"
-                          (click)="guardarCambiosOperacion()"
-                          [disabled]="savingOperation()"
-                        >
-                          {{ savingOperation() ? 'Guardando...' : 'Guardar cambios' }}
-                        </button>
-                      </div>
-                    } @else {
-                      <div class="report-grid">
-                        <div class="report-field report-field-wide">
-                          <span class="report-label">Descripción</span>
-                          <strong class="report-value report-value-description">
-                            {{ operation.descripcion }}
-                          </strong>
-                        </div>
-                        <div class="report-field">
-                          <span class="report-label">Estado</span>
-                          <strong class="report-value">{{ operation.estado }}</strong>
-                        </div>
-                        <div class="report-field">
-                          <span class="report-label">Empleado asignado</span>
-                          <strong class="report-value">
-                            {{ operation.nombreEmpleado }} · {{ operation.numeroEmpleado }}
-                          </strong>
-                        </div>
-                        <div class="report-field">
-                          <span class="report-label">Orden asociada</span>
-                          <strong class="report-value">{{ operation.numeroOrden }}</strong>
-                        </div>
-                        <div class="report-field">
-                          <span class="report-label">Fecha de creación</span>
-                          <strong class="report-value">
-                            {{
-                              operation.dateCreation
-                                ? (operation.dateCreation | date: 'dd/MM/yyyy HH:mm')
-                                : '—'
-                            }}
-                          </strong>
-                        </div>
-                        <div class="report-field">
-                          <span class="report-label">Última actualización</span>
-                          <strong class="report-value">
-                            {{
-                              operation.dateUpdate
-                                ? (operation.dateUpdate | date: 'dd/MM/yyyy HH:mm')
-                                : '—'
-                            }}
-                          </strong>
-                        </div>
-                      </div>
-                      <div class="form-actions">
-                        <button
-                          type="button"
-                          (click)="editarOperacion(operation)"
-                          [disabled]="
-                            addingOperation() ||
-                            editingOperation() !== null ||
-                            deletingOperation() !== null ||
-                            confirmingDeleteOperation() !== null
-                          "
-                        >
-                          Editar operación
-                        </button>
-                        <button
                           class="records-delete-button"
                           type="button"
-                          (click)="solicitarEliminarOperacion(operation)"
-                          [disabled]="
-                            addingOperation() ||
-                            editingOperation() !== null ||
-                            savingOperation() ||
-                            deletingOperation() !== null ||
-                            confirmingDeleteOperation() !== null
-                          "
+                          (click)="eliminarOperacion(operation)"
+                          [disabled]="deletingOperation() !== null"
                         >
-                          Eliminar operación
+                          {{
+                            deletingOperation() === operation.numeroOperacion
+                              ? 'Eliminando...'
+                              : 'Confirmar eliminación'
+                          }}
                         </button>
                       </div>
-                      @if (confirmingDeleteOperation() === operation.numeroOperacion) {
-                        <div
-                          class="records-selection-notice"
-                          role="group"
-                          aria-label="Confirmar eliminación de operación"
-                        >
-                          <span>
-                            ¿Eliminar la operación {{ operation.numeroOperacion }}? Esta acción no
-                            se puede deshacer.
-                          </span>
-                          <button
-                            type="button"
-                            (click)="cancelarEliminacionOperacion()"
-                            [disabled]="deletingOperation() !== null"
-                          >
-                            Cancelar
-                          </button>
-                          <button
-                            class="records-delete-button"
-                            type="button"
-                            (click)="eliminarOperacion(operation)"
-                            [disabled]="deletingOperation() !== null"
-                          >
-                            {{
-                              deletingOperation() === operation.numeroOperacion
-                                ? 'Eliminando...'
-                                : 'Confirmar eliminación'
-                            }}
-                          </button>
-                        </div>
-                      }
                     }
-                  </article>
-                } @empty {
-                  <p class="records-state">Esta orden todavía no tiene operaciones.</p>
-                }
-              </section>
-
-            </div>
-          }
-        </main>
+                  }
+                </article>
+              } @empty {
+                <p class="records-state">Esta orden todavía no tiene operaciones.</p>
+              }
+            </section>
+          </div>
+        }
+      </main>
     </app-workspace-layout>
   `,
 })
@@ -912,13 +913,11 @@ export class DetalleOrdenPage implements OnInit {
     numeroOrden: [''],
     descripcion: ['', Validators.required],
     fechaEntrega: ['', Validators.required],
-    idEmpleado: this.fb.control<number | null>(null, [
-      Validators.required,
-      Validators.min(1),
-    ]),
+    idEmpleado: this.fb.control<number | null>(null, [Validators.required, Validators.min(1)]),
     dispositivo: this.fb.nonNullable.group({
       numeroDispositivo: [''],
       tipo: [''],
+      estado: [Estado.PENDIENTE, Validators.required],
       marca: [''],
       modelo: [''],
       numSerie: [''],
@@ -927,10 +926,7 @@ export class DetalleOrdenPage implements OnInit {
     operacion: this.fb.nonNullable.group({
       descripcion: ['', Validators.required],
       estado: [Estado.PENDIENTE],
-      empleadoId: this.fb.control<number | null>(null, [
-        Validators.required,
-        Validators.min(1),
-      ]),
+      empleadoId: this.fb.control<number | null>(null, [Validators.required, Validators.min(1)]),
     }),
   });
 
@@ -1117,6 +1113,7 @@ export class DetalleOrdenPage implements OnInit {
     this.editingDevice.set(true);
     const controls = this.form.controls.dispositivo.controls;
     controls.tipo.enable();
+    controls.estado.enable();
     controls.marca.enable();
     controls.modelo.enable();
     controls.numSerie.enable();
@@ -1136,7 +1133,12 @@ export class DetalleOrdenPage implements OnInit {
   async guardarDispositivo(): Promise<void> {
     const originalDevice = this.originalOrder?.dispositivo;
     const deviceId = originalDevice?.id;
-    if (!originalDevice || deviceId === undefined || !Number.isSafeInteger(deviceId) || deviceId <= 0) {
+    if (
+      !originalDevice ||
+      deviceId === undefined ||
+      !Number.isSafeInteger(deviceId) ||
+      deviceId <= 0
+    ) {
       this.error.set('No se puede editar el dispositivo sin su ID numérico.');
       return;
     }
@@ -1154,6 +1156,7 @@ export class DetalleOrdenPage implements OnInit {
           modelo: values.modelo,
           numSerie: values.numSerie,
           descripcion: values.descripcion,
+          estado: values.estado,
         }),
       );
       const currentOrder = this.originalOrder;
@@ -1168,7 +1171,9 @@ export class DetalleOrdenPage implements OnInit {
       this.editingDevice.set(false);
       this.success.set('Dispositivo actualizado correctamente.');
     } catch (error: unknown) {
-      this.error.set(error instanceof Error ? error.message : 'No se pudo actualizar el dispositivo.');
+      this.error.set(
+        error instanceof Error ? error.message : 'No se pudo actualizar el dispositivo.',
+      );
     } finally {
       this.savingDevice.set(false);
     }
@@ -1258,9 +1263,7 @@ export class DetalleOrdenPage implements OnInit {
     action: 'añadir' | 'actualizar' | 'eliminar' = 'añadir',
   ): string {
     if (!(error instanceof HttpErrorResponse)) {
-      return error instanceof Error
-        ? error.message
-        : `No se pudo ${action} la operación.`;
+      return error instanceof Error ? error.message : `No se pudo ${action} la operación.`;
     }
 
     const body = error.error;
@@ -1303,11 +1306,7 @@ export class DetalleOrdenPage implements OnInit {
       this.error.set('No se puede eliminar la operación sin un ID numérico válido de la orden.');
       return;
     }
-    if (
-      operation.id === undefined ||
-      !Number.isSafeInteger(operation.id) ||
-      operation.id <= 0
-    ) {
+    if (operation.id === undefined || !Number.isSafeInteger(operation.id) || operation.id <= 0) {
       this.error.set('No se puede eliminar la operación porque falta su ID numérico.');
       return;
     }
@@ -1400,7 +1399,12 @@ export class DetalleOrdenPage implements OnInit {
   async guardarCambiosOperacion(): Promise<void> {
     const operationNumber = this.editingOperation();
     const operation = this.operations().find((item) => item.numeroOperacion === operationNumber);
-    if (!operation || operation.id === undefined || !Number.isSafeInteger(operation.id) || operation.id <= 0) {
+    if (
+      !operation ||
+      operation.id === undefined ||
+      !Number.isSafeInteger(operation.id) ||
+      operation.id <= 0
+    ) {
       this.error.set('No se puede actualizar la operación porque no se encontró su ID.');
       return;
     }
@@ -1523,7 +1527,9 @@ export class DetalleOrdenPage implements OnInit {
   }
 
   estadoChanged(): boolean {
-    return this.originalOrder !== undefined && this.estadoControl.value !== this.originalOrder.estado;
+    return (
+      this.originalOrder !== undefined && this.estadoControl.value !== this.originalOrder.estado
+    );
   }
 
   private patchOrder(order: OrdenTrabajo, syncState = true): void {
@@ -1547,6 +1553,7 @@ export class DetalleOrdenPage implements OnInit {
     this.form.controls.dispositivo.patchValue({
       numeroDispositivo: device.numeroDispositivo,
       tipo: device.tipo,
+      estado: device.estado ?? Estado.PENDIENTE,
       marca: device.marca ?? '',
       modelo: device.modelo ?? '',
       numSerie: device.numSerie ?? '',
