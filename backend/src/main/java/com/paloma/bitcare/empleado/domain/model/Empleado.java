@@ -34,7 +34,7 @@ public class Empleado {
     @JoinColumn(name = "usuario_id", referencedColumnName = "id", nullable = false, unique = true)
     private Usuario usuario;
 
-    @OneToMany(mappedBy = "empleado")
+    @OneToMany(mappedBy = "empleado", cascade = CascadeType.REMOVE)
     private List<Operacion> operaciones = new ArrayList<>();
 
 }

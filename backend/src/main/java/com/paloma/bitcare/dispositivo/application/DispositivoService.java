@@ -74,17 +74,7 @@ public class DispositivoService {
         // Convertimos las entidades en DTO
         return dispositivos.stream()
                 .map(dispositivo -> {
-                    DispositivoDetalleDto dto =
-                            new DispositivoDetalleDto();
-
-                    dto.setNumeroDispositivo(
-                            dispositivo.getNumeroDispositivo());
-                    dto.setTipo(dispositivo.getTipo());
-                    dto.setMarca(dispositivo.getMarca());
-                    dto.setModelo(dispositivo.getModelo());
-                    dto.setNumSerie(dispositivo.getNumSerie());
-                    dto.setDescripcion(dispositivo.getDescripcion());
-                    dto.setFechaRegistro(dispositivo.getFechaRegistro());
+                    DispositivoDetalleDto dto = DispositivoMapper.convertoDispositivoDetalleDTO(dispositivo);
 
                     dto.setIdCliente(cliente.getId());
                     dto.setNombreCliente(cliente.getNombre());

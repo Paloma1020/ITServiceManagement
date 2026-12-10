@@ -19,7 +19,7 @@ public class OrdenTrabajoMapper {
         dto.setDateCreation(ordenTrabajo.getDateCreation());
         dto.setDateUpdate(ordenTrabajo.getDateUpdate());
         if (ordenTrabajo.getDispositivo() != null) {
-            dto.setDispositivo(DispositivoMapper.convertoDispositivoDTO(ordenTrabajo.getDispositivo()));
+            dto.setDispositivo(DispositivoMapper.convertoDispositivoDetalleDTO(ordenTrabajo.getDispositivo()));
             if (ordenTrabajo.getDispositivo().getCliente() != null) {
                 dto.setNumeroCliente(ordenTrabajo.getDispositivo().getCliente().getNumeroCliente());
                 dto.setNombreCliente(ordenTrabajo.getDispositivo().getCliente().getNombre());

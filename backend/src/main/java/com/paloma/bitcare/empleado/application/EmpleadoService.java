@@ -80,9 +80,13 @@ public class EmpleadoService {
     }
 
     // Eliminar empleado
+    @Transactional
     public void eliminarEmpleado(Long id){
         Empleado empleado = empleadoRepositoryPort.findById(id).orElseThrow(()-> new NotFoundException("Empleado no encontrado"));
+
+        Usuario usuario = empleado.getUsuario();
         empleadoRepositoryPort.delete(empleado);
+        authRepositoryPort.delete(usuario);
     }
 
 }

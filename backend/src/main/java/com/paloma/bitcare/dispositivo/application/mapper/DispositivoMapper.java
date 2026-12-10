@@ -6,6 +6,8 @@ import com.paloma.bitcare.dispositivo.application.dto.DispositivoDto;
 import com.paloma.bitcare.dispositivo.domain.model.Dispositivo;
 import com.paloma.bitcare.ordentrabajo.domain.model.OrdenTrabajo;
 
+import java.util.Comparator;
+
 public class DispositivoMapper {
 
     public static DispositivoDto convertoDispositivoDTO(Dispositivo dispositivo){
@@ -34,12 +36,8 @@ public class DispositivoMapper {
         dto.setFechaRegistro(dispositivo.getFechaRegistro());
         dto.setEstado(dispositivo.getOrdenTrabajos()
                 .stream()
-                .filter(orden ->
-                                orden.getEstado() == Estado.PENDIENTE ||
-                                orden.getEstado() == Estado.EN_PROCESO
-                )
+                .max(Comparator.comparing(OrdenTrabajo::getId))
                 .map(OrdenTrabajo::getEstado)
-                .findFirst()
                 .orElse(null)
         );
         dto.setIdCliente(dispositivo.getCliente().getId());

@@ -1,6 +1,7 @@
 package com.paloma.bitcare.ordentrabajo.application.dto;
 
 import com.paloma.bitcare.common.enums.Estado;
+import com.paloma.bitcare.dispositivo.application.dto.DispositivoDetalleDto;
 import com.paloma.bitcare.dispositivo.application.dto.DispositivoDto;
 import com.paloma.bitcare.operacion.application.dto.OperacionDto;
 import lombok.AllArgsConstructor;
@@ -36,7 +37,7 @@ public class OrdenTrabajoResponse {
     private String nombreEmpleado;
 
     // Dispositivo
-    private DispositivoDto dispositivo;
+    private DispositivoDetalleDto dispositivo;
 
     // Operaciones
     private List<OperacionDto> operaciones;

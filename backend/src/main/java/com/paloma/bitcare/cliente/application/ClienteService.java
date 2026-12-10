@@ -129,9 +129,12 @@ public class ClienteService {
         return ClienteMapper.convertoDTO(clienteRepositoryPort.save(cliente));
     }
     // Eliminar cliente
+    @Transactional
     public void eliminarCliente(Long id){
         Cliente cliente = clienteRepositoryPort.findById(id).orElseThrow(()-> new NotFoundException("El cliente no existe"));
+        Usuario usuario = cliente.getUsuario();
         clienteRepositoryPort.delete(cliente);
+        authRepositoryPort.delete(usuario);
     }
 
     // Darse de baja como cliente

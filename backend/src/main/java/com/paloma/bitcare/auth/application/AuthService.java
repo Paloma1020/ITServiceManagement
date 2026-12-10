@@ -89,6 +89,10 @@ public class AuthService {
         if(!passwordEncoder.matches(dto.getCurrentPassword(), usuario.getPassword())){
             throw new BadRequestException("La contraseña actual es incorrecta");
         }
+        // Comprobar que las nuevas contraseñas coinciden
+        if (!dto.getNewPassword().equals(dto.getRepeatPassword())) {
+            throw new BadRequestException("Las nuevas contraseñas no coinciden");
+        }
 
         usuario.setPassword(passwordEncoder.encode(dto.getNewPassword()));
         authRepositoryPort.save(usuario);

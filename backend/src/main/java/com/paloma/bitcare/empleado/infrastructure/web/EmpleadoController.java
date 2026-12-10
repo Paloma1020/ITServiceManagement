@@ -47,6 +47,6 @@ public class EmpleadoController {
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<Void> eliminarEmpleado(@PathVariable Long id){
         empleadoService.eliminarEmpleado(id);
-        return ResponseEntity.status((HttpStatus.NO_CONTENT)).build();
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 }

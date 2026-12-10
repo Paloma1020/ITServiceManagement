@@ -10,7 +10,7 @@ public interface AuthRepositoryPort {
     List<Usuario> findAll();
     Optional<Usuario> findById(Long id);
     Usuario save(Usuario usuario);
-
+    void delete(Usuario usuario);
     Optional<Usuario> findByEmail(String email);
 
     boolean existsByRoles(Role role);
