@@ -521,20 +521,9 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                 </div>
                 <div class="report-field">
                   <span class="report-label">Estado</span>
-                  @if (editingDevice()) {
-                    <select id="device-state" formControlName="estado">
-                      <option [value]="Estado.PENDIENTE">Pendiente</option>
-                      <option [value]="Estado.EN_PROCESO">En proceso</option>
-                      <option [value]="Estado.FINALIZADO">Finalizado</option>
-                      <option [value]="Estado.REPARADO">Reparado</option>
-                      <option [value]="Estado.ENTREGADO">Entregado</option>
-                      <option [value]="Estado.CANCELADO">Cancelado</option>
-                    </select>
-                  } @else {
-                    <strong class="report-value">
-                      {{ form.controls.dispositivo.controls.estado.value || 'Pendiente' }}
-                    </strong>
-                  }
+                  <strong class="report-value">
+                    {{ form.controls.dispositivo.controls.estado.value || 'Pendiente' }}
+                  </strong>
                 </div>
                 <div class="report-field">
                   <span class="report-label">Marca</span>
@@ -644,8 +633,6 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                     <select id="new-operation-state" formControlName="estado">
                       <option [value]="Estado.PENDIENTE">Pendiente</option>
                       <option [value]="Estado.EN_PROCESO">En proceso</option>
-                      <option [value]="Estado.REPARADO">Reparado</option>
-                      <option [value]="Estado.ENTREGADO">Entregado</option>
                       <option [value]="Estado.FINALIZADO">Finalizado</option>
                       <option [value]="Estado.CANCELADO">Cancelado</option>
                     </select>
@@ -724,8 +711,6 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                         >
                           <option [value]="Estado.PENDIENTE">Pendiente</option>
                           <option [value]="Estado.EN_PROCESO">En proceso</option>
-                          <option [value]="Estado.REPARADO">Reparado</option>
-                          <option [value]="Estado.ENTREGADO">Entregado</option>
                           <option [value]="Estado.FINALIZADO">Finalizado</option>
                           <option [value]="Estado.CANCELADO">Cancelado</option>
                         </select>

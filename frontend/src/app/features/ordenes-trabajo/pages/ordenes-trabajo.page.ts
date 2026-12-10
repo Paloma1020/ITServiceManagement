@@ -15,176 +15,169 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
   imports: [RouterLink, WorkspaceLayoutComponent],
   template: `
     <app-workspace-layout>
-        <main class="dashboard-content">
-          <span class="eyebrow">GESTIÓN DE OPERACIONES</span>
-          <div class="dashboard-title-row">
-            <div>
-              <h1>Órdenes de trabajo</h1>
-              <p>Consulta las órdenes de trabajo disponibles para tu perfil.</p>
-            </div>
-            <span class="welcome-icon" aria-hidden="true">▤</span>
+      <main class="dashboard-content">
+        <span class="eyebrow">GESTIÓN DE OPERACIONES</span>
+        <div class="dashboard-title-row">
+          <div>
+            <h1>Órdenes de trabajo</h1>
+            <p>Consulta las órdenes de trabajo disponibles para tu perfil.</p>
           </div>
+          <span class="welcome-icon" aria-hidden="true">▤</span>
+        </div>
 
-          @if (error()) {
-            <div class="notice notice-error records-error" role="alert">
-              <span>{{ error() }}</span>
-              <button type="button" class="records-retry" (click)="loadOrders()">Reintentar</button>
-            </div>
-          } @else if (loading()) {
-            <p class="records-state" role="status">Cargando órdenes de trabajo…</p>
-          } @else {
-            <section class="order-summary" aria-label="Resumen de órdenes de trabajo">
-              <article>
-                <span>Pendientes</span>
-                <strong>{{ countByState(Estado.PENDIENTE) }}</strong>
-              </article>
-              <article>
-                <span>En proceso</span>
-                <strong>{{ countByState(Estado.EN_PROCESO) }}</strong>
-              </article>
-              <article>
-                <span>Finalizados</span>
-                <strong>{{ countByState(Estado.FINALIZADO) }}</strong>
-              </article>
-              <article>
-                <span>Reparados</span>
-                <strong>{{ countByState(Estado.REPARADO) }}</strong>
-              </article>
-              <article>
-                <span>Entregados</span>
-                <strong>{{ countByState(Estado.ENTREGADO) }}</strong>
-              </article>
-              <article>
-                <span>Cancelados</span>
-                <strong>{{ countByState(Estado.CANCELADO) }}</strong>
-              </article>
-            </section>
+        @if (error()) {
+          <div class="notice notice-error records-error" role="alert">
+            <span>{{ error() }}</span>
+            <button type="button" class="records-retry" (click)="loadOrders()">Reintentar</button>
+          </div>
+        } @else if (loading()) {
+          <p class="records-state" role="status">Cargando órdenes de trabajo…</p>
+        } @else {
+          <section class="order-summary" aria-label="Resumen de órdenes de trabajo">
+            <article>
+              <span>Pendientes</span>
+              <strong>{{ countByState(Estado.PENDIENTE) }}</strong>
+            </article>
+            <article>
+              <span>En proceso</span>
+              <strong>{{ countByState(Estado.EN_PROCESO) }}</strong>
+            </article>
+            <article>
+              <span>Finalizados</span>
+              <strong>{{ countByState(Estado.FINALIZADO) }}</strong>
+            </article>
+            <article>
+              <span>Reparados</span>
+              <strong>{{ countByState(Estado.REPARADO) }}</strong>
+            </article>
+            <article>
+              <span>Entregados</span>
+              <strong>{{ countByState(Estado.ENTREGADO) }}</strong>
+            </article>
+            <article>
+              <span>Cancelados</span>
+              <strong>{{ countByState(Estado.CANCELADO) }}</strong>
+            </article>
+          </section>
 
-            <section class="records-card" aria-labelledby="work-orders-title">
-              <div class="records-toolbar">
-                <div>
-                  <h2 id="work-orders-title">Listado de órdenes</h2>
-                  <p>{{ filteredOrders.length }} de {{ orders().length }} órdenes</p>
-                </div>
-                <label class="records-search">
-                  <span aria-hidden="true">⌕</span>
-                  <input
-                    type="search"
-                    placeholder="Buscar orden, cliente o empleado"
-                    aria-label="Buscar órdenes de trabajo"
-                    [value]="searchQuery()"
-                    (input)="updateSearch($event)"
-                  />
-                </label>
-                <div class="records-toolbar-actions">
-                  <a class="button button-primary" routerLink="/ordenes-trabajo/crear">Añadir</a>
-                  <button
-                    class="button records-delete-button"
-                    type="button"
-                    [disabled]="selectedOrders().size === 0 || deletingOrders()"
-                    (click)="requestDeleteSelected()"
-                  >
-                    {{
-                      deletingOrders()
-                        ? 'Eliminando...'
-                        : 'Eliminar (' + selectedOrders().size + ')'
-                    }}
-                  </button>
-                </div>
+          <section class="records-card" aria-labelledby="work-orders-title">
+            <div class="records-toolbar">
+              <div>
+                <h2 id="work-orders-title">Listado de órdenes</h2>
+                <p>{{ filteredOrders.length }} de {{ orders().length }} órdenes</p>
               </div>
-              @if (confirmingDelete()) {
-                <div
-                  class="records-selection-notice"
-                  role="group"
-                  aria-label="Confirmar eliminación"
+              <label class="records-search">
+                <span aria-hidden="true">⌕</span>
+                <input
+                  type="search"
+                  placeholder="Buscar orden, cliente o empleado"
+                  aria-label="Buscar órdenes de trabajo"
+                  [value]="searchQuery()"
+                  (input)="updateSearch($event)"
+                />
+              </label>
+              <div class="records-toolbar-actions">
+                <a class="button button-primary" routerLink="/ordenes-trabajo/crear">Añadir</a>
+                <button
+                  class="button records-delete-button"
+                  type="button"
+                  [disabled]="selectedOrders().size === 0 || deletingOrders()"
+                  (click)="requestDeleteSelected()"
                 >
-                  <span>
-                    ¿Eliminar {{ selectedOrders().size }} orden(es) seleccionada(s)? Esta acción no
-                    se puede deshacer.
-                  </span>
-                  <button
-                    class="button"
-                    type="button"
-                    (click)="cancelDeleteSelected()"
-                    [disabled]="deletingOrders()"
-                  >
-                    Cancelar
-                  </button>
-                  <button
-                    class="button records-delete-button"
-                    type="button"
-                    (click)="deleteSelectedOrders()"
-                    [disabled]="deletingOrders()"
-                  >
-                    {{ deletingOrders() ? 'Eliminando...' : 'Confirmar eliminación' }}
-                  </button>
-                </div>
-              }
-              @if (deleteNotice()) {
-                <p class="records-selection-notice" role="status">{{ deleteNotice() }}</p>
-              }
-              <div class="records-table-scroll">
-                <table class="records-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Seleccionar</th>
-                      <th scope="col">Orden</th>
-                      <th scope="col">Cliente</th>
-                      <th scope="col">Empleado asignado</th>
-                      <th scope="col">Dispositivo</th>
-                      <th scope="col">Estado</th>
-                      <th scope="col">Entrega</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (order of filteredOrders; track order.numeroOrden) {
-                      <tr [class.row-selected]="selectedOrders().has(order.numeroOrden)">
-                        <td>
-                          <input
-                            class="record-select"
-                            type="checkbox"
-                            [checked]="selectedOrders().has(order.numeroOrden)"
-                            [disabled]="deletingOrders()"
-                            [attr.aria-label]="'Seleccionar orden ' + order.numeroOrden"
-                            (change)="toggleOrderSelection(order.numeroOrden, $event)"
-                          />
-                        </td>
-                        <td>
-                          @if (detailOrderId(order) !== null) {
-                            <a [routerLink]="['/ordenes-trabajo', detailOrderId(order)]">
-                              {{ order.numeroOrden }}
-                            </a>
-                          } @else {
-                            {{ order.numeroOrden }}
-                          }
-                          <span class="record-id">{{ order.operaciones.length }} operaciones</span>
-                        </td>
-                        <td>{{ order.nombreCliente }} · {{ order.numeroCliente }}</td>
-                        <td>{{ order.nombreEmpleado }} · {{ order.numeroEmpleado }}</td>
-                        <td>
-                          {{ order.dispositivo.tipo }} · {{ order.dispositivo.numeroDispositivo }}
-                          <span class="record-id">Estado: {{ order.dispositivo.estado }}</span>
-                        </td>
-                        <td>{{ order.estado }}</td>
-                        <td>{{ order.fechaEntrega }}</td>
-                      </tr>
-                    } @empty {
-                      <tr>
-                        <td colspan="7" class="records-state">
-                          {{
-                            searchQuery().trim()
-                              ? 'No hay órdenes que coincidan con la búsqueda.'
-                              : 'No hay órdenes de trabajo disponibles.'
-                          }}
-                        </td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
+                  {{
+                    deletingOrders() ? 'Eliminando...' : 'Eliminar (' + selectedOrders().size + ')'
+                  }}
+                </button>
               </div>
-            </section>
-          }
-        </main>
+            </div>
+            @if (confirmingDelete()) {
+              <div class="records-selection-notice" role="group" aria-label="Confirmar eliminación">
+                <span>
+                  ¿Eliminar {{ selectedOrders().size }} orden(es) seleccionada(s)? Esta acción no se
+                  puede deshacer.
+                </span>
+                <button
+                  class="button"
+                  type="button"
+                  (click)="cancelDeleteSelected()"
+                  [disabled]="deletingOrders()"
+                >
+                  Cancelar
+                </button>
+                <button
+                  class="button records-delete-button"
+                  type="button"
+                  (click)="deleteSelectedOrders()"
+                  [disabled]="deletingOrders()"
+                >
+                  {{ deletingOrders() ? 'Eliminando...' : 'Confirmar eliminación' }}
+                </button>
+              </div>
+            }
+            @if (deleteNotice()) {
+              <p class="records-selection-notice" role="status">{{ deleteNotice() }}</p>
+            }
+            <div class="records-table-scroll">
+              <table class="records-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Seleccionar</th>
+                    <th scope="col">Orden</th>
+                    <th scope="col">Cliente</th>
+                    <th scope="col">Empleado asignado</th>
+                    <th scope="col">Dispositivo</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Entrega</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (order of filteredOrders; track order.numeroOrden) {
+                    <tr [class.row-selected]="selectedOrders().has(order.numeroOrden)">
+                      <td>
+                        <input
+                          class="record-select"
+                          type="checkbox"
+                          [checked]="selectedOrders().has(order.numeroOrden)"
+                          [disabled]="deletingOrders()"
+                          [attr.aria-label]="'Seleccionar orden ' + order.numeroOrden"
+                          (change)="toggleOrderSelection(order.numeroOrden, $event)"
+                        />
+                      </td>
+                      <td>
+                        @if (detailOrderId(order) !== null) {
+                          <a [routerLink]="['/ordenes-trabajo', detailOrderId(order)]">
+                            {{ order.numeroOrden }}
+                          </a>
+                        } @else {
+                          {{ order.numeroOrden }}
+                        }
+                        <span class="record-id">{{ order.operaciones.length }} operaciones</span>
+                      </td>
+                      <td>{{ order.nombreCliente }} · {{ order.numeroCliente }}</td>
+                      <td>{{ order.nombreEmpleado }} · {{ order.numeroEmpleado }}</td>
+                      <td>
+                        {{ order.dispositivo.tipo }} · {{ order.dispositivo.numeroDispositivo }}
+                      </td>
+                      <td>{{ order.estado }}</td>
+                      <td>{{ order.fechaEntrega }}</td>
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td colspan="7" class="records-state">
+                        {{
+                          searchQuery().trim()
+                            ? 'No hay órdenes que coincidan con la búsqueda.'
+                            : 'No hay órdenes de trabajo disponibles.'
+                        }}
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        }
+      </main>
     </app-workspace-layout>
   `,
   styles: [

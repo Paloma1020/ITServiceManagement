@@ -11,7 +11,6 @@ import { AuthService } from '../../../core/auth/services/auth.service';
 import { SessionService } from '../../../core/auth/services/session.service';
 import { Cliente } from '../../../domain/entities/cliente';
 import { Dispositivo } from '../../../domain/entities/dispositivo';
-import { Estado } from '../../../domain/enums/estado';
 import { UserRole } from '../../../domain/enums/user-role';
 import { ActualizarDispositivo } from '../../../domain/models/actualizar-dispositivo.model';
 import { RegistrarDispositivo } from '../../../domain/models/registrar-dispositivo.model';
@@ -352,24 +351,7 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                   }
                   <dl>
                     <dt>Estado</dt>
-                    <dd>
-                      @if (editingDeviceId() === device.id) {
-                        <select
-                          class="record-edit-field"
-                          aria-label="Estado"
-                          [formControl]="deviceEditForm.controls.estado"
-                        >
-                          <option [value]="Estado.PENDIENTE">Pendiente</option>
-                          <option [value]="Estado.EN_PROCESO">En proceso</option>
-                          <option [value]="Estado.FINALIZADO">Finalizado</option>
-                          <option [value]="Estado.REPARADO">Reparado</option>
-                          <option [value]="Estado.ENTREGADO">Entregado</option>
-                          <option [value]="Estado.CANCELADO">Cancelado</option>
-                        </select>
-                      } @else {
-                        {{ device.estado || '—' }}
-                      }
-                    </dd>
+                    <dd>{{ device.estado || '—' }}</dd>
                     <dt>Marca</dt>
                     <dd>
                       @if (editingDeviceId() === device.id) {
@@ -682,7 +664,6 @@ export class DetalleClientePage implements OnInit {
   private readonly builder = inject(FormBuilder).nonNullable;
 
   readonly profile = this.session.profile;
-  readonly Estado = Estado;
   readonly client = signal<Cliente | null>(null);
   readonly loading = signal(false);
   readonly logoutLoading = signal(false);
@@ -710,7 +691,6 @@ export class DetalleClientePage implements OnInit {
   });
   readonly deviceForm = this.builder.group({
     tipo: ['', Validators.required],
-    estado: [''],
     marca: [''],
     modelo: [''],
     numSerie: [''],
@@ -718,7 +698,6 @@ export class DetalleClientePage implements OnInit {
   });
   readonly deviceEditForm = this.builder.group({
     tipo: ['', Validators.required],
-    estado: this.builder.control(Estado.PENDIENTE, Validators.required),
     marca: [''],
     modelo: [''],
     numSerie: [''],
@@ -836,7 +815,6 @@ export class DetalleClientePage implements OnInit {
 
     this.deviceEditForm.reset({
       tipo: device.tipo,
-      estado: device.estado ?? Estado.PENDIENTE,
       marca: device.marca ?? '',
       modelo: device.modelo ?? '',
       numSerie: device.numSerie ?? '',
@@ -873,7 +851,6 @@ export class DetalleClientePage implements OnInit {
     const values = this.deviceEditForm.getRawValue();
     const data: ActualizarDispositivo = {
       tipo: values.tipo.trim(),
-      estado: values.estado,
       marca: values.marca.trim(),
       modelo: values.modelo.trim(),
       numSerie: values.numSerie.trim(),

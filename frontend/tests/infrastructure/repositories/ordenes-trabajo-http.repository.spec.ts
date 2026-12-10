@@ -143,6 +143,7 @@ describe('OrdenesTrabajoHttpRepository', () => {
           numSerie: 'SN-1',
           descripcion: 'Monitor principal',
           fechaRegistro: '2025-03-10',
+          estado: 'REPARADO',
         },
         operaciones: [
           {
@@ -183,6 +184,7 @@ describe('OrdenesTrabajoHttpRepository', () => {
           numSerie: 'SN-1',
           descripcion: 'Monitor principal',
           fechaRegistro: '2025-03-10',
+          estado: Estado.REPARADO,
         },
         operaciones: [
           {

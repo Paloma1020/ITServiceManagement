@@ -107,7 +107,7 @@ function mapDispositivo(dto: DispositivoDto): Dispositivo {
     ...(dto.modelo != null ? { modelo: dto.modelo } : {}),
     ...(dto.numSerie != null ? { numSerie: dto.numSerie } : {}),
     ...(dto.descripcion != null ? { descripcion: dto.descripcion } : {}),
-    estado: dto.estado != null ? mapEstado(dto.estado) : Estado.PENDIENTE,
+    estado: mapEstado(dto.estado ?? Estado.PENDIENTE),
   };
 }
 
