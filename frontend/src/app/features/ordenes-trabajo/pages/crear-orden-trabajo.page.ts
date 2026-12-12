@@ -139,24 +139,38 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
 
       .picker-results {
         margin-top: 0.65rem;
-        max-height: 18rem;
-        overflow-y: auto;
         border: 1px solid var(--color-border, #e5e7eb);
         border-radius: 0.7rem;
         background: white;
+        overflow: hidden;
+      }
+
+      .picker-table-header {
+        background: #f3f6f5;
+      }
+
+      .picker-table-body {
+        max-height: 90px;
+        overflow-y: auto;
+        overflow-x: hidden;
       }
 
       .picker-table {
         width: 100%;
+        table-layout: fixed;
         border-collapse: collapse;
         text-align: left;
       }
 
-      .picker-table th {
-        position: sticky;
-        z-index: 1;
-        top: 0;
+      .picker-table th,
+      .picker-table td {
+        width: 50%;
         padding: 0.65rem 0.8rem;
+        text-align: left;
+        box-sizing: border-box;
+      }
+
+      .picker-table th {
         background: #f3f6f5;
         color: var(--color-text-muted, #6b7280);
         font-size: 0.76rem;
@@ -165,7 +179,6 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
       }
 
       .picker-table td {
-        padding: 0.65rem 0.8rem;
         border-top: 1px solid var(--color-border, #e5e7eb);
         color: var(--color-text-muted, #6b7280);
         font-size: 0.9rem;
@@ -202,6 +215,22 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
         padding: 0.85rem;
         color: var(--color-text-muted, #6b7280);
         font-size: 0.86rem;
+      }
+      .picker-results::-webkit-scrollbar {
+        width: 7px;
+      }
+
+      .picker-results::-webkit-scrollbar-track {
+        background: #f3f4f6;
+      }
+
+      .picker-results::-webkit-scrollbar-thumb {
+        background: #9ca3af;
+        border-radius: 10px;
+      }
+
+      .picker-results::-webkit-scrollbar-thumb:hover {
+        background: #6b7280;
       }
 
       .text-button,
@@ -473,34 +502,43 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                       </button>
                     </p>
                   } @else if (filteredClients.length) {
-                    <table class="picker-table" aria-label="Resultados de clientes">
-                      <thead>
-                        <tr>
-                          <th scope="col">Cliente</th>
-                          <th scope="col">Número</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        @for (client of filteredClients; track client.numeroCliente) {
-                          <tr
-                            [class.picker-row-selected]="
-                              form.controls.numeroCliente.value === client.numeroCliente
-                            "
-                          >
-                            <td>
-                              <button
-                                type="button"
-                                class="picker-table-select"
-                                (click)="selectClient(client)"
-                              >
-                                {{ client.nombre }} {{ client.apellidos }}
-                              </button>
-                            </td>
-                            <td>{{ client.numeroCliente }}</td>
+                    <!-- Cabecera fija -->
+                    <div class="picker-table-header">
+                      <table class="picker-table" aria-label="Resultados de clientes">
+                        <thead>
+                          <tr>
+                            <th scope="col">Cliente</th>
+                            <th scope="col">Número</th>
                           </tr>
-                        }
-                      </tbody>
-                    </table>
+                        </thead>
+                      </table>
+                    </div>
+
+                    <!-- Solo esta zona tendrá scroll -->
+                    <div class="picker-table-body">
+                      <table class="picker-table">
+                        <tbody>
+                          @for (client of filteredClients; track client.numeroCliente) {
+                            <tr
+                              [class.picker-row-selected]="
+                                form.controls.numeroCliente.value === client.numeroCliente
+                              "
+                            >
+                              <td>
+                                <button
+                                  type="button"
+                                  class="picker-table-select"
+                                  (click)="selectClient(client)"
+                                >
+                                  {{ client.nombre }} {{ client.apellidos }}
+                                </button>
+                              </td>
+                              <td>{{ client.numeroCliente }}</td>
+                            </tr>
+                          }
+                        </tbody>
+                      </table>
+                    </div>
                   } @else {
                     <p class="picker-message">
                       {{
@@ -516,125 +554,11 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                   {{ selectedClient.numeroCliente }}
                 </p>
               }
-              @if (!selectedClient) {
-                <button
-                  type="button"
-                  class="secondary-button"
-                  (click)="showCreateClient.set(!showCreateClient())"
-                >
-                  {{ showCreateClient() ? 'Cerrar alta de cliente' : '+ Crear cliente' }}
-                </button>
-              }
-              @if (showCreateClient()) {
-                <div class="pending-panel" role="status">
-                  <strong>Alta de cliente</strong>
-                  <p>
-                    El formulario permanecerá deshabilitado hasta configurar el endpoint de creación
-                    de clientes.
-                  </p>
-                  <div class="order-fields">
-                    <div class="form-field">
-                      <label for="new-client-number">Número de cliente</label>
-                      <input id="new-client-number" disabled placeholder="Se asignará al crear" />
-                    </div>
-                    <div class="form-field">
-                      <label for="new-client-name">Nombre</label>
-                      <input id="new-client-name" disabled />
-                    </div>
-                    <div class="form-field">
-                      <label for="new-client-surname">Apellidos</label>
-                      <input id="new-client-surname" disabled />
-                    </div>
-                    <div class="form-field">
-                      <label for="new-client-email">Email</label>
-                      <input id="new-client-email" type="email" disabled />
-                    </div>
-                  </div>
-                  <button type="button" class="secondary-button" disabled>
-                    Guardar cliente · Próximamente
-                  </button>
-                </div>
-              }
-            </section>
-
-            <section class="order-section" aria-labelledby="employee-heading">
-              <div class="section-heading">
-                <span class="section-number">03</span>
-                <div>
-                  <h2 id="employee-heading">Empleado responsable</h2>
-                  <p>Busca por número, nombre o apellidos.</p>
-                </div>
-              </div>
-              <div class="form-field picker">
-                <label for="employee-search">Buscar empleado</label>
-                <input
-                  id="employee-search"
-                  type="search"
-                  [value]="employeeSearch()"
-                  (input)="updateEmployeeSearch($event)"
-                  placeholder="Ej. E-102 o Ana López"
-                />
-                <div class="picker-results" id="employee-results">
-                  @if (loadingEmployees()) {
-                    <p class="picker-message" role="status">Cargando empleados...</p>
-                  } @else if (employeesError()) {
-                    <p class="notice-error" role="alert">
-                      {{ employeesError() }}
-                      <button type="button" class="text-button" (click)="loadEmployees()">
-                        Reintentar
-                      </button>
-                    </p>
-                  } @else if (filteredEmployees.length) {
-                    <table class="picker-table" aria-label="Resultados de empleados">
-                      <thead>
-                        <tr>
-                          <th scope="col">Empleado</th>
-                          <th scope="col">Número</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        @for (employee of filteredEmployees; track employee.numeroEmpleado) {
-                          <tr
-                            [class.picker-row-selected]="
-                              form.controls.numeroEmpleado.value === employee.numeroEmpleado
-                            "
-                          >
-                            <td>
-                              <button
-                                type="button"
-                                class="picker-table-select"
-                                (click)="selectEmployee(employee)"
-                              >
-                                {{ employee.nombre }} {{ employee.apellidos }}
-                              </button>
-                            </td>
-                            <td>{{ employee.numeroEmpleado }}</td>
-                          </tr>
-                        }
-                      </tbody>
-                    </table>
-                  } @else {
-                    <p class="picker-message">
-                      {{
-                        employees().length
-                          ? 'No hay coincidencias.'
-                          : 'No hay empleados disponibles.'
-                      }}
-                    </p>
-                  }
-                </div>
-              </div>
-              @if (selectedEmployee) {
-                <p class="inline-note" role="status">
-                  Seleccionado: {{ selectedEmployee.nombre }} {{ selectedEmployee.apellidos }} ·
-                  {{ selectedEmployee.numeroEmpleado }}
-                </p>
-              }
             </section>
 
             <section class="order-section" aria-labelledby="device-heading">
               <div class="section-heading">
-                <span class="section-number">04</span>
+                <span class="section-number">03</span>
                 <div>
                   <h2 id="device-heading">Dispositivo</h2>
                   <p>Selecciona uno de los dispositivos asociados al cliente.</p>
@@ -685,43 +609,89 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                     {{ selectedDevice()?.estado }}
                   </p>
                 }
-                <button
-                  type="button"
-                  class="secondary-button"
-                  (click)="showAddDevice.set(!showAddDevice())"
-                >
-                  {{ showAddDevice() ? 'Cerrar opción' : '+ Añadir dispositivo al cliente' }}
-                </button>
-                @if (showAddDevice()) {
-                  <div class="pending-panel" role="status">
-                    <strong>Añadir dispositivo a {{ selectedClient.nombre }}</strong>
-                    <p>
-                      El formulario permanecerá deshabilitado hasta configurar el endpoint para
-                      crear y asociar dispositivos.
+              }
+            </section>
+
+            <section class="order-section" aria-labelledby="employee-heading">
+              <div class="section-heading">
+                <span class="section-number">04</span>
+                <div>
+                  <h2 id="employee-heading">Empleado responsable</h2>
+                  <p>Busca por número, nombre o apellidos.</p>
+                </div>
+              </div>
+              <div class="form-field picker">
+                <label for="employee-search">Buscar empleado</label>
+                <input
+                  id="employee-search"
+                  type="search"
+                  [value]="employeeSearch()"
+                  (input)="updateEmployeeSearch($event)"
+                  placeholder="Ej. E-102 o Ana López"
+                />
+                <div class="picker-results" id="employee-results">
+                  @if (loadingEmployees()) {
+                    <p class="picker-message" role="status">Cargando empleados...</p>
+                  } @else if (employeesError()) {
+                    <p class="notice-error" role="alert">
+                      {{ employeesError() }}
+                      <button type="button" class="text-button" (click)="loadEmployees()">
+                        Reintentar
+                      </button>
                     </p>
-                    <div class="order-fields">
-                      <div class="form-field">
-                        <label for="new-device-number">Número de dispositivo</label>
-                        <input id="new-device-number" disabled />
-                      </div>
-                      <div class="form-field">
-                        <label for="new-device-type">Tipo</label>
-                        <input id="new-device-type" disabled />
-                      </div>
-                      <div class="form-field">
-                        <label for="new-device-brand">Marca</label>
-                        <input id="new-device-brand" disabled />
-                      </div>
-                      <div class="form-field">
-                        <label for="new-device-model">Modelo</label>
-                        <input id="new-device-model" disabled />
-                      </div>
+                  } @else if (filteredEmployees.length) {
+                    <div class="picker-table-header">
+                      <table class="picker-table" aria-label="Resultados de empleados">
+                        <thead>
+                          <tr>
+                            <th scope="col">Empleado</th>
+                            <th scope="col">Número</th>
+                          </tr>
+                        </thead>
+                      </table>
                     </div>
-                    <button type="button" class="secondary-button" disabled>
-                      Guardar dispositivo · Próximamente
-                    </button>
-                  </div>
-                }
+
+                    <!-- Cuerpo con scroll -->
+                    <div class="picker-table-body">
+                      <table class="picker-table">
+                        <tbody>
+                          @for (employee of filteredEmployees; track employee.numeroEmpleado) {
+                            <tr
+                              [class.picker-row-selected]="
+                                form.controls.numeroEmpleado.value === employee.numeroEmpleado
+                              "
+                            >
+                              <td>
+                                <button
+                                  type="button"
+                                  class="picker-table-select"
+                                  (click)="selectEmployee(employee)"
+                                >
+                                  {{ employee.nombre }} {{ employee.apellidos }}
+                                </button>
+                              </td>
+                              <td>{{ employee.numeroEmpleado }}</td>
+                            </tr>
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+                  } @else {
+                    <p class="picker-message">
+                      {{
+                        employees().length
+                          ? 'No hay coincidencias.'
+                          : 'No hay empleados disponibles.'
+                      }}
+                    </p>
+                  }
+                </div>
+              </div>
+              @if (selectedEmployee) {
+                <p class="inline-note" role="status">
+                  Seleccionado: {{ selectedEmployee.nombre }} {{ selectedEmployee.apellidos }} ·
+                  {{ selectedEmployee.numeroEmpleado }}
+                </p>
               }
             </section>
 

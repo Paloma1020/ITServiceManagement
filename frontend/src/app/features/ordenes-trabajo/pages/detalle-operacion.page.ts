@@ -11,127 +11,129 @@ import { UpdateOperacionEstadoUseCase } from '../../../application/use-cases/ope
 import { GetOrdenTrabajoUseCase } from '../../../application/use-cases/ordenes-trabajo/get-orden-trabajo.use-case';
 import { UpdateEstadoOrdenTrabajoUseCase } from '../../../application/use-cases/ordenes-trabajo/update-estado-orden-trabajo.use-case';
 import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-layout/workspace-layout.component';
+import { GetDispositivoUseCase } from '../../../application/use-cases/dispositivos/get-dispositivo.use-case';
+import { DispositivoDetalle } from '../../../domain/entities/dispositivo-detalle';
 
 @Component({
   standalone: true,
   imports: [DatePipe, RouterLink, WorkspaceLayoutComponent],
   template: `
     <app-workspace-layout>
-        <main class="dashboard-content">
+      <main class="dashboard-content">
+        <div>
+          <a class="record-back-link" routerLink="/operaciones">
+            <span aria-hidden="true">←</span> Volver a operaciones
+          </a>
+        </div>
+        <span class="eyebrow"
+          >GESTIÓN DE OPERACIONES <span aria-hidden="true">/</span> DETALLE</span
+        >
+        <div class="dashboard-title-row">
           <div>
-            <a class="record-back-link" routerLink="/operaciones">
-              <span aria-hidden="true">←</span> Volver a operaciones
-            </a>
+            <h1>Detalle de operación</h1>
+            <p>Información, asignación y seguimiento del trabajo.</p>
           </div>
-          <span class="eyebrow"
-            >GESTIÓN DE OPERACIONES <span aria-hidden="true">/</span> DETALLE</span
-          >
-          <div class="dashboard-title-row">
-            <div>
-              <h1>Detalle de operación</h1>
-              <p>Información, asignación y seguimiento del trabajo.</p>
-            </div>
-            <span class="welcome-icon" aria-hidden="true">⚙</span>
+          <span class="welcome-icon" aria-hidden="true">⚙</span>
+        </div>
+
+        @if (error()) {
+          <div class="notice notice-error records-error" role="alert">
+            <span>{{ error() }}</span>
+            <button class="records-retry" type="button" (click)="loadOperation()">
+              Reintentar
+            </button>
           </div>
-
-          @if (error()) {
-            <div class="notice notice-error records-error" role="alert">
-              <span>{{ error() }}</span>
-              <button class="records-retry" type="button" (click)="loadOperation()">
-                Reintentar
-              </button>
+        } @else if (loading()) {
+          <p class="records-state" role="status">Cargando operación…</p>
+        } @else if (operation(); as item) {
+          @if (success()) {
+            <div class="operation-success" role="status">
+              <span aria-hidden="true">✓</span>{{ success() }}
             </div>
-          } @else if (loading()) {
-            <p class="records-state" role="status">Cargando operación…</p>
-          } @else if (operation(); as item) {
-            @if (success()) {
-              <div class="operation-success" role="status">
-                <span aria-hidden="true">✓</span>{{ success() }}
-              </div>
-            }
-            @if (orderStateSyncWarning()) {
-              <div class="notice notice-error" role="alert">{{ orderStateSyncWarning() }}</div>
-            }
-            <article class="record-detail" aria-label="Información de la operación">
-              <header class="record-detail-header">
-                <div class="operation-heading">
-                  <span class="operation-mark" aria-hidden="true">⚙</span>
-                  <div>
-                    <span class="record-detail-label">OPERACIÓN</span>
-                    <h2>{{ item.numeroOperacion }}</h2>
-                    <span class="operation-id"
-                      >Identificador #{{ item.id ?? operationId ?? '—' }}</span
-                    >
-                  </div>
-                </div>
-                <label class="operation-state-editor">
-                  <span>ESTADO ACTUAL</span>
-                  <select
-                    [value]="selectedState()"
-                    [disabled]="savingState()"
-                    (change)="onStateChange($event)"
-                  >
-                    @for (state of states; track state) {
-                      <option [value]="state" [selected]="state === selectedState()">
-                        {{ stateLabel(state) }}
-                      </option>
-                    }
-                  </select>
-                </label>
-              </header>
-              @if (selectedState() !== item.estado) {
-                <div class="form-actions operation-state-actions">
-                  <button type="button" (click)="cancelStateChange()" [disabled]="savingState()">
-                    Cancelar
-                  </button>
-                  <button
-                    type="button"
-                    class="save-action"
-                    (click)="saveState()"
-                    [disabled]="savingState()"
-                  >
-                    {{ savingState() ? 'Guardando...' : 'Guardar estado' }}
-                  </button>
-                </div>
-              }
-
-              <div class="record-detail-grid">
-                <section class="record-detail-section">
-                  <h3><span aria-hidden="true">♙</span> Empleado asignado</h3>
-                  <p>{{ item.nombreEmpleado }}</p>
-                  <span class="detail-reference">{{ item.numeroEmpleado }}</span>
-                </section>
-
-                <section class="record-detail-section">
-                  <h3><span aria-hidden="true">▣</span> Orden de trabajo</h3>
-                  <a [routerLink]="['/ordenes-trabajo', item.ordenTrabajoId]">
-                    {{ item.numeroOrden }}
-                  </a>
-                  <span class="detail-reference">Orden {{ item.ordenTrabajoId }}</span>
-                </section>
-
-                <section class="record-detail-section">
-                  <h3><span aria-hidden="true">◷</span> Fecha de creación</h3>
-                  <p>
-                    {{ item.dateCreation ? (item.dateCreation | date: 'dd/MM/yyyy HH:mm') : '—' }}
-                  </p>
-                </section>
-
-                <section class="record-detail-section">
-                  <h3><span aria-hidden="true">◷</span> Última actualización</h3>
-                  <p>
-                    {{ item.dateUpdate ? (item.dateUpdate | date: 'dd/MM/yyyy HH:mm') : '—' }}
-                  </p>
-                </section>
-
-                <section class="record-detail-section record-detail-wide">
-                  <h3><span aria-hidden="true">▤</span> Descripción</h3>
-                  <p>{{ item.descripcion }}</p>
-                </section>
-              </div>
-            </article>
           }
-        </main>
+          @if (orderStateSyncWarning()) {
+            <div class="notice notice-error" role="alert">{{ orderStateSyncWarning() }}</div>
+          }
+          <article class="record-detail" aria-label="Información de la operación">
+            <header class="record-detail-header">
+              <div class="operation-heading">
+                <span class="operation-mark" aria-hidden="true">⚙</span>
+                <div>
+                  <span class="record-detail-label">OPERACIÓN</span>
+                  <h2>{{ item.numeroOperacion }}</h2>
+                  <span class="operation-id"
+                    >Identificador #{{ item.id ?? operationId ?? '—' }}</span
+                  >
+                </div>
+              </div>
+              <label class="operation-state-editor">
+                <span>ESTADO ACTUAL</span>
+                <select
+                  [value]="selectedState()"
+                  [disabled]="savingState()"
+                  (change)="onStateChange($event)"
+                >
+                  @for (state of states; track state) {
+                    <option [value]="state" [selected]="state === selectedState()">
+                      {{ stateLabel(state) }}
+                    </option>
+                  }
+                </select>
+              </label>
+            </header>
+            @if (selectedState() !== item.estado) {
+              <div class="form-actions operation-state-actions">
+                <button type="button" (click)="cancelStateChange()" [disabled]="savingState()">
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  class="save-action"
+                  (click)="saveState()"
+                  [disabled]="savingState()"
+                >
+                  {{ savingState() ? 'Guardando...' : 'Guardar estado' }}
+                </button>
+              </div>
+            }
+
+            <div class="record-detail-grid">
+              <section class="record-detail-section">
+                <h3><span aria-hidden="true">♙</span> Empleado asignado</h3>
+                <p>{{ item.nombreEmpleado }}</p>
+                <span class="detail-reference">{{ item.numeroEmpleado }}</span>
+              </section>
+
+              <section class="record-detail-section">
+                <h3><span aria-hidden="true">▣</span> Orden de trabajo</h3>
+                <a [routerLink]="['/ordenes-trabajo', item.ordenTrabajoId]">
+                  {{ item.numeroOrden }}
+                </a>
+                <span class="detail-reference">Orden {{ item.ordenTrabajoId }}</span>
+              </section>
+
+              <section class="record-detail-section">
+                <h3><span aria-hidden="true">◷</span> Fecha de creación</h3>
+                <p>
+                  {{ item.dateCreation ? (item.dateCreation | date: 'dd/MM/yyyy HH:mm') : '—' }}
+                </p>
+              </section>
+
+              <section class="record-detail-section">
+                <h3><span aria-hidden="true">◷</span> Última actualización</h3>
+                <p>
+                  {{ item.dateUpdate ? (item.dateUpdate | date: 'dd/MM/yyyy HH:mm') : '—' }}
+                </p>
+              </section>
+
+              <section class="record-detail-section record-detail-wide">
+                <h3><span aria-hidden="true">▤</span> Descripción</h3>
+                <p>{{ item.descripcion }}</p>
+              </section>
+            </div>
+          </article>
+        }
+      </main>
     </app-workspace-layout>
   `,
   styles: [
@@ -498,7 +500,8 @@ export class DetalleOperacionPage implements OnInit {
   private readonly getOrder = inject(GetOrdenTrabajoUseCase);
   private readonly updateOrderState = inject(UpdateEstadoOrdenTrabajoUseCase);
   private readonly session = inject(SessionService);
-
+  private readonly listDevices = inject(GetDispositivoUseCase);
+  readonly devices = signal<DispositivoDetalle[]>([]);
   readonly operation = signal<Operacion | null>(null);
   readonly loading = signal(false);
   readonly error = signal('');
@@ -520,10 +523,6 @@ export class DetalleOperacionPage implements OnInit {
         return 'En proceso';
       case Estado.FINALIZADO:
         return 'Finalizada';
-      case Estado.REPARADO:
-        return 'Reparado';
-      case Estado.ENTREGADO:
-        return 'Entregado';
       case Estado.CANCELADO:
         return 'Cancelada';
       default:

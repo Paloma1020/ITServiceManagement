@@ -12,153 +12,11 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
 @Component({
   standalone: true,
   imports: [RouterLink, WorkspaceLayoutComponent],
-  template: `
-    <app-workspace-layout>
-        <main class="dashboard-content">
-          <span class="eyebrow">GESTIÓN DE OPERACIONES</span>
-          <div class="dashboard-title-row">
-            <div>
-              <h1>Operaciones</h1>
-              <p>
-                {{
-                  isEmployee
-                    ? 'Consulta las operaciones asignadas a tu perfil.'
-                    : 'Consulta todas las operaciones registradas.'
-                }}
-              </p>
-            </div>
-            <span class="welcome-icon" aria-hidden="true">⚙</span>
-          </div>
-
-          @if (error()) {
-            <div class="notice notice-error records-error" role="alert">
-              <span>{{ error() }}</span>
-              <button type="button" class="records-retry" (click)="loadOperations()">
-                Reintentar
-              </button>
-            </div>
-          } @else if (loading()) {
-            <p class="records-state" role="status">Cargando operaciones…</p>
-          } @else {
-            <section class="operation-summary" aria-label="Resumen de operaciones">
-              <article>
-                <span>Pendientes</span>
-                <strong>{{ countByState(Estado.PENDIENTE) }}</strong>
-              </article>
-              <article>
-                <span>En proceso</span>
-                <strong>{{ countByState(Estado.EN_PROCESO) }}</strong>
-              </article>
-              <article>
-                <span>Finalizados</span>
-                <strong>{{ countByState(Estado.FINALIZADO) }}</strong>
-              </article>
-              <article>
-                <span>Reparados</span>
-                <strong>{{ countByState(Estado.REPARADO) }}</strong>
-              </article>
-              <article>
-                <span>Entregados</span>
-                <strong>{{ countByState(Estado.ENTREGADO) }}</strong>
-              </article>
-              <article>
-                <span>Cancelados</span>
-                <strong>{{ countByState(Estado.CANCELADO) }}</strong>
-              </article>
-            </section>
-
-            <section class="records-card" aria-labelledby="operations-title">
-              <div class="records-toolbar">
-                <div>
-                  <h2 id="operations-title">Listado de operaciones</h2>
-                  <p>{{ filteredOperations.length }} de {{ operations().length }} operaciones</p>
-                </div>
-                <label class="records-search">
-                  <span aria-hidden="true">⌕</span>
-                  <input
-                    type="search"
-                    placeholder="Buscar operación, empleado u orden"
-                    aria-label="Buscar operaciones"
-                    [value]="searchQuery()"
-                    (input)="updateSearch($event)"
-                  />
-                </label>
-              </div>
-
-              <div class="records-table-scroll">
-                <table class="records-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Operación</th>
-                      <th scope="col">Descripción</th>
-                      <th scope="col">Empleado</th>
-                      <th scope="col">Estado</th>
-                      <th scope="col">Orden</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (operation of filteredOperations; track operation.numeroOperacion) {
-                      <tr
-                        [class.operation-row-clickable]="operationDetailId(operation) !== null"
-                        [attr.tabindex]="operationDetailId(operation) !== null ? 0 : null"
-                        [attr.role]="operationDetailId(operation) !== null ? 'link' : null"
-                        [attr.aria-label]="
-                          operationDetailId(operation) !== null
-                            ? 'Ver detalle de la operación ' + operation.numeroOperacion
-                            : null
-                        "
-                        (click)="openOperation(operation)"
-                        (keydown.enter)="openOperation(operation, $event)"
-                        (keydown.space)="openOperation(operation, $event)"
-                      >
-                        <td>
-                          @if (operationDetailId(operation); as operationId) {
-                            <a
-                              [routerLink]="['/operaciones', operationId]"
-                              (click)="$event.stopPropagation()"
-                            >
-                              {{ operation.numeroOperacion }}
-                            </a>
-                          } @else {
-                            {{ operation.numeroOperacion }}
-                          }
-                        </td>
-                        <td>{{ operation.descripcion }}</td>
-                        <td>{{ operation.nombreEmpleado }} · {{ operation.numeroEmpleado }}</td>
-                        <td>{{ operation.estado }}</td>
-                        <td>
-                          <a
-                            [routerLink]="['/ordenes-trabajo', operation.ordenTrabajoId]"
-                            (click)="$event.stopPropagation()"
-                          >
-                            {{ operation.numeroOrden }}
-                          </a>
-                        </td>
-                      </tr>
-                    } @empty {
-                      <tr>
-                        <td colspan="5" class="records-state">
-                          {{
-                            searchQuery().trim()
-                              ? 'No hay operaciones que coincidan con la búsqueda.'
-                              : 'No hay operaciones disponibles.'
-                          }}
-                        </td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          }
-        </main>
-    </app-workspace-layout>
-  `,
   styles: [
     `
       .operation-summary {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 1rem;
         margin-bottom: 1rem;
       }
@@ -189,6 +47,140 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
       }
     `,
   ],
+  template: `
+    <app-workspace-layout>
+      <main class="dashboard-content">
+        <span class="eyebrow">GESTIÓN DE OPERACIONES</span>
+        <div class="dashboard-title-row">
+          <div>
+            <h1>Operaciones</h1>
+            <p>
+              {{
+                isEmployee
+                  ? 'Consulta las operaciones asignadas a tu perfil.'
+                  : 'Consulta todas las operaciones registradas.'
+              }}
+            </p>
+          </div>
+          <span class="welcome-icon" aria-hidden="true">⚙</span>
+        </div>
+
+        @if (error()) {
+          <div class="notice notice-error records-error" role="alert">
+            <span>{{ error() }}</span>
+            <button type="button" class="records-retry" (click)="loadOperations()">
+              Reintentar
+            </button>
+          </div>
+        } @else if (loading()) {
+          <p class="records-state" role="status">Cargando operaciones…</p>
+        } @else {
+          <section class="operation-summary" aria-label="Resumen de operaciones">
+            <article>
+              <span>Pendientes</span>
+              <strong>{{ countByState(Estado.PENDIENTE) }}</strong>
+            </article>
+            <article>
+              <span>En proceso</span>
+              <strong>{{ countByState(Estado.EN_PROCESO) }}</strong>
+            </article>
+            <article>
+              <span>Finalizados</span>
+              <strong>{{ countByState(Estado.FINALIZADO) }}</strong>
+            </article>
+            <article>
+              <span>Cancelados</span>
+              <strong>{{ countByState(Estado.CANCELADO) }}</strong>
+            </article>
+          </section>
+
+          <section class="records-card" aria-labelledby="operations-title">
+            <div class="records-toolbar">
+              <div>
+                <h2 id="operations-title">Listado de operaciones</h2>
+                <p>{{ filteredOperations.length }} de {{ operations().length }} operaciones</p>
+              </div>
+              <label class="records-search">
+                <span aria-hidden="true">⌕</span>
+                <input
+                  type="search"
+                  placeholder="Buscar operación, empleado u orden"
+                  aria-label="Buscar operaciones"
+                  [value]="searchQuery()"
+                  (input)="updateSearch($event)"
+                />
+              </label>
+            </div>
+
+            <div class="records-table-scroll">
+              <table class="records-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Operación</th>
+                    <th scope="col">Descripción</th>
+                    <th scope="col">Empleado</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Orden</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (operation of filteredOperations; track operation.numeroOperacion) {
+                    <tr
+                      [class.operation-row-clickable]="operationDetailId(operation) !== null"
+                      [attr.tabindex]="operationDetailId(operation) !== null ? 0 : null"
+                      [attr.role]="operationDetailId(operation) !== null ? 'link' : null"
+                      [attr.aria-label]="
+                        operationDetailId(operation) !== null
+                          ? 'Ver detalle de la operación ' + operation.numeroOperacion
+                          : null
+                      "
+                      (click)="openOperation(operation)"
+                      (keydown.enter)="openOperation(operation, $event)"
+                      (keydown.space)="openOperation(operation, $event)"
+                    >
+                      <td>
+                        @if (operationDetailId(operation); as operationId) {
+                          <a
+                            [routerLink]="['/operaciones', operationId]"
+                            (click)="$event.stopPropagation()"
+                          >
+                            {{ operation.numeroOperacion }}
+                          </a>
+                        } @else {
+                          {{ operation.numeroOperacion }}
+                        }
+                      </td>
+                      <td>{{ operation.descripcion }}</td>
+                      <td>{{ operation.nombreEmpleado }} · {{ operation.numeroEmpleado }}</td>
+                      <td>{{ operation.estado }}</td>
+                      <td>
+                        <a
+                          [routerLink]="['/ordenes-trabajo', operation.ordenTrabajoId]"
+                          (click)="$event.stopPropagation()"
+                        >
+                          {{ operation.numeroOrden }}
+                        </a>
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td colspan="5" class="records-state">
+                        {{
+                          searchQuery().trim()
+                            ? 'No hay operaciones que coincidan con la búsqueda.'
+                            : 'No hay operaciones disponibles.'
+                        }}
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        }
+      </main>
+    </app-workspace-layout>
+  `,
 })
 export class OperacionesPage implements OnInit {
   private readonly router = inject(Router);

@@ -13,219 +13,6 @@ import { WorkspaceLayoutComponent } from '../workspace-layout/workspace-layout.c
 @Component({
   standalone: true,
   imports: [ReactiveFormsModule, WorkspaceLayoutComponent],
-  template: `
-    <app-workspace-layout>
-        <main class="profile-page">
-          <section class="profile-card">
-            <span class="eyebrow">TU ESPACIO BITCARE</span>
-            <h1>Mi perfil</h1>
-            @if (error()) {
-              <div class="notice notice-error" role="alert">
-                {{ error() }}
-                <button class="profile-retry" type="button" (click)="loadProfile()">
-                  Reintentar
-                </button>
-              </div>
-            }
-            @if (profileLoading()) {
-              <p class="profile-unavailable" role="status">Cargando perfil…</p>
-            } @else if (profile(); as user) {
-              <dl class="profile-details">
-                <div>
-                  <dt>Nombre</dt>
-                  <dd>
-                    @if (editingProfile()) {
-                      <div class="profile-name-fields">
-                        <input
-                          class="profile-edit-field"
-                          aria-label="Nombre"
-                          autocomplete="given-name"
-                          [formControl]="profileForm.controls.nombre"
-                        />
-                        <input
-                          class="profile-edit-field"
-                          aria-label="Apellidos"
-                          autocomplete="family-name"
-                          [formControl]="profileForm.controls.apellidos"
-                        />
-                      </div>
-                    } @else {
-                      {{ user.nombre }} {{ user.apellidos }}
-                    }
-                  </dd>
-                </div>
-                <div>
-                  <dt>Correo electrónico</dt>
-                  <dd>
-                    @if (editingProfile()) {
-                      <input
-                        class="profile-edit-field"
-                        type="email"
-                        aria-label="Correo electrónico"
-                        autocomplete="email"
-                        [formControl]="profileForm.controls.email"
-                      />
-                    } @else {
-                      {{ user.email }}
-                    }
-                  </dd>
-                </div>
-                <div>
-                  <dt>Teléfono</dt>
-                  <dd>
-                    @if (editingProfile()) {
-                      <input
-                        class="profile-edit-field"
-                        type="tel"
-                        aria-label="Teléfono"
-                        autocomplete="tel"
-                        [formControl]="profileForm.controls.telefono"
-                      />
-                    } @else {
-                      {{ user.telefono }}
-                    }
-                  </dd>
-                </div>
-                @if (user.departamento || editingProfile()) {
-                  <div>
-                    <dt>Departamento</dt>
-                    <dd>
-                      @if (editingProfile()) {
-                        <input
-                          class="profile-edit-field"
-                          aria-label="Departamento"
-                          [formControl]="profileForm.controls.departamento"
-                        />
-                      } @else {
-                        {{ user.departamento }}
-                      }
-                    </dd>
-                  </div>
-                }
-                @if (user.especialidad || editingProfile()) {
-                  <div>
-                    <dt>Especialidad</dt>
-                    <dd>
-                      @if (editingProfile()) {
-                        <input
-                          class="profile-edit-field"
-                          aria-label="Especialidad"
-                          [formControl]="profileForm.controls.especialidad"
-                        />
-                      } @else {
-                        {{ user.especialidad }}
-                      }
-                    </dd>
-                  </div>
-                }
-              </dl>
-              <div class="profile-actions" aria-label="Acciones del perfil">
-                <button
-                  class="button button-quiet profile-action-button"
-                  type="button"
-                  (click)="togglePasswordForm()"
-                  [disabled]="savingPassword()"
-                >
-                  {{ changingPassword() ? 'Cancelar cambio' : 'Cambiar contraseña' }}
-                </button>
-                @if (!editingProfile()) {
-                  <button
-                    class="button button-primary profile-action-button"
-                    type="button"
-                    (click)="editProfile(user)"
-                    [disabled]="savingProfile()"
-                  >
-                    Editar perfil
-                  </button>
-                } @else {
-                  <button
-                    class="button button-quiet profile-action-button"
-                    type="button"
-                    (click)="cancelProfileEdit(user)"
-                    [disabled]="savingProfile()"
-                  >
-                    Cancelar
-                  </button>
-                  <button
-                    class="button button-primary profile-action-button"
-                    type="button"
-                    (click)="saveProfile(user)"
-                    [disabled]="savingProfile()"
-                  >
-                    {{ savingProfile() ? 'Guardando...' : 'Guardar' }}
-                  </button>
-                }
-              </div>
-              @if (profileError()) {
-                <p class="notice notice-error" role="alert">{{ profileError() }}</p>
-              }
-              @if (profileSuccess()) {
-                <p class="notice notice-success" role="status">{{ profileSuccess() }}</p>
-              }
-              @if (passwordError()) {
-                <p class="notice notice-error" role="alert">{{ passwordError() }}</p>
-              }
-              @if (passwordSuccess()) {
-                <p class="notice notice-success" role="status">{{ passwordSuccess() }}</p>
-              }
-              @if (changingPassword()) {
-                <form class="profile-password-form" [formGroup]="passwordForm" (ngSubmit)="savePassword()">
-                  <h2>Cambiar contraseña</h2>
-                  <label class="profile-form-field">
-                    <span>Contraseña actual</span>
-                    <input
-                      type="password"
-                      autocomplete="current-password"
-                      formControlName="currentPassword"
-                    />
-                    @if (passwordFieldInvalid('currentPassword')) {
-                      <span class="profile-field-error">Es obligatoria y debe tener al menos 6 caracteres.</span>
-                    }
-                  </label>
-                  <label class="profile-form-field">
-                    <span>Nueva contraseña</span>
-                    <input
-                      type="password"
-                      autocomplete="new-password"
-                      formControlName="newPassword"
-                    />
-                    @if (passwordFieldInvalid('newPassword')) {
-                      <span class="profile-field-error">Es obligatoria y debe tener al menos 6 caracteres.</span>
-                    }
-                  </label>
-                  <label class="profile-form-field">
-                    <span>Repetir nueva contraseña</span>
-                    <input
-                      type="password"
-                      autocomplete="new-password"
-                      formControlName="repeatPassword"
-                    />
-                    @if (passwordFieldInvalid('repeatPassword')) {
-                      <span class="profile-field-error">Debes repetir la nueva contraseña (mínimo 6 caracteres).</span>
-                    }
-                  </label>
-                  <div class="profile-form-actions">
-                    <button
-                      class="button button-quiet"
-                      type="button"
-                      (click)="cancelPasswordChange()"
-                      [disabled]="savingPassword()"
-                    >
-                      Cancelar
-                    </button>
-                    <button class="button button-primary" type="submit" [disabled]="savingPassword()">
-                      {{ savingPassword() ? 'Guardando...' : 'Guardar contraseña' }}
-                    </button>
-                  </div>
-                </form>
-              }
-            } @else if (!error()) {
-              <p class="profile-unavailable">No hay datos de perfil disponibles en esta sesión.</p>
-            }
-          </section>
-        </main>
-    </app-workspace-layout>
-  `,
   styles: [
     `
       .profile-edit-field,
@@ -282,6 +69,206 @@ import { WorkspaceLayoutComponent } from '../workspace-layout/workspace-layout.c
       }
     `,
   ],
+  template: `
+    <app-workspace-layout>
+      <main class="profile-page">
+        <section class="profile-card">
+          <span class="eyebrow">TU ESPACIO BITCARE</span>
+          <h1>Mi perfil</h1>
+          @if (error()) {
+            <div class="notice notice-error" role="alert">
+              {{ error() }}
+              <button class="profile-retry" type="button" (click)="loadProfile()">
+                Reintentar
+              </button>
+            </div>
+          }
+          @if (profileLoading()) {
+            <p class="profile-unavailable" role="status">Cargando perfil…</p>
+          } @else if (profile(); as user) {
+            <dl class="profile-details">
+              <div>
+                <dt>Nombre</dt>
+                <dd>
+                  @if (editingProfile()) {
+                    <div class="profile-name-fields">
+                      <input
+                        class="profile-edit-field"
+                        aria-label="Nombre"
+                        autocomplete="given-name"
+                        [formControl]="profileForm.controls.nombre"
+                      />
+                    </div>
+                  } @else {
+                    {{ user.nombre }}
+                  }
+                </dd>
+              </div>
+              <div>
+                <dt>Apellidos</dt>
+                <dd>
+                  @if (editingProfile()) {
+                    <input
+                      class="profile-edit-field"
+                      aria-label="Apellidos"
+                      autocomplete="family-name"
+                      [formControl]="profileForm.controls.apellidos"
+                    />
+                  } @else {
+                    {{ user.apellidos }}
+                  }
+                </dd>
+              </div>
+              <div>
+                <dt>Correo electrónico</dt>
+                <dd>
+                  @if (editingProfile()) {
+                    <input
+                      class="profile-edit-field"
+                      type="email"
+                      aria-label="Correo electrónico"
+                      autocomplete="email"
+                      [formControl]="profileForm.controls.email"
+                    />
+                  } @else {
+                    {{ user.email }}
+                  }
+                </dd>
+              </div>
+              <div>
+                <dt>Teléfono</dt>
+                <dd>
+                  @if (editingProfile()) {
+                    <input
+                      class="profile-edit-field"
+                      type="tel"
+                      aria-label="Teléfono"
+                      autocomplete="tel"
+                      [formControl]="profileForm.controls.telefono"
+                    />
+                  } @else {
+                    {{ user.telefono }}
+                  }
+                </dd>
+              </div>
+            </dl>
+            <div class="profile-actions" aria-label="Acciones del perfil">
+              <button
+                class="button button-quiet profile-action-button"
+                type="button"
+                (click)="togglePasswordForm()"
+                [disabled]="savingPassword()"
+              >
+                {{ changingPassword() ? 'Cancelar cambio' : 'Cambiar contraseña' }}
+              </button>
+              @if (!editingProfile()) {
+                <button
+                  class="button button-primary profile-action-button"
+                  type="button"
+                  (click)="editProfile(user)"
+                  [disabled]="savingProfile()"
+                >
+                  Editar perfil
+                </button>
+              } @else {
+                <button
+                  class="button button-quiet profile-action-button"
+                  type="button"
+                  (click)="cancelProfileEdit(user)"
+                  [disabled]="savingProfile()"
+                >
+                  Cancelar
+                </button>
+                <button
+                  class="button button-primary profile-action-button"
+                  type="button"
+                  (click)="saveProfile(user)"
+                  [disabled]="savingProfile()"
+                >
+                  {{ savingProfile() ? 'Guardando...' : 'Guardar' }}
+                </button>
+              }
+            </div>
+            @if (profileError()) {
+              <p class="notice notice-error" role="alert">{{ profileError() }}</p>
+            }
+            @if (profileSuccess()) {
+              <p class="notice notice-success" role="status">{{ profileSuccess() }}</p>
+            }
+            @if (passwordError()) {
+              <p class="notice notice-error" role="alert">{{ passwordError() }}</p>
+            }
+            @if (passwordSuccess()) {
+              <p class="notice notice-success" role="status">{{ passwordSuccess() }}</p>
+            }
+            @if (changingPassword()) {
+              <form
+                class="profile-password-form"
+                [formGroup]="passwordForm"
+                (ngSubmit)="savePassword()"
+              >
+                <h2>Cambiar contraseña</h2>
+                <label class="profile-form-field">
+                  <span>Contraseña actual</span>
+                  <input
+                    type="password"
+                    autocomplete="current-password"
+                    formControlName="currentPassword"
+                  />
+                  @if (passwordFieldInvalid('currentPassword')) {
+                    <span class="profile-field-error"
+                      >Es obligatoria y debe tener al menos 6 caracteres.</span
+                    >
+                  }
+                </label>
+                <label class="profile-form-field">
+                  <span>Nueva contraseña</span>
+                  <input
+                    type="password"
+                    autocomplete="new-password"
+                    formControlName="newPassword"
+                  />
+                  @if (passwordFieldInvalid('newPassword')) {
+                    <span class="profile-field-error"
+                      >Es obligatoria y debe tener al menos 6 caracteres.</span
+                    >
+                  }
+                </label>
+                <label class="profile-form-field">
+                  <span>Repetir nueva contraseña</span>
+                  <input
+                    type="password"
+                    autocomplete="new-password"
+                    formControlName="repeatPassword"
+                  />
+                  @if (passwordFieldInvalid('repeatPassword')) {
+                    <span class="profile-field-error"
+                      >Debes repetir la nueva contraseña (mínimo 6 caracteres).</span
+                    >
+                  }
+                </label>
+                <div class="profile-form-actions">
+                  <button
+                    class="button button-quiet"
+                    type="button"
+                    (click)="cancelPasswordChange()"
+                    [disabled]="savingPassword()"
+                  >
+                    Cancelar
+                  </button>
+                  <button class="button button-primary" type="submit" [disabled]="savingPassword()">
+                    {{ savingPassword() ? 'Guardando...' : 'Guardar contraseña' }}
+                  </button>
+                </div>
+              </form>
+            }
+          } @else if (!error()) {
+            <p class="profile-unavailable">No hay datos de perfil disponibles en esta sesión.</p>
+          }
+        </section>
+      </main>
+    </app-workspace-layout>
+  `,
 })
 export class ProfilePage implements OnInit {
   private readonly session = inject(SessionService);
@@ -442,7 +429,9 @@ export class ProfilePage implements OnInit {
       values.repeatPassword.length < 6
     ) {
       this.passwordForm.markAllAsTouched();
-      this.passwordError.set('Las tres contraseñas son obligatorias y deben tener al menos 6 caracteres.');
+      this.passwordError.set(
+        'Las tres contraseñas son obligatorias y deben tener al menos 6 caracteres.',
+      );
       return;
     }
     if (values.newPassword !== values.repeatPassword) {

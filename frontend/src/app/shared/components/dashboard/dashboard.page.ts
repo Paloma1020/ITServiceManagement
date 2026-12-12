@@ -19,59 +19,64 @@ interface DashboardItem {
   imports: [RouterLink, WorkspaceLayoutComponent],
   template: `
     <app-workspace-layout>
-        <main class="dashboard-content">
-          <span class="eyebrow">TU ESPACIO BITCARE</span>
-          <div class="dashboard-title-row">
-            <div>
-              <h1>{{ title }}</h1>
-              <p>Bienvenido/a, {{ profile()?.nombre ?? roleLabel }}. Nos alegra tenerte aquí.</p>
-            </div>
-            <span class="welcome-icon" aria-hidden="true">✳</span>
+      <main class="dashboard-content">
+        <span class="eyebrow">Bienvenido/a</span>
+        <div class="dashboard-title-row">
+          <div>
+            <h1>{{ title }}</h1>
+            <p>Bienvenido/a, {{ profile()?.nombre ?? roleLabel }}. Nos alegra tenerte aquí.</p>
           </div>
-          @if (error()) {
-            <div class="notice notice-error" role="alert">{{ error() }}</div>
-          }
+        </div>
+        @if (error()) {
+          <div class="notice notice-error" role="alert">{{ error() }}</div>
+        }
+        @if (section !== 'client') {
           <section class="welcome-card">
             <div class="welcome-card-copy">
-              <span class="welcome-card-icon">✦</span>
               <h2>Todo empieza con una buena conexión.</h2>
               <p>
                 Este espacio está preparado para ayudarte a tener la información importante siempre
                 a mano.
               </p>
             </div>
-            <div class="welcome-decoration" aria-hidden="true">
-              <span>+</span><span>✦</span><span>•</span>
+          </section>
+
+          <div class="dashboard-section-heading">
+            <div>
+              <h2>Tu espacio de trabajo</h2>
+              <p>Accede directamente a las herramientas disponibles.</p>
+            </div>
+          </div>
+        }
+
+        @if (section === 'client') {
+          <section class="welcome-card">
+            <div class="welcome-card-copy">
+              <h2>Todo empieza con una buena conexión.</h2>
+              <p>
+                Este espacio está preparado para ayudarte a tener la información importante siempre
+                a mano.
+              </p>
             </div>
           </section>
-          @if (section !== 'client') {
-            <div class="dashboard-section-heading">
-              <div>
-                <h2>Tu espacio de trabajo</h2>
-                <p>Accede directamente a las herramientas disponibles.</p>
-              </div>
-            </div>
-          }
+          <ng-content />
+        } @else {
+          <div class="feature-grid">
+            @for (item of futureItems; track item.label) {
+              <a class="feature-card" [routerLink]="item.route">
+                <span class="feature-icon">{{ item.icon }}</span>
 
-          @if (section === 'client') {
-            <ng-content />
-          } @else {
-            <div class="feature-grid">
-              @for (item of futureItems; track item.label) {
-                <a class="feature-card" [routerLink]="item.route">
-                  <span class="feature-icon">{{ item.icon }}</span>
+                <div>
+                  <h3>{{ item.label }}</h3>
+                  <p>{{ item.description }}</p>
+                </div>
 
-                  <div>
-                    <h3>{{ item.label }}</h3>
-                    <p>{{ item.description }}</p>
-                  </div>
-
-                  <span class="feature-arrow">↗</span>
-                </a>
-              }
-            </div>
-          }
-        </main>
+                <span class="feature-arrow">↗</span>
+              </a>
+            }
+          </div>
+        }
+      </main>
     </app-workspace-layout>
   `,
 })

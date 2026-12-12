@@ -13,6 +13,33 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
 @Component({
   standalone: true,
   imports: [RouterLink, WorkspaceLayoutComponent],
+  styles: [
+    `
+      .order-summary {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1rem;
+        margin-bottom: 1rem;
+      }
+      .order-summary article {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 1.25rem;
+        border: 1px solid var(--color-border, #e5e7eb);
+        border-radius: 0.875rem;
+        background: var(--color-surface, #fff);
+      }
+      .order-summary strong {
+        font-size: 1.5rem;
+      }
+      @media (max-width: 700px) {
+        .order-summary {
+          grid-template-columns: 1fr;
+        }
+      }
+    `,
+  ],
   template: `
     <app-workspace-layout>
       <main class="dashboard-content">
@@ -180,33 +207,6 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
       </main>
     </app-workspace-layout>
   `,
-  styles: [
-    `
-      .order-summary {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 1rem;
-        margin-bottom: 1rem;
-      }
-      .order-summary article {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 1rem 1.25rem;
-        border: 1px solid var(--color-border, #e5e7eb);
-        border-radius: 0.875rem;
-        background: var(--color-surface, #fff);
-      }
-      .order-summary strong {
-        font-size: 1.5rem;
-      }
-      @media (max-width: 700px) {
-        .order-summary {
-          grid-template-columns: 1fr;
-        }
-      }
-    `,
-  ],
 })
 export class OrdenesTrabajoPage implements OnInit {
   private readonly router = inject(Router);

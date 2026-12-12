@@ -839,25 +839,33 @@ input:focus-visible {
   font: inherit;
 }
 .records-table-scroll {
-  overflow-x: auto;
+  width: 100%;
+  max-height: 300px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
 }
+
 .records-table {
   width: 100%;
-  border-collapse: collapse;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
   text-align: left;
 }
+
+.records-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #fbfcfb;
+}
+
 .records-table th,
 .records-table td {
-  padding: 1rem 1.5rem;
+  padding: 1rem 1rem;
   border-bottom: 1px solid var(--color-border);
-}
-.records-table th {
-  background: #fbfcfb;
-  color: var(--color-muted);
-  font-size: 0.72rem;
-  font-weight: 750;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 .records-table td {
   color: var(--color-text);
@@ -921,16 +929,6 @@ input:focus-visible {
   color: var(--color-muted);
   font-size: 0.9rem;
 }
-.welcome-icon {
-  width: 53px;
-  height: 53px;
-  display: grid;
-  place-items: center;
-  border-radius: 17px;
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
-  font-size: 1.65rem;
-}
 .welcome-card {
   min-height: 210px;
   position: relative;
@@ -944,10 +942,6 @@ input:focus-visible {
   z-index: 1;
   max-width: 560px;
 }
-.welcome-card-icon {
-  color: var(--color-primary);
-  font-size: 1.4rem;
-}
 .welcome-card h2 {
   margin: 0.7rem 0 0.55rem;
   font: 700 1.38rem var(--font-heading);
@@ -959,46 +953,6 @@ input:focus-visible {
   color: #71827c;
   font-size: 0.88rem;
   line-height: 1.7;
-}
-.welcome-decoration {
-  position: absolute;
-  width: 245px;
-  height: 245px;
-  right: 6%;
-  top: -19px;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgb(69 131 111 / 13%);
-  border-radius: 50%;
-  color: #6ea18b;
-}
-.welcome-decoration::before,
-.welcome-decoration::after {
-  position: absolute;
-  content: '';
-  border: 1px solid rgb(69 131 111 / 13%);
-  border-radius: 50%;
-}
-.welcome-decoration::before {
-  inset: 20px;
-}
-.welcome-decoration::after {
-  inset: 42px;
-}
-.welcome-decoration span:nth-child(1) {
-  font-size: 3rem;
-}
-.welcome-decoration span:nth-child(2) {
-  position: absolute;
-  top: 22px;
-  right: 54px;
-  font-size: 1.3rem;
-}
-.welcome-decoration span:nth-child(3) {
-  position: absolute;
-  bottom: 42px;
-  left: 49px;
-  font-size: 2.5rem;
 }
 .dashboard-section-heading {
   display: flex;
