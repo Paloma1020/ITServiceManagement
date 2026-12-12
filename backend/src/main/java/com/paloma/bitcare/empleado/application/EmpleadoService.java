@@ -60,6 +60,8 @@ public class EmpleadoService {
         empleado.setNombre(register.getNombre());
         empleado.setApellidos(register.getApellidos());
         empleado.setTelefono(register.getTelefono());
+        empleado.setEspecialidad(register.getEspecialidad());
+        empleado.setDepartamento(register.getDepartamento());
         empleado.setUsuario(usuarioGuardado);
         empleado.setNumeroEmpleado(
                 String.format("OT-%05d", usuarioGuardado.getId())
