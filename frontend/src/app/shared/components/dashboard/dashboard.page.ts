@@ -30,17 +30,8 @@ interface DashboardItem {
         @if (error()) {
           <div class="notice notice-error" role="alert">{{ error() }}</div>
         }
-        @if (section !== 'client') {
-          <section class="welcome-card">
-            <div class="welcome-card-copy">
-              <h2>Todo empieza con una buena conexión.</h2>
-              <p>
-                Este espacio está preparado para ayudarte a tener la información importante siempre
-                a mano.
-              </p>
-            </div>
-          </section>
-
+        @if (section === 'admin') {
+          <ng-content select="[admin-content]" />
           <div class="dashboard-section-heading">
             <div>
               <h2>Tu espacio de trabajo</h2>
