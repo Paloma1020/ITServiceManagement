@@ -12,7 +12,6 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 public class RegistroClienteDto {
-    private String numeroCliente;
     private String nombre;
     private String apellidos;
     private LocalDate fechaNacimiento;

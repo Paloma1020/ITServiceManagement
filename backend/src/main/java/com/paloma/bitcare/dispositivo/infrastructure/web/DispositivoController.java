@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
@@ -18,7 +19,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class DispositivoController {
     private final DispositivoService dispositivoService;
-
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'EMPLOYEE')")
     @GetMapping("/listardispositivos")
     public ResponseEntity <List<DispositivoDetalleDto>> listarDispositivos(){
         List<DispositivoDetalleDto> dispositivos = dispositivoService.listarDispositivos();
@@ -29,7 +30,7 @@ public class DispositivoController {
     public ResponseEntity<DispositivoDetalleDto> verDispositivo(@PathVariable Long id){
         return ResponseEntity.ok(dispositivoService.verDetalleDispositivoById(id));
     }
-
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'EMPLOYEE')")
     @PutMapping("/actualizardispositivo/{id}")
     public ResponseEntity<DispositivoDto> actualizarDispositivo(
             @PathVariable Long id,

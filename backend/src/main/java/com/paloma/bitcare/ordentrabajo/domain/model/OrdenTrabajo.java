@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.paloma.bitcare.common.enums.Estado;
 import com.paloma.bitcare.dispositivo.domain.model.Dispositivo;
 import com.paloma.bitcare.empleado.domain.model.Empleado;
+import com.paloma.bitcare.notificacion.domain.model.Notificacion;
 import com.paloma.bitcare.operacion.domain.model.Operacion;
 import jakarta.persistence.*;
 import lombok.*;
@@ -60,7 +61,7 @@ public class OrdenTrabajo {
     @OneToMany(mappedBy = "ordenTrabajo", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Operacion> operaciones = new ArrayList<>();
 
-
-
+    @OneToMany(mappedBy = "ordenTrabajo", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Notificacion> notificaciones = new ArrayList<>();
 
 }
