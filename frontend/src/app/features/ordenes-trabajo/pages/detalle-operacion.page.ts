@@ -47,27 +47,19 @@ import { DispositivoDetalle } from '../../../domain/entities/dispositivo-detalle
           <p class="records-state" role="status">Cargando operación…</p>
         } @else if (operation(); as item) {
           @if (success()) {
-            <div class="operation-success" role="status">
-              <span aria-hidden="true">✓</span>{{ success() }}
-            </div>
+            <div class="notice notice-success" role="status">{{ success() }}</div>
           }
           @if (orderStateSyncWarning()) {
             <div class="notice notice-error" role="alert">{{ orderStateSyncWarning() }}</div>
           }
-          <article class="record-detail" aria-label="Información de la operación">
-            <header class="record-detail-header">
-              <div class="operation-heading">
-                <span class="operation-mark" aria-hidden="true">⚙</span>
-                <div>
-                  <span class="record-detail-label">OPERACIÓN</span>
-                  <h2>{{ item.numeroOperacion }}</h2>
-                  <span class="operation-id"
-                    >Identificador #{{ item.id ?? operationId ?? '—' }}</span
-                  >
-                </div>
+          <article class="order-detail-card" aria-label="Información de la operación">
+            <header class="report-section-header">
+              <div>
+                <h2>Operación {{ item.numeroOperacion }}</h2>
+                <p>Identificador #{{ item.id ?? operationId ?? '—' }}</p>
               </div>
-              <label class="operation-state-editor">
-                <span>ESTADO ACTUAL</span>
+              <label class="operation-status-field">
+                <span class="report-label">Estado actual</span>
                 <select
                   [value]="selectedState()"
                   [disabled]="savingState()"
@@ -97,38 +89,41 @@ import { DispositivoDetalle } from '../../../domain/entities/dispositivo-detalle
               </div>
             }
 
-            <div class="record-detail-grid">
-              <section class="record-detail-section">
-                <h3><span aria-hidden="true">♙</span> Empleado asignado</h3>
-                <p>{{ item.nombreEmpleado }}</p>
-                <span class="detail-reference">{{ item.numeroEmpleado }}</span>
+            <div class="report-grid">
+              <section class="report-field">
+                <span class="report-label">Empleado asignado</span>
+                <strong class="report-value">
+                  {{ item.nombreEmpleado }} · {{ item.numeroEmpleado }}
+                </strong>
               </section>
 
-              <section class="record-detail-section">
-                <h3><span aria-hidden="true">▣</span> Orden de trabajo</h3>
-                <a [routerLink]="['/ordenes-trabajo', item.ordenTrabajoId]">
-                  {{ item.numeroOrden }}
-                </a>
-                <span class="detail-reference">Orden {{ item.ordenTrabajoId }}</span>
+              <section class="report-field">
+                <span class="report-label">Orden de trabajo</span>
+                <strong class="report-value">
+                  <a [routerLink]="['/ordenes-trabajo', item.ordenTrabajoId]">
+                    {{ item.numeroOrden }}
+                  </a>
+                  · ID {{ item.ordenTrabajoId }}
+                </strong>
               </section>
 
-              <section class="record-detail-section">
-                <h3><span aria-hidden="true">◷</span> Fecha de creación</h3>
-                <p>
+              <section class="report-field">
+                <span class="report-label">Fecha de creación</span>
+                <strong class="report-value">
                   {{ item.dateCreation ? (item.dateCreation | date: 'dd/MM/yyyy HH:mm') : '—' }}
-                </p>
+                </strong>
               </section>
 
-              <section class="record-detail-section">
-                <h3><span aria-hidden="true">◷</span> Última actualización</h3>
-                <p>
+              <section class="report-field">
+                <span class="report-label">Última actualización</span>
+                <strong class="report-value">
                   {{ item.dateUpdate ? (item.dateUpdate | date: 'dd/MM/yyyy HH:mm') : '—' }}
-                </p>
+                </strong>
               </section>
 
-              <section class="record-detail-section record-detail-wide">
-                <h3><span aria-hidden="true">▤</span> Descripción</h3>
-                <p>{{ item.descripcion }}</p>
+              <section class="report-field report-field-wide">
+                <span class="report-label">Descripción</span>
+                <strong class="report-value report-value-description">{{ item.descripcion }}</strong>
               </section>
             </div>
           </article>
@@ -158,9 +153,9 @@ import { DispositivoDetalle } from '../../../domain/entities/dispositivo-detalle
       }
 
       .record-back-link:focus-visible,
-      .record-detail-section a:focus-visible,
-      .operation-state-editor select:focus-visible {
-        outline: 3px solid rgb(37 99 235 / 22%);
+      .report-field a:focus-visible,
+      .operation-status-field select:focus-visible {
+        outline: 3px solid rgb(91 76 179 / 22%);
         outline-offset: 3px;
       }
 
@@ -458,6 +453,131 @@ import { DispositivoDetalle } from '../../../domain/entities/dispositivo-detalle
         font-size: 0.875rem;
       }
 
+      .order-detail-card {
+        margin-top: 1.5rem;
+        padding: 1.5rem;
+        border: 1px solid var(--color-border);
+        border-radius: 1rem;
+        background: var(--color-surface);
+        box-shadow: 0 0.5rem 1.5rem rgb(15 23 42 / 4%);
+      }
+
+      .report-section-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .report-section-header h2 {
+        margin: 0;
+      }
+
+      .report-section-header p {
+        margin: 0.35rem 0 0;
+        color: var(--color-muted);
+      }
+
+      .report-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem 1.25rem;
+      }
+
+      .report-field {
+        min-width: 0;
+        padding: 0.85rem 0;
+        border-bottom: 1px solid var(--color-border);
+      }
+
+      .report-field-wide {
+        grid-column: 1 / -1;
+      }
+
+      .report-label {
+        display: block;
+        margin-bottom: 0.4rem;
+        color: var(--color-muted);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.045em;
+        text-transform: uppercase;
+      }
+
+      .report-value {
+        display: block;
+        min-height: 1.5rem;
+        overflow-wrap: anywhere;
+        color: var(--color-ink);
+        font-weight: 600;
+      }
+
+      .report-value-description {
+        white-space: pre-wrap;
+      }
+
+      .report-field a {
+        color: var(--color-primary);
+        font-weight: 700;
+        text-decoration: none;
+      }
+
+      .report-field a:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      .operation-status-field {
+        display: grid;
+        flex: 0 1 16rem;
+        gap: 0.45rem;
+        min-width: min(100%, 14rem);
+      }
+
+      .operation-status-field select {
+        width: 100%;
+        min-height: 2.75rem;
+        padding: 0.65rem 2.25rem 0.65rem 0.75rem;
+        border: 1px solid var(--color-border);
+        border-radius: 0.5rem;
+        background-color: white;
+        color: var(--color-ink);
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .operation-state-actions {
+        margin: 0 0 1rem;
+      }
+
+      .operation-state-actions button {
+        min-height: 2.75rem;
+        padding: 0.65rem 1rem;
+        border: 1px solid var(--color-border);
+        border-radius: 0.5rem;
+        background: var(--color-background);
+        color: var(--color-ink);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .operation-state-actions button[type='button'] {
+        background: var(--color-background);
+        color: var(--color-ink);
+      }
+
+      .operation-state-actions button.save-action {
+        border-color: var(--color-primary);
+        background: var(--color-primary);
+        color: white;
+      }
+
+      .operation-state-actions button.save-action:hover:not(:disabled) {
+        background: var(--color-primary-dark);
+      }
+
       @media (max-width: 700px) {
         .record-detail-header {
           align-items: stretch;
@@ -479,6 +599,37 @@ import { DispositivoDetalle } from '../../../domain/entities/dispositivo-detalle
         .record-detail-footer {
           flex-wrap: wrap;
           gap: 1rem 2rem;
+        }
+      }
+
+      @media (max-width: 600px) {
+        .order-detail-card {
+          padding: 1rem;
+        }
+
+        .report-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .report-field-wide {
+          grid-column: auto;
+        }
+
+        .report-section-header {
+          flex-direction: column;
+        }
+
+        .operation-status-field,
+        .operation-status-field select {
+          width: 100%;
+        }
+
+        .operation-state-actions {
+          flex-direction: column;
+        }
+
+        .operation-state-actions button {
+          width: 100%;
         }
       }
 

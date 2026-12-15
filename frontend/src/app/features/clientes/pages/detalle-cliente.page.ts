@@ -474,7 +474,8 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
       }
 
       .record-edit-field {
-        width: min(100%, 24rem);
+        width: 100%;
+        max-width: none;
         min-height: 2.5rem;
         padding: 0.5rem 0.65rem;
         border: 1px solid var(--color-border, #e5e7eb);

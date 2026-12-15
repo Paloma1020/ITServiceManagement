@@ -17,7 +17,7 @@ interface WorkspaceNavigationItem {
   template: `
     <div class="dashboard-shell">
       <aside class="sidebar">
-        <a class="brand dashboard-brand" routerLink="/">
+        <a class="brand dashboard-brand" [routerLink]="dashboardRoute">
           <span class="brand-mark">b</span><span>bitcare</span>
         </a>
         <div class="workspace-label">ESPACIO DE TRABAJO</div>
@@ -43,20 +43,12 @@ interface WorkspaceNavigationItem {
               {{ item.label }}
             </a>
           }
-          <a
-            class="nav-link"
-            [routerLink]="profileRoute"
-            routerLinkActive="nav-link-active"
-            ariaCurrentWhenActive="page"
-          >
-            <span>◎</span>
-            Mi perfil
-          </a>
         </nav>
-        <div class="sidebar-bottom"><span class="sidebar-note">Tu cuidado, conectado.</span></div>
       </aside>
       <section class="dashboard-main">
-        <app-workspace-header />
+        <app-workspace-header>
+          <ng-content select="[workspace-heading]" />
+        </app-workspace-header>
         <ng-content />
       </section>
     </div>

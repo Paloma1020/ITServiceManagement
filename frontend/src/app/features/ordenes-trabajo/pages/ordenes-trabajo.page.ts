@@ -8,16 +8,17 @@ import { OrdenTrabajo } from '../../../domain/entities/ordenTrabajo';
 import { UserRole } from '../../../domain/enums/user-role';
 import { DeleteOrdenTrabajoUseCase } from '../../../application/use-cases/ordenes-trabajo/delete-orden-trabajo.use-case';
 import { Estado } from '../../../domain/enums/estado';
+import { DataTableComponent } from '../../../shared/components/data-table/data-table.component';
 import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-layout/workspace-layout.component';
 
 @Component({
   standalone: true,
-  imports: [RouterLink, WorkspaceLayoutComponent],
+  imports: [RouterLink, DataTableComponent, WorkspaceLayoutComponent],
   styles: [
     `
       .order-summary {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(6, minmax(0, 1fr));
         gap: 1rem;
         margin-bottom: 1rem;
       }
@@ -49,7 +50,6 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
             <h1>Órdenes de trabajo</h1>
             <p>Consulta las órdenes de trabajo disponibles para tu perfil.</p>
           </div>
-          <span class="welcome-icon" aria-hidden="true">▤</span>
         </div>
 
         @if (error()) {
@@ -144,8 +144,8 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
             @if (deleteNotice()) {
               <p class="records-selection-notice" role="status">{{ deleteNotice() }}</p>
             }
-            <div class="records-table-scroll">
-              <table class="records-table">
+            <app-data-table ariaLabel="Listado de órdenes de trabajo">
+              <table class="data-table">
                 <thead>
                   <tr>
                     <th scope="col">Seleccionar</th>
@@ -158,7 +158,7 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                   </tr>
                 </thead>
                 <tbody>
-                  @for (order of filteredOrders; track order.numeroOrden) {
+                  @for (order of paginatedOrders; track order.numeroOrden) {
                     <tr [class.row-selected]="selectedOrders().has(order.numeroOrden)">
                       <td>
                         <input
@@ -185,7 +185,19 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                       <td>
                         {{ order.dispositivo.tipo }} · {{ order.dispositivo.numeroDispositivo }}
                       </td>
-                      <td>{{ order.estado }}</td>
+                      <td>
+                        <span
+                          class="status-badge"
+                          [class.status-pending]="order.estado === Estado.PENDIENTE"
+                          [class.status-progress]="order.estado === Estado.EN_PROCESO"
+                          [class.status-completed]="order.estado === Estado.FINALIZADO"
+                          [class.status-repaired]="order.estado === Estado.REPARADO"
+                          [class.status-delivered]="order.estado === Estado.ENTREGADO"
+                          [class.status-cancelled]="order.estado === Estado.CANCELADO"
+                        >
+                          {{ stateLabel(order.estado) }}
+                        </span>
+                      </td>
                       <td>{{ order.fechaEntrega }}</td>
                     </tr>
                   } @empty {
@@ -201,6 +213,34 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                   }
                 </tbody>
               </table>
+            </app-data-table>
+            <div class="pagination" aria-label="Paginación de órdenes">
+              <span class="pagination-info">
+                Mostrando
+                {{ filteredOrders.length === 0 ? 0 : startIndex + 1 }}
+                -
+                {{ Math.min(startIndex + pageSize, filteredOrders.length) }}
+                de {{ filteredOrders.length }} órdenes
+              </span>
+              <div class="pagination-controls">
+                <button
+                  class="page-button"
+                  type="button"
+                  aria-label="Página anterior"
+                  [disabled]="currentPage() === 0"
+                  (click)="previousPage()"
+                ></button>
+                <span class="page-number" aria-live="polite">
+                  {{ filteredOrders.length === 0 ? 0 : currentPage() + 1 }} de {{ totalPages }}
+                </span>
+                <button
+                  class="page-button"
+                  type="button"
+                  aria-label="Página siguiente"
+                  [disabled]="currentPage() >= totalPages - 1"
+                  (click)="nextPage()"
+                ></button>
+              </div>
             </div>
           </section>
         }
@@ -216,12 +256,15 @@ export class OrdenesTrabajoPage implements OnInit {
   private readonly deleteOrder = inject(DeleteOrdenTrabajoUseCase);
 
   readonly profile = this.session.profile;
+  readonly Math = Math;
   readonly orders = signal<OrdenTrabajo[]>([]);
   readonly selectedOrders = signal<Set<string>>(new Set());
   readonly searchQuery = signal('');
   readonly loading = signal(false);
   readonly logoutLoading = signal(false);
   readonly deletingOrders = signal(false);
+  readonly currentPage = signal(0);
+  readonly pageSize = 4;
   readonly confirmingDelete = signal(false);
   readonly error = signal('');
   readonly deleteNotice = signal('');
@@ -269,6 +312,18 @@ export class OrdenesTrabajoPage implements OnInit {
     );
   }
 
+  get totalPages(): number {
+    return Math.ceil(this.filteredOrders.length / this.pageSize);
+  }
+
+  get startIndex(): number {
+    return this.currentPage() * this.pageSize;
+  }
+
+  get paginatedOrders(): OrdenTrabajo[] {
+    return this.filteredOrders.slice(this.startIndex, this.startIndex + this.pageSize);
+  }
+
   private normalizeSearch(value: string): string {
     return value
       .trim()
@@ -279,6 +334,15 @@ export class OrdenesTrabajoPage implements OnInit {
 
   updateSearch(event: Event): void {
     this.searchQuery.set((event.target as HTMLInputElement).value);
+    this.currentPage.set(0);
+  }
+
+  previousPage(): void {
+    this.currentPage.update((page) => Math.max(0, page - 1));
+  }
+
+  nextPage(): void {
+    this.currentPage.update((page) => Math.min(Math.max(0, this.totalPages - 1), page + 1));
   }
 
   toggleOrderSelection(numeroOrden: string, event: Event): void {
@@ -357,6 +421,7 @@ export class OrdenesTrabajoPage implements OnInit {
       this.orders.update((orders) =>
         orders.filter((order) => !deletedNumbers.has(order.numeroOrden)),
       );
+      this.currentPage.update((page) => Math.min(page, Math.max(0, this.totalPages - 1)));
       this.selectedOrders.update(
         (orders) => new Set([...orders].filter((numero) => !deletedNumbers.has(numero))),
       );
@@ -392,6 +457,18 @@ export class OrdenesTrabajoPage implements OnInit {
     return this.isAdmin ? 'Administrador' : 'Empleado';
   }
 
+  stateLabel(state: Estado): string {
+    const labels: Record<Estado, string> = {
+      [Estado.PENDIENTE]: 'Pendiente',
+      [Estado.EN_PROCESO]: 'En curso',
+      [Estado.FINALIZADO]: 'Finalizada',
+      [Estado.REPARADO]: 'Reparada',
+      [Estado.ENTREGADO]: 'Entregada',
+      [Estado.CANCELADO]: 'Cancelada',
+    };
+    return labels[state] ?? String(state);
+  }
+
   ngOnInit(): void {
     this.loadOrders();
   }
@@ -401,6 +478,7 @@ export class OrdenesTrabajoPage implements OnInit {
     this.error.set('');
     try {
       this.orders.set(await firstValueFrom(this.listOrders.execute()));
+      this.currentPage.set(0);
     } catch (error: unknown) {
       this.error.set(
         error instanceof Error ? error.message : 'No se pudieron cargar las órdenes de trabajo.',

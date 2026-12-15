@@ -98,7 +98,7 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
 
       .report-field .report-status select {
         flex: 1;
-        width: min(100%, 14rem);
+        width: 100%;
       }
 
       .operation-toolbar {

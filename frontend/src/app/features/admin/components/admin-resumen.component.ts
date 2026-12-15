@@ -4,11 +4,12 @@ import { firstValueFrom } from 'rxjs';
 import { ListOrdenesTrabajoUseCase } from '../../../application/use-cases/ordenes-trabajo/list-ordenes-trabajo.use-case';
 import { OrdenTrabajo } from '../../../domain/entities/ordenTrabajo';
 import { Estado } from '../../../domain/enums/estado';
+import { DataTableComponent } from '../../../shared/components/data-table/data-table.component';
 
 @Component({
   selector: 'app-admin-resumen',
   standalone: true,
-  imports: [],
+  imports: [DataTableComponent],
   template: `
     <section class="admin-resumen">
       <!-- TARJETAS DE RESUMEN -->
@@ -92,8 +93,8 @@ import { Estado } from '../../../domain/enums/estado';
             <button (click)="loadOrders()">Reintentar</button>
           </div>
         } @else {
-          <div class="table-scroll">
-            <table class="orders-table">
+          <app-data-table ariaLabel="Órdenes de trabajo recientes">
+            <table class="data-table">
               <thead>
                 <tr>
                   <th>Orden</th>
@@ -123,9 +124,11 @@ import { Estado } from '../../../domain/enums/estado';
                     <td>
                       <span
                         class="status-badge"
-                        [class.status-completed]="isCompleted(order.estado)"
+                        [class.status-completed]="order.estado === Estado.FINALIZADO"
                         [class.status-progress]="order.estado === Estado.EN_PROCESO"
                         [class.status-pending]="order.estado === Estado.PENDIENTE"
+                        [class.status-repaired]="order.estado === Estado.REPARADO"
+                        [class.status-delivered]="order.estado === Estado.ENTREGADO"
                         [class.status-cancelled]="order.estado === Estado.CANCELADO"
                         [class.status-default]="!isKnownStatus(order.estado)"
                       >
@@ -148,7 +151,7 @@ import { Estado } from '../../../domain/enums/estado';
                 }
               </tbody>
             </table>
-          </div>
+          </app-data-table>
 
           <!-- PAGINACIÓN -->
           <div class="pagination">
@@ -195,7 +198,7 @@ import { Estado } from '../../../domain/enums/estado';
         display: block;
         width: 100%;
         min-width: 0;
-        color: #172033;
+        color: var(--color-ink);
       }
 
       .admin-resumen {
@@ -217,10 +220,10 @@ import { Estado } from '../../../domain/enums/estado';
         justify-content: space-between;
         min-height: 145px;
         padding: 1.5rem;
-        background: #fff;
-        border: 1px solid #e5e7eb;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 14px;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        box-shadow: var(--shadow-card);
       }
 
       .summary-card > div:first-child {
@@ -232,19 +235,19 @@ import { Estado } from '../../../domain/enums/estado';
       .summary-title {
         font-size: 1.15rem;
         font-weight: 600;
-        color: #303746;
+        color: var(--color-ink);
       }
 
       .summary-card strong {
         font-size: 2.4rem;
         font-weight: 700;
-        color: #111827;
+        color: var(--color-ink);
         line-height: 1.2;
       }
 
       .summary-description {
         font-size: 1rem;
-        color: #737d8c;
+        color: var(--color-muted);
       }
 
       .summary-icon {
@@ -259,38 +262,38 @@ import { Estado } from '../../../domain/enums/estado';
       }
 
       .total-icon {
-        color: #4169a8;
-        background: #eaf1ff;
+        color: #3478c8;
+        background: #eaf2fb;
       }
 
       .completed-icon {
-        color: #218b78;
-        background: #e1f5ef;
+        color: #23947b;
+        background: #e7f4f1;
       }
 
       .progress-icon {
-        color: #c18b26;
-        background: #fff3d8;
+        color: #e39d4d;
+        background: #fdf2e5;
       }
 
       /* TABLA */
 
       .orders-card {
         overflow: hidden;
-        background: #fff;
-        border: 1px solid #e1e5eb;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 14px;
         box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
       }
 
       .orders-header {
         padding: 1.5rem;
-        border-bottom: 1px solid #e5e7eb;
+        border-bottom: 1px solid var(--color-border);
       }
 
       .orders-header h2 {
         margin: 0 0 1.25rem;
-        color: #172033;
+        color: var(--color-ink);
         font-size: 1.5rem;
         font-weight: 650;
       }
@@ -308,10 +311,10 @@ import { Estado } from '../../../domain/enums/estado';
         gap: 0.5rem;
         min-height: 40px;
         padding: 0 0.85rem;
-        border: 1px solid #cbd3df;
+        border: 1px solid var(--color-border);
         border-radius: 30px;
-        background: #f7f9fc;
-        color: #485568;
+        background: var(--color-background);
+        color: var(--color-muted);
       }
 
       .filter-chip input {
@@ -335,63 +338,24 @@ import { Estado } from '../../../domain/enums/estado';
 
       .filter-label {
         font-size: 0.9rem;
-        color: #697586;
+        color: var(--color-muted);
       }
 
       .clear-filters {
         border: none;
         background: transparent;
-        color: #64748b;
+        color: var(--color-muted);
         font-size: 0.95rem;
         cursor: pointer;
       }
 
       .clear-filters:hover {
-        color: #2563eb;
-      }
-
-      .table-scroll {
-        width: 100%;
-        overflow-x: auto;
-      }
-
-      .orders-table {
-        width: 100%;
-        border-collapse: collapse;
-        text-align: left;
-      }
-
-      .orders-table thead {
-        background: #f7f8fa;
-      }
-
-      .orders-table th {
-        padding: 1.1rem 1.25rem;
-        color: #303746;
-        font-size: 0.95rem;
-        font-weight: 650;
-        white-space: nowrap;
-      }
-
-      .orders-table td {
-        padding: 1.15rem 1.25rem;
-        border-top: 1px solid #e5e7eb;
-        color: #374151;
-        font-size: 0.95rem;
-        vertical-align: middle;
-      }
-
-      .orders-table tbody tr {
-        transition: background 0.2s ease;
-      }
-
-      .orders-table tbody tr:hover {
-        background: #f8fafc;
+        color: var(--color-primary);
       }
 
       .order-id {
         font-weight: 600;
-        color: #334155 !important;
+        color: var(--color-ink) !important;
       }
 
       .description-cell {
@@ -413,94 +377,57 @@ import { Estado } from '../../../domain/enums/estado';
       }
 
       .status-completed {
-        color: #fff;
-        background: #319b87;
+        color: #23947b;
+        background: #e7f4f1;
       }
 
       .status-progress {
-        color: #fff;
-        background: #d3a13b;
+        color: #e39d4d;
+        background: #fdf2e5;
       }
 
       .status-pending {
-        color: #fff;
-        background: #64748b;
+        color: #7186a6;
+        background: #edf1f7;
+      }
+
+      .status-repaired {
+        color: #7656b5;
+        background: #f0ecf8;
+      }
+
+      .status-delivered {
+        color: #3478c8;
+        background: #eaf2fb;
       }
 
       .status-cancelled {
-        color: #fff;
-        background: #b94b5c;
+        color: #c94f6d;
+        background: #fbeff3;
       }
 
       .status-default {
-        color: #fff;
-        background: #64748b;
+        color: var(--color-muted);
+        background: var(--color-background-soft);
       }
 
       /* PAGINACIÓN */
-
-      .pagination {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        padding: 1.2rem 1.5rem;
-        border-top: 1px solid #e5e7eb;
-      }
-
-      .pagination-info {
-        color: #737d8c;
-        font-size: 0.9rem;
-      }
-
-      .pagination-controls {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-      }
-
-      .page-button {
-        width: 38px;
-        height: 38px;
-        border: none;
-        border-radius: 8px;
-        background: #f3f5f8;
-        color: #475569;
-        font-size: 1.5rem;
-        cursor: pointer;
-      }
-
-      .page-button:disabled {
-        opacity: 0.35;
-        cursor: not-allowed;
-      }
-
-      .page-number {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 38px;
-        height: 38px;
-        border-radius: 8px;
-        background: #eef1f6;
-        font-weight: 600;
-      }
 
       .table-state,
       .empty-state {
         padding: 2rem;
         text-align: center;
-        color: #64748b;
+        color: var(--color-muted);
       }
 
       .error-state {
-        color: #b42318;
+        color: var(--color-danger);
       }
 
       .error-state button {
         margin-left: 0.75rem;
         padding: 0.5rem 0.8rem;
-        border: 1px solid #e5b7b3;
+        border: 1px solid var(--color-danger);
         border-radius: 6px;
         background: white;
         cursor: pointer;
@@ -658,8 +585,8 @@ export class AdminResumenComponent implements OnInit {
   statusLabel(state: Estado): string {
     const labels: Record<string, string> = {
       [Estado.PENDIENTE]: 'Pendiente',
-      [Estado.EN_PROCESO]: 'En Curso',
-      [Estado.FINALIZADO]: 'Completada',
+      [Estado.EN_PROCESO]: 'En curso',
+      [Estado.FINALIZADO]: 'Finalizada',
       [Estado.REPARADO]: 'Reparada',
       [Estado.ENTREGADO]: 'Entregada',
       [Estado.CANCELADO]: 'Cancelada',
