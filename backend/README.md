@@ -307,17 +307,17 @@ Las rutas listadas se combinan con el prefijo indicado en cada sección. Salvo l
 
 ### Órdenes de trabajo — `/ordenTrabajo`
 
-| Método   | Ruta                                              | Descripción                                                  | Respuesta de éxito |
-| -------- | ------------------------------------------------- | ------------------------------------------------------------ | ------------------ |
-| `GET`    | `/listarordentrabajo`                             | Lista órdenes de trabajo                                     | `200 OK`           |
-| `GET`    | `/verordentrabajo/{id}`                           | Consulta una orden por ID                                    | `200 OK`           |
-| `POST`   | `/crearordentrabajo`                              | Crea una orden asociada a un cliente, dispositivo y empleado | `201 Created`      |
-| `PATCH`  | `/{id}/estado`                                    | Actualiza el estado de una orden                             | `200 OK`           |
-| `POST`   | `/registraropertacion/{idOrdenTrabajo}/operacion` | Añade una operación a una orden                              | `201 Created`      |
-| `DELETE` | `/{idOrdenTrabajo}/operacion/{idOperacion}`       | Elimina una operación de una orden                           | `204 No Content`   |
-| `DELETE` | `/eliminarorden/{id}`                             | Elimina una orden                                            | `204 No Content`   |
-| `PUT`    | `/actualizarorden/{id}`                           | Actualizar una orden                                         | `200 OK`           |
-| `GET`    | `/mis-ordenestrabajo`                             | Consulta las ordenes por usuario loggeado                    | `200 OK`           |
+| Método   | Ruta                                              | Descripción                                                          | Respuesta de éxito |
+| -------- | ------------------------------------------------- | ---------------------------------------------------------------------| ------------------ |
+| `GET`    | `/listarordentrabajo`                             | Lista órdenes de trabajo                                             | `200 OK`           |
+| `GET`    | `/verordentrabajo/{id}`                           | Consulta una orden por ID                                            | `200 OK`           |
+| `POST`   | `/crearordentrabajo`                              | Crea una orden asociada a un cliente, dispositivo y empleado (ADMIN) | `201 Created`      |
+| `PATCH`  | `/{id}/estado`                                    | Actualiza el estado de una orden(ADMIN)                              | `200 OK`           |
+| `POST`   | `/registraropertacion/{idOrdenTrabajo}/operacion` | Añade una operación a una orden (ADMIN)                              | `201 Created`      |
+| `DELETE` | `/{idOrdenTrabajo}/operacion/{idOperacion}`       | Elimina una operación de una orden    (ADMIN)                        | `204 No Content`   |
+| `DELETE` | `/eliminarorden/{id}`                             | Elimina una orden     (ADMIN)                                        | `204 No Content`   |
+| `PUT`    | `/actualizarorden/{id}`                           | Actualizar una orden     (ADMIN)                                     | `200 OK`           |
+| `GET`    | `/mis-ordenestrabajo`                             | Consulta las ordenes por usuario loggeado                            | `200 OK`           |
 
 El cuerpo de `PATCH /{id}/estado` es un JSON con la propiedad `estado`, cuyo valor debe ser `PENDIENTE`, `EN_PROCESO`, `FINALIZADA` o `CANCELADA`.
 
@@ -325,10 +325,10 @@ El cuerpo de `PATCH /{id}/estado` es un JSON con la propiedad `estado`, cuyo val
 
 | Método  | Ruta                        | Descripción                                      | Respuesta de éxito |
 | ------- | --------------------------- | ------------------------------------------------ | ------------------ |
-| `GET`   | `/listaroperaciones`        | Lista operaciones                                | `200 OK`           |
-| `GET`   | `/veroperacion/{id}`        | Consulta una operación por ID                    | `200 OK`           |
-| `PUT`   | `/actualizaroperacion/{id}` | Actualizar por ID                                | `200 OK`           |
-| `PATCH` | `/{id}/estado`              | Actualizar estado por ID                         | `200 OK`           |
+| `GET`   | `/listaroperaciones`        | Lista operaciones(ADMIN o EMPLOYEE)              | `200 OK`           |
+| `GET`   | `/veroperacion/{id}`        | Consulta una operación por ID (ADMIN o EMPLOYEE) | `200 OK`           |
+| `PUT`   | `/actualizaroperacion/{id}` | Actualizar por ID (ADMIN)                        | `200 OK`           |
+| `PATCH` | `/{id}/estado`              | Actualizar estado por ID  (ADMIN o EMPLOYEE)     | `200 OK`           |
 | `GET`   | `/mis-operaciones`          | Consulta de las operaciones por usuario loggeado | `200 OK`           |
 
 ### Notificaciones — `/notificacion`
