@@ -75,6 +75,9 @@ public class AuthService {
         cliente.setTelefono(registerRequest.telefono());
         cliente.setTelefonoEmpresa(registerRequest.telefonoEmpresa());
         cliente.setUsuario(usuarioGuardado);
+        cliente.setNumeroCliente(
+                String.format("OT-%05d", usuarioGuardado.getId())
+        );
 
         clienteRepositoryPort.save(cliente);
 
