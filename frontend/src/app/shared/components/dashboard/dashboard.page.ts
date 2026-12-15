@@ -16,10 +16,10 @@ interface DashboardItem {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterLink, WorkspaceLayoutComponent],
+  imports: [WorkspaceLayoutComponent],
   template: `
     <app-workspace-layout>
-      <main class="dashboard-content">
+      <div workspace-heading class="workspace-page-heading">
         <span class="eyebrow">Bienvenido/a</span>
         <div class="dashboard-title-row">
           <div>
@@ -27,54 +27,17 @@ interface DashboardItem {
             <p>Bienvenido/a, {{ profile()?.nombre ?? roleLabel }}. Nos alegra tenerte aquí.</p>
           </div>
         </div>
+      </div>
+      <main class="dashboard-content">
         @if (error()) {
           <div class="notice notice-error" role="alert">{{ error() }}</div>
         }
-        @if (section !== 'client') {
-          <section class="welcome-card">
-            <div class="welcome-card-copy">
-              <h2>Todo empieza con una buena conexión.</h2>
-              <p>
-                Este espacio está preparado para ayudarte a tener la información importante siempre
-                a mano.
-              </p>
-            </div>
-          </section>
-
-          <div class="dashboard-section-heading">
-            <div>
-              <h2>Tu espacio de trabajo</h2>
-              <p>Accede directamente a las herramientas disponibles.</p>
-            </div>
-          </div>
+        @if (section === 'admin') {
+          <ng-content select="[admin-content]" />
         }
 
         @if (section === 'client') {
-          <section class="welcome-card">
-            <div class="welcome-card-copy">
-              <h2>Todo empieza con una buena conexión.</h2>
-              <p>
-                Este espacio está preparado para ayudarte a tener la información importante siempre
-                a mano.
-              </p>
-            </div>
-          </section>
           <ng-content />
-        } @else {
-          <div class="feature-grid">
-            @for (item of futureItems; track item.label) {
-              <a class="feature-card" [routerLink]="item.route">
-                <span class="feature-icon">{{ item.icon }}</span>
-
-                <div>
-                  <h3>{{ item.label }}</h3>
-                  <p>{{ item.description }}</p>
-                </div>
-
-                <span class="feature-arrow">↗</span>
-              </a>
-            }
-          </div>
         }
       </main>
     </app-workspace-layout>

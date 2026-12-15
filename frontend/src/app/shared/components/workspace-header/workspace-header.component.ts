@@ -19,48 +19,66 @@ interface HeaderSearchItem {
   imports: [RouterLink, ClientNotificationsComponent],
   template: `
     <header class="dashboard-header">
-      <div class="dashboard-search">
-        <span aria-hidden="true">⌕</span>
-        <input
-          type="search"
-          placeholder="Buscar en tu espacio"
-          [value]="searchQuery()"
-          (input)="updateSearch($event)"
-          autocomplete="off"
-          aria-label="Buscar en tu espacio"
-        />
-        @if (searchQuery().trim()) {
-          <div class="search-results" role="list">
-            @for (item of searchResults; track item.label) {
-              <a
-                class="search-result"
-                [routerLink]="item.route"
-                role="listitem"
-                (click)="searchQuery.set('')"
-              >
-                <span aria-hidden="true">{{ item.icon }}</span>
-                <span>{{ item.label }}</span>
-              </a>
-            } @empty {
-              <span class="search-empty">No se encontraron resultados.</span>
+      <div class="dashboard-header-content">
+        <div class="dashboard-search">
+          <span aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            placeholder="Buscar en tu espacio"
+            [value]="searchQuery()"
+            (input)="updateSearch($event)"
+            autocomplete="off"
+            aria-label="Buscar en tu espacio"
+          />
+          @if (searchQuery().trim()) {
+            <div class="search-results" role="list">
+              @for (item of searchResults; track item.label) {
+                <a
+                  class="search-result"
+                  [routerLink]="item.route"
+                  role="listitem"
+                  (click)="searchQuery.set('')"
+                >
+                  <span aria-hidden="true">{{ item.icon }}</span>
+                  <span>{{ item.label }}</span>
+                </a>
+              } @empty {
+                <span class="search-empty">No se encontraron resultados.</span>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="user-menu">
+          @if (isClient) {
+            <app-client-notifications />
+          }
+          <div class="user-menu-dropdown" (keydown.escape)="userMenuOpen.set(false)">
+            <button
+              class="user-identity"
+              type="button"
+              [attr.aria-expanded]="userMenuOpen()"
+              aria-controls="user-profile-menu"
+              (click)="toggleUserMenu()"
+            >
+              <span class="user-meta">
+                <strong>{{ displayName }}</strong>
+                <span>{{ roleLabel }}</span>
+              </span>
+              <span class="user-avatar" aria-hidden="true">{{ initial }}</span>
+            </button>
+            @if (userMenuOpen()) {
+              <div class="user-profile-menu" id="user-profile-menu">
+                <a [routerLink]="profileRoute" (click)="userMenuOpen.set(false)">Mi perfil</a>
+              </div>
             }
           </div>
-        }
-      </div>
-
-      <div class="user-menu">
-        @if (isClient) {
-          <app-client-notifications />
-        }
-        <div class="user-meta">
-          <strong>{{ displayName }}</strong>
-          <span>{{ roleLabel }}</span>
+          <button class="logout-button" type="button" (click)="logout()" [disabled]="loading()">
+            Cerrar sesión
+          </button>
         </div>
-        <div class="user-avatar" aria-hidden="true">{{ initial }}</div>
-        <button class="logout-button" type="button" (click)="logout()" [disabled]="loading()">
-          Cerrar sesión
-        </button>
       </div>
+      <ng-content select="[workspace-heading]" />
     </header>
   `,
 })
@@ -73,6 +91,7 @@ export class WorkspaceHeaderComponent implements OnInit {
   readonly profile = this.session.profile;
   readonly searchQuery = signal('');
   readonly loading = signal(false);
+  readonly userMenuOpen = signal(false);
 
   ngOnInit(): void {
     void this.loadProfile();
@@ -103,6 +122,23 @@ export class WorkspaceHeaderComponent implements OnInit {
 
   get isClient(): boolean {
     return this.session.role() === UserRole.CLIENT;
+  }
+
+  get profileRoute(): string[] {
+    switch (this.session.role()) {
+      case UserRole.ADMIN:
+        return ['/admin/profile'];
+      case UserRole.EMPLOYEE:
+        return ['/employee/profile'];
+      case UserRole.CLIENT:
+        return ['/client/profile'];
+      default:
+        return ['/'];
+    }
+  }
+
+  toggleUserMenu(): void {
+    this.userMenuOpen.update((open) => !open);
   }
 
   get searchResults(): HeaderSearchItem[] {

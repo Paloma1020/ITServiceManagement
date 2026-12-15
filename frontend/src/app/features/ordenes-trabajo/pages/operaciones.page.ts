@@ -7,11 +7,12 @@ import { SessionService } from '../../../core/auth/services/session.service';
 import { Operacion } from '../../../domain/entities/operacion';
 import { Estado } from '../../../domain/enums/estado';
 import { UserRole } from '../../../domain/enums/user-role';
+import { DataTableComponent } from '../../../shared/components/data-table/data-table.component';
 import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-layout/workspace-layout.component';
 
 @Component({
   standalone: true,
-  imports: [RouterLink, WorkspaceLayoutComponent],
+  imports: [RouterLink, DataTableComponent, WorkspaceLayoutComponent],
   styles: [
     `
       .operation-summary {
@@ -62,7 +63,6 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
               }}
             </p>
           </div>
-          <span class="welcome-icon" aria-hidden="true">⚙</span>
         </div>
 
         @if (error()) {
@@ -112,8 +112,8 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
               </label>
             </div>
 
-            <div class="records-table-scroll">
-              <table class="records-table">
+            <app-data-table ariaLabel="Listado de operaciones">
+              <table class="data-table">
                 <thead>
                   <tr>
                     <th scope="col">Operación</th>
@@ -124,7 +124,7 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                   </tr>
                 </thead>
                 <tbody>
-                  @for (operation of filteredOperations; track operation.numeroOperacion) {
+                  @for (operation of paginatedOperations; track operation.numeroOperacion) {
                     <tr
                       [class.operation-row-clickable]="operationDetailId(operation) !== null"
                       [attr.tabindex]="operationDetailId(operation) !== null ? 0 : null"
@@ -152,7 +152,19 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                       </td>
                       <td>{{ operation.descripcion }}</td>
                       <td>{{ operation.nombreEmpleado }} · {{ operation.numeroEmpleado }}</td>
-                      <td>{{ operation.estado }}</td>
+                      <td>
+                        <span
+                          class="status-badge"
+                          [class.status-pending]="operation.estado === Estado.PENDIENTE"
+                          [class.status-progress]="operation.estado === Estado.EN_PROCESO"
+                          [class.status-completed]="operation.estado === Estado.FINALIZADO"
+                          [class.status-repaired]="operation.estado === Estado.REPARADO"
+                          [class.status-delivered]="operation.estado === Estado.ENTREGADO"
+                          [class.status-cancelled]="operation.estado === Estado.CANCELADO"
+                        >
+                          {{ stateLabel(operation.estado) }}
+                        </span>
+                      </td>
                       <td>
                         <a
                           [routerLink]="['/ordenes-trabajo', operation.ordenTrabajoId]"
@@ -175,6 +187,38 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                   }
                 </tbody>
               </table>
+            </app-data-table>
+            <div class="pagination" aria-label="Paginación de operaciones">
+              <span class="pagination-info">
+                Mostrando
+                {{ filteredOperations.length === 0 ? 0 : startIndex + 1 }}
+                -
+                {{ Math.min(startIndex + pageSize, filteredOperations.length) }}
+                de {{ filteredOperations.length }} operaciones
+              </span>
+              <div class="pagination-controls">
+                <button
+                  class="page-button"
+                  type="button"
+                  aria-label="Página anterior"
+                  [disabled]="currentPage() === 0"
+                  (click)="previousPage()"
+                >
+                  ‹
+                </button>
+                <span class="page-number" aria-live="polite">
+                  {{ filteredOperations.length === 0 ? 0 : currentPage() + 1 }} de {{ totalPages }}
+                </span>
+                <button
+                  class="page-button"
+                  type="button"
+                  aria-label="Página siguiente"
+                  [disabled]="currentPage() >= totalPages - 1"
+                  (click)="nextPage()"
+                >
+                  ›
+                </button>
+              </div>
             </div>
           </section>
         }
@@ -195,6 +239,9 @@ export class OperacionesPage implements OnInit {
   readonly searchQuery = signal('');
   readonly logoutLoading = signal(false);
   readonly Estado = Estado;
+  readonly Math = Math;
+  readonly currentPage = signal(0);
+  readonly pageSize = 4;
 
   ngOnInit(): void {
     void this.loadOperations();
@@ -234,12 +281,45 @@ export class OperacionesPage implements OnInit {
     );
   }
 
+  get totalPages(): number {
+    return Math.ceil(this.filteredOperations.length / this.pageSize);
+  }
+
+  get startIndex(): number {
+    return this.currentPage() * this.pageSize;
+  }
+
+  get paginatedOperations(): Operacion[] {
+    return this.filteredOperations.slice(this.startIndex, this.startIndex + this.pageSize);
+  }
+
   countByState(state: Estado): number {
     return this.operations().filter((operation) => operation.estado === state).length;
   }
 
+  stateLabel(state: Estado): string {
+    const labels: Record<Estado, string> = {
+      [Estado.PENDIENTE]: 'Pendiente',
+      [Estado.EN_PROCESO]: 'En curso',
+      [Estado.FINALIZADO]: 'Finalizada',
+      [Estado.REPARADO]: 'Reparada',
+      [Estado.ENTREGADO]: 'Entregada',
+      [Estado.CANCELADO]: 'Cancelada',
+    };
+    return labels[state] ?? String(state);
+  }
+
   updateSearch(event: Event): void {
     this.searchQuery.set((event.target as HTMLInputElement).value);
+    this.currentPage.set(0);
+  }
+
+  previousPage(): void {
+    this.currentPage.update((page) => Math.max(0, page - 1));
+  }
+
+  nextPage(): void {
+    this.currentPage.update((page) => Math.min(Math.max(0, this.totalPages - 1), page + 1));
   }
 
   openOperation(operation: Operacion, event?: Event): void {
@@ -265,6 +345,7 @@ export class OperacionesPage implements OnInit {
     this.error.set('');
     try {
       this.operations.set(await firstValueFrom(this.listOperations.execute()));
+      this.currentPage.set(0);
     } catch (error: unknown) {
       this.error.set(
         error instanceof Error ? error.message : 'No se pudieron cargar las operaciones.',

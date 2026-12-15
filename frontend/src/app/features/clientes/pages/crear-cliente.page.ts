@@ -160,7 +160,12 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
               </div>
               <div class="form-field">
                 <label for="client-email">Correo electrónico</label>
-                <input id="client-email" type="email" formControlName="email" autocomplete="email" />
+                <input
+                  id="client-email"
+                  type="email"
+                  formControlName="email"
+                  autocomplete="email"
+                />
                 @if (invalid('email')) {
                   <span class="field-error">Introduce un correo válido.</span>
                 }
@@ -174,7 +179,7 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                   autocomplete="new-password"
                 />
                 @if (invalid('password')) {
-                  <span class="field-error">Usa al menos 8 caracteres.</span>
+                  <span class="field-error">Usa al menos 6 caracteres.</span>
                 }
               </div>
               <div class="form-field">
@@ -192,12 +197,18 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                 }
               </div>
               <div class="form-field">
-                <label for="client-company-phone">Teléfono de empresa <span>(opcional)</span></label>
+                <label for="client-company-phone"
+                  >Teléfono de empresa <span>(opcional)</span></label
+                >
                 <input id="client-company-phone" type="tel" formControlName="telefonoEmpresa" />
               </div>
               <div class="form-field form-field-wide">
                 <label for="client-address">Dirección</label>
-                <input id="client-address" formControlName="direccion" autocomplete="street-address" />
+                <input
+                  id="client-address"
+                  formControlName="direccion"
+                  autocomplete="street-address"
+                />
                 @if (invalid('direccion')) {
                   <span class="field-error">Este campo es obligatorio.</span>
                 }
@@ -226,7 +237,7 @@ export class CrearClientePage {
     nombre: ['', Validators.required],
     apellidos: ['', Validators.required],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(8)]],
+    password: ['', [Validators.required, Validators.minLength(6)]],
     fechaNacimiento: ['', Validators.required],
     telefono: ['', Validators.required],
     telefonoEmpresa: [''],

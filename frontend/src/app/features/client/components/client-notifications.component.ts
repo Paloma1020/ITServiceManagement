@@ -163,6 +163,7 @@ import { Notificacion } from '../../../domain/entities/notificacion';
         border: 1px solid var(--color-border);
         border-radius: 0.875rem;
         background: #fff;
+        color: #000;
         box-shadow: var(--shadow-card);
       }
 
@@ -177,6 +178,7 @@ import { Notificacion } from '../../../domain/entities/notificacion';
 
       .notification-heading h2 {
         margin: 0;
+        color: #000;
         font-size: 1rem;
       }
 

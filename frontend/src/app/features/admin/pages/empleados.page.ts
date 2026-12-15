@@ -10,11 +10,12 @@ import { Empleado } from '../../../domain/entities/empleado';
 import { ActualizarEmpleado } from '../../../domain/models/registro-empleado.model';
 import { AuthService } from '../../../core/auth/services/auth.service';
 import { SessionService } from '../../../core/auth/services/session.service';
+import { DataTableComponent } from '../../../shared/components/data-table/data-table.component';
 import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-layout/workspace-layout.component';
 
 @Component({
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, WorkspaceLayoutComponent],
+  imports: [ReactiveFormsModule, RouterLink, DataTableComponent, WorkspaceLayoutComponent],
   styles: [
     `
       .record-detail {
@@ -43,7 +44,8 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
       }
 
       .record-edit-field {
-        width: min(100%, 24rem);
+        width: 100%;
+        max-width: none;
         min-height: 2.5rem;
         padding: 0.5rem 0.65rem;
         border: 1px solid var(--color-border, #e5e7eb);
@@ -88,297 +90,344 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
   ],
   template: `
     <app-workspace-layout>
-        <main class="dashboard-content">
-          @if (idParam) {
-            <a class="record-back-link" routerLink="/empleados/listaempleados">
-              ← Volver a empleados
-            </a>
-          }
+      <main class="dashboard-content">
+        @if (idParam) {
+          <a class="record-back-link" routerLink="/empleados/listaempleados">
+            ← Volver a empleados
+          </a>
+        }
+        <div>
+          <span class="eyebrow">GESTIÓN DEL EQUIPO</span>
+        </div>
+        <div class="dashboard-title-row">
           <div>
-            <span class="eyebrow">GESTIÓN DEL EQUIPO</span>
+            <h1>{{ idParam ? 'Detalle del empleado' : 'Empleados' }}</h1>
+            <p>
+              {{
+                idParam
+                  ? 'Consulta la información del empleado y sus operaciones asignadas.'
+                  : 'Consulta el equipo y sus datos de contacto y departamento.'
+              }}
+            </p>
           </div>
-          <div class="dashboard-title-row">
-            <div>
-              <h1>{{ idParam ? 'Detalle del empleado' : 'Empleados' }}</h1>
-              <p>
-                {{
-                  idParam
-                    ? 'Consulta la información del empleado y sus operaciones asignadas.'
-                    : 'Consulta el equipo y sus datos de contacto y departamento.'
-                }}
-              </p>
-            </div>
-            <span class="welcome-icon" aria-hidden="true">♙</span>
-          </div>
+        </div>
 
-          @if (error()) {
-            <div class="notice notice-error records-error" role="alert">
-              <span>{{ error() }}</span>
-              <button type="button" class="records-retry" (click)="loadEmployees()">
-                Reintentar
-              </button>
-            </div>
-          } @else if (loading()) {
-            <p class="records-state" role="status">Cargando empleados…</p>
-          } @else if (idParam) {
-            @if (employeeDetail(); as employee) {
-              <article class="record-detail" aria-label="Información del empleado">
-                <section class="record-detail-section" aria-labelledby="employee-info-title">
-                  <h2 id="employee-info-title">{{ employee.nombre }} {{ employee.apellidos }}</h2>
-                  <dl>
-                    <dt>Número de empleado</dt>
-                    <dd>{{ employee.numeroEmpleado }}</dd>
-                    <dt>Nombre</dt>
-                    <dd>
-                      @if (editingEmployee()) {
-                        <input
-                          class="record-edit-field"
-                          aria-label="Nombre"
-                          [formControl]="employeeForm.controls.nombre"
-                        />
-                      } @else {
-                        {{ employee.nombre }}
-                      }
-                    </dd>
-                    <dt>Apellidos</dt>
-                    <dd>
-                      @if (editingEmployee()) {
-                        <input
-                          class="record-edit-field"
-                          aria-label="Apellidos"
-                          [formControl]="employeeForm.controls.apellidos"
-                        />
-                      } @else {
-                        {{ employee.apellidos }}
-                      }
-                    </dd>
-                    <dt>Email</dt>
-                    <dd>
-                      @if (editingEmployee()) {
-                        <input
-                          class="record-edit-field"
-                          type="email"
-                          aria-label="Email"
-                          [formControl]="employeeForm.controls.email"
-                        />
-                      } @else {
-                        {{ employee.email }}
-                      }
-                    </dd>
-                    <dt>Teléfono</dt>
-                    <dd>
-                      @if (editingEmployee()) {
-                        <input
-                          class="record-edit-field"
-                          type="tel"
-                          aria-label="Teléfono"
-                          [formControl]="employeeForm.controls.telefono"
-                        />
-                      } @else {
-                        {{ employee.telefono || '—' }}
-                      }
-                    </dd>
-                    <dt>Especialidad</dt>
-                    <dd>
-                      @if (editingEmployee()) {
-                        <input
-                          class="record-edit-field"
-                          aria-label="Especialidad"
-                          [formControl]="employeeForm.controls.especialidad"
-                        />
-                      } @else {
-                        {{ employee.especialidad || '—' }}
-                      }
-                    </dd>
-                    <dt>Departamento</dt>
-                    <dd>
-                      @if (editingEmployee()) {
-                        <input
-                          class="record-edit-field"
-                          aria-label="Departamento"
-                          [formControl]="employeeForm.controls.departamento"
-                        />
-                      } @else {
-                        {{ employee.departamento || '—' }}
-                      }
-                    </dd>
-                    <dt>Rol</dt>
-                    <dd>{{ employee.roles }}</dd>
-                  </dl>
-                  @if (updateError()) {
-                    <p class="notice notice-error" role="alert">{{ updateError() }}</p>
-                  }
-                  @if (updateSuccess()) {
-                    <p class="notice notice-success" role="status">{{ updateSuccess() }}</p>
-                  }
-                  <div class="record-detail-actions">
-                    @if (!editingEmployee()) {
-                      <button
-                        class="button button-primary"
-                        type="button"
-                        (click)="editEmployee(employee)"
-                        [disabled]="savingEmployee()"
-                      >
-                        Editar empleado
-                      </button>
+        @if (error()) {
+          <div class="notice notice-error records-error" role="alert">
+            <span>{{ error() }}</span>
+            <button type="button" class="records-retry" (click)="loadEmployees()">
+              Reintentar
+            </button>
+          </div>
+        } @else if (loading()) {
+          <p class="records-state" role="status">Cargando empleados…</p>
+        } @else if (idParam) {
+          @if (employeeDetail(); as employee) {
+            <article class="record-detail" aria-label="Información del empleado">
+              <section class="record-detail-section" aria-labelledby="employee-info-title">
+                <h2 id="employee-info-title">{{ employee.nombre }} {{ employee.apellidos }}</h2>
+                <dl>
+                  <dt>Número de empleado</dt>
+                  <dd>{{ employee.numeroEmpleado }}</dd>
+                  <dt>Nombre</dt>
+                  <dd>
+                    @if (editingEmployee()) {
+                      <input
+                        class="record-edit-field"
+                        aria-label="Nombre"
+                        [formControl]="employeeForm.controls.nombre"
+                      />
                     } @else {
-                      <button
-                        class="button"
-                        type="button"
-                        (click)="cancelEmployeeEdit(employee)"
-                        [disabled]="savingEmployee()"
-                      >
-                        Cancelar
-                      </button>
-                      <button
-                        class="button button-primary"
-                        type="button"
-                        (click)="saveEmployee(employee)"
-                        [disabled]="savingEmployee()"
-                      >
-                        {{ savingEmployee() ? 'Guardando...' : 'Guardar' }}
-                      </button>
+                      {{ employee.nombre }}
                     }
-                  </div>
-                </section>
-                <section class="record-detail-section" aria-labelledby="employee-operations-title">
-                  <h2 id="employee-operations-title">
-                    Operaciones asignadas ({{ employee.operacion.length }})
-                  </h2>
-                  @for (operation of employee.operacion; track operation.numeroOperacion) {
-                    <article class="record-detail-item">
-                      <h3>
-                        @if (operation.id; as operationId) {
-                          <a [routerLink]="['/operaciones', operationId]">
-                            Operación {{ operation.numeroOperacion }}
-                          </a>
-                        } @else {
-                          Operación {{ operation.numeroOperacion }}
-                        }
-                      </h3>
-                      <dl>
-                        <dt>Descripción</dt>
-                        <dd>{{ operation.descripcion }}</dd>
-                        <dt>Estado</dt>
-                        <dd>{{ operation.estado }}</dd>
-                        <dt>Empleado</dt>
-                        <dd>{{ operation.nombreEmpleado }} · {{ operation.numeroEmpleado }}</dd>
-                        <dt>ID del empleado</dt>
-                        <dd>{{ operation.empleadoId }}</dd>
-                        <dt>Orden de trabajo</dt>
-                        <dd>{{ operation.numeroOrden }} (ID {{ operation.ordenTrabajoId }})</dd>
-                      </dl>
-                    </article>
-                  } @empty {
-                    <p class="records-state">Este empleado no tiene operaciones asignadas.</p>
+                  </dd>
+                  <dt>Apellidos</dt>
+                  <dd>
+                    @if (editingEmployee()) {
+                      <input
+                        class="record-edit-field"
+                        aria-label="Apellidos"
+                        [formControl]="employeeForm.controls.apellidos"
+                      />
+                    } @else {
+                      {{ employee.apellidos }}
+                    }
+                  </dd>
+                  <dt>Email</dt>
+                  <dd>
+                    @if (editingEmployee()) {
+                      <input
+                        class="record-edit-field"
+                        type="email"
+                        aria-label="Email"
+                        [formControl]="employeeForm.controls.email"
+                      />
+                    } @else {
+                      {{ employee.email }}
+                    }
+                  </dd>
+                  <dt>Teléfono</dt>
+                  <dd>
+                    @if (editingEmployee()) {
+                      <input
+                        class="record-edit-field"
+                        type="tel"
+                        aria-label="Teléfono"
+                        [formControl]="employeeForm.controls.telefono"
+                      />
+                    } @else {
+                      {{ employee.telefono || '—' }}
+                    }
+                  </dd>
+                  <dt>Especialidad</dt>
+                  <dd>
+                    @if (editingEmployee()) {
+                      <input
+                        class="record-edit-field"
+                        aria-label="Especialidad"
+                        [formControl]="employeeForm.controls.especialidad"
+                      />
+                    } @else {
+                      {{ employee.especialidad || '—' }}
+                    }
+                  </dd>
+                  <dt>Departamento</dt>
+                  <dd>
+                    @if (editingEmployee()) {
+                      <input
+                        class="record-edit-field"
+                        aria-label="Departamento"
+                        [formControl]="employeeForm.controls.departamento"
+                      />
+                    } @else {
+                      {{ employee.departamento || '—' }}
+                    }
+                  </dd>
+                  <dt>Rol</dt>
+                  <dd>{{ employee.roles }}</dd>
+                </dl>
+                @if (updateError()) {
+                  <p class="notice notice-error" role="alert">{{ updateError() }}</p>
+                }
+                @if (updateSuccess()) {
+                  <p class="notice notice-success" role="status">{{ updateSuccess() }}</p>
+                }
+                <div class="record-detail-actions">
+                  @if (!editingEmployee()) {
+                    <button
+                      class="button button-primary"
+                      type="button"
+                      (click)="editEmployee(employee)"
+                      [disabled]="savingEmployee()"
+                    >
+                      Editar empleado
+                    </button>
+                  } @else {
+                    <button
+                      class="button"
+                      type="button"
+                      (click)="cancelEmployeeEdit(employee)"
+                      [disabled]="savingEmployee()"
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      class="button button-primary"
+                      type="button"
+                      (click)="saveEmployee(employee)"
+                      [disabled]="savingEmployee()"
+                    >
+                      {{ savingEmployee() ? 'Guardando...' : 'Guardar' }}
+                    </button>
                   }
-                </section>
-              </article>
-            } @else {
-              <section class="records-card">
-                <p class="records-state">No se encontró el empleado con ID {{ idParam }}.</p>
+                </div>
               </section>
-            }
+              <section class="record-detail-section" aria-labelledby="employee-operations-title">
+                <h2 id="employee-operations-title">
+                  Operaciones asignadas ({{ employee.operacion.length }})
+                </h2>
+                @for (operation of employee.operacion; track operation.numeroOperacion) {
+                  <article class="record-detail-item">
+                    <h3>
+                      @if (operation.id; as operationId) {
+                        <a [routerLink]="['/operaciones', operationId]">
+                          Operación {{ operation.numeroOperacion }}
+                        </a>
+                      } @else {
+                        Operación {{ operation.numeroOperacion }}
+                      }
+                    </h3>
+                    <dl>
+                      <dt>Descripción</dt>
+                      <dd>{{ operation.descripcion }}</dd>
+                      <dt>Estado</dt>
+                      <dd>{{ operation.estado }}</dd>
+                      <dt>Empleado</dt>
+                      <dd>{{ operation.nombreEmpleado }} · {{ operation.numeroEmpleado }}</dd>
+                      <dt>ID del empleado</dt>
+                      <dd>{{ operation.empleadoId }}</dd>
+                      <dt>Orden de trabajo</dt>
+                      <dd>{{ operation.numeroOrden }} (ID {{ operation.ordenTrabajoId }})</dd>
+                    </dl>
+                  </article>
+                } @empty {
+                  <p class="records-state">Este empleado no tiene operaciones asignadas.</p>
+                }
+              </section>
+            </article>
           } @else {
-            <section class="records-card" aria-labelledby="employees-table-title">
-              <div class="records-toolbar">
-                <div>
-                  <h2 id="employees-table-title">Listado de empleados</h2>
-                  <p>{{ filteredEmployees.length }} de {{ employees().length }} empleados</p>
-                </div>
-                <label class="records-search">
-                  <span aria-hidden="true">⌕</span>
-                  <input
-                    type="search"
-                    placeholder="Buscar por nombre"
-                    aria-label="Buscar empleados por nombre"
-                    [value]="searchQuery()"
-                    (input)="updateSearch($event)"
-                  />
-                </label>
-                <div class="records-toolbar-actions">
-                  <a class="button button-primary" routerLink="/empleados/crear">Añadir empleado</a>
-                  <button
-                    class="button records-delete-button"
-                    type="button"
-                    [disabled]="selectedEmployees().size === 0 || deletingEmployees()"
-                    (click)="requestDeleteSelected()"
-                  >
-                    {{ deletingEmployees() ? 'Eliminando...' : 'Eliminar (' + selectedEmployees().size + ')' }}
-                  </button>
-                </div>
-              </div>
-              @if (confirmingDelete()) {
-                <div class="records-selection-notice" role="group" aria-label="Confirmar eliminación">
-                  <span>
-                    Vas a eliminar {{ employeesToDelete().length === 1 ? 'el empleado' : 'los empleados' }}:
-                    {{ employeesToDelete().join(', ') }}. Esta acción no se puede deshacer. ¿Quieres confirmar?
-                  </span>
-                  <button class="button" type="button" (click)="cancelDeleteSelected()" [disabled]="deletingEmployees()">
-                    Cancelar
-                  </button>
-                  <button class="button records-delete-button" type="button" (click)="deleteSelectedEmployees()" [disabled]="deletingEmployees()">
-                    {{ deletingEmployees() ? 'Eliminando...' : 'Confirmar eliminación' }}
-                  </button>
-                </div>
-              }
-              @if (deleteNotice()) {
-                <p class="records-selection-notice" role="status">{{ deleteNotice() }}</p>
-              }
-              <div class="records-table-scroll">
-                <table class="records-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Seleccionar</th>
-                      <th scope="col">Empleado</th>
-                      <th scope="col">Número empleado</th>
-                      <th scope="col">Email</th>
-                      <th scope="col">Operaciones</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (employee of filteredEmployees; track employee.numeroEmpleado) {
-                      <tr [class.row-selected]="selectedEmployees().has(employee.numeroEmpleado)">
-                        <td>
-                          <input
-                            class="record-select"
-                            type="checkbox"
-                            [checked]="selectedEmployees().has(employee.numeroEmpleado)"
-                            [disabled]="deletingEmployees()"
-                            [attr.aria-label]="'Seleccionar empleado ' + employee.numeroEmpleado"
-                            (change)="toggleEmployeeSelection(employee.numeroEmpleado, $event)"
-                          />
-                        </td>
-                        <td>
-                          @if (employee.id; as employeeId) {
-                            <a [routerLink]="['/empleados/listaempleados', employeeId]">
-                              <strong>{{ employee.nombre }} {{ employee.apellidos }}</strong>
-                            </a>
-                          } @else {
-                            <strong>{{ employee.nombre }} {{ employee.apellidos }}</strong>
-                          }
-                        </td>
-                        <td>{{ employee.numeroEmpleado }}</td>
-                        <td>{{ employee.email }}</td>
-                        <td>{{ employee.operacion.length }}</td>
-                      </tr>
-                    } @empty {
-                      <tr>
-                        <td colspan="5" class="records-state">
-                          {{
-                            searchQuery().trim()
-                              ? 'No hay empleados que coincidan con la búsqueda.'
-                              : 'Todavía no hay empleados registrados.'
-                          }}
-                        </td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
+            <section class="records-card">
+              <p class="records-state">No se encontró el empleado con ID {{ idParam }}.</p>
             </section>
           }
-        </main>
+        } @else {
+          <section class="records-card" aria-labelledby="employees-table-title">
+            <div class="records-toolbar">
+              <div>
+                <h2 id="employees-table-title">Listado de empleados</h2>
+                <p>{{ filteredEmployees.length }} de {{ employees().length }} empleados</p>
+              </div>
+              <label class="records-search">
+                <span aria-hidden="true">⌕</span>
+                <input
+                  type="search"
+                  placeholder="Buscar por nombre"
+                  aria-label="Buscar empleados por nombre"
+                  [value]="searchQuery()"
+                  (input)="updateSearch($event)"
+                />
+              </label>
+              <div class="records-toolbar-actions">
+                <a class="button button-primary" routerLink="/empleados/crear">Añadir empleado</a>
+                <button
+                  class="button records-delete-button"
+                  type="button"
+                  [disabled]="selectedEmployees().size === 0 || deletingEmployees()"
+                  (click)="requestDeleteSelected()"
+                >
+                  {{
+                    deletingEmployees()
+                      ? 'Eliminando...'
+                      : 'Eliminar (' + selectedEmployees().size + ')'
+                  }}
+                </button>
+              </div>
+            </div>
+            @if (confirmingDelete()) {
+              <div class="records-selection-notice" role="group" aria-label="Confirmar eliminación">
+                <span>
+                  Vas a eliminar
+                  {{ employeesToDelete().length === 1 ? 'el empleado' : 'los empleados' }}:
+                  {{ employeesToDelete().join(', ') }}. Esta acción no se puede deshacer. ¿Quieres
+                  confirmar?
+                </span>
+                <button
+                  class="button"
+                  type="button"
+                  (click)="cancelDeleteSelected()"
+                  [disabled]="deletingEmployees()"
+                >
+                  Cancelar
+                </button>
+                <button
+                  class="button records-delete-button"
+                  type="button"
+                  (click)="deleteSelectedEmployees()"
+                  [disabled]="deletingEmployees()"
+                >
+                  {{ deletingEmployees() ? 'Eliminando...' : 'Confirmar eliminación' }}
+                </button>
+              </div>
+            }
+            @if (deleteNotice()) {
+              <p class="records-selection-notice" role="status">{{ deleteNotice() }}</p>
+            }
+            <app-data-table ariaLabel="Listado de empleados">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Seleccionar</th>
+                    <th scope="col">Empleado</th>
+                    <th scope="col">Número empleado</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Operaciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (employee of paginatedEmployees; track employee.numeroEmpleado) {
+                    <tr [class.row-selected]="selectedEmployees().has(employee.numeroEmpleado)">
+                      <td>
+                        <input
+                          class="record-select"
+                          type="checkbox"
+                          [checked]="selectedEmployees().has(employee.numeroEmpleado)"
+                          [disabled]="deletingEmployees()"
+                          [attr.aria-label]="'Seleccionar empleado ' + employee.numeroEmpleado"
+                          (change)="toggleEmployeeSelection(employee.numeroEmpleado, $event)"
+                        />
+                      </td>
+                      <td>
+                        @if (employee.id; as employeeId) {
+                          <a [routerLink]="['/empleados/listaempleados', employeeId]">
+                            <strong>{{ employee.nombre }} {{ employee.apellidos }}</strong>
+                          </a>
+                        } @else {
+                          <strong>{{ employee.nombre }} {{ employee.apellidos }}</strong>
+                        }
+                      </td>
+                      <td>{{ employee.numeroEmpleado }}</td>
+                      <td>{{ employee.email }}</td>
+                      <td>{{ employee.operacion.length }}</td>
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td colspan="5" class="records-state">
+                        {{
+                          searchQuery().trim()
+                            ? 'No hay empleados que coincidan con la búsqueda.'
+                            : 'Todavía no hay empleados registrados.'
+                        }}
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </app-data-table>
+            <div class="pagination" aria-label="Paginación de empleados">
+              <span class="pagination-info">
+                Mostrando
+                {{ filteredEmployees.length === 0 ? 0 : startIndex + 1 }}
+                -
+                {{ Math.min(startIndex + pageSize, filteredEmployees.length) }}
+                de {{ filteredEmployees.length }} empleados
+              </span>
+              <div class="pagination-controls">
+                <button
+                  class="page-button"
+                  type="button"
+                  aria-label="Página anterior"
+                  [disabled]="currentPage() === 0"
+                  (click)="previousPage()"
+                >
+                  ‹
+                </button>
+                <span class="page-number" aria-live="polite">
+                  {{ filteredEmployees.length === 0 ? 0 : currentPage() + 1 }} de {{ totalPages }}
+                </span>
+                <button
+                  class="page-button"
+                  type="button"
+                  aria-label="Página siguiente"
+                  [disabled]="currentPage() >= totalPages - 1"
+                  (click)="nextPage()"
+                >
+                  ›
+                </button>
+              </div>
+            </div>
+          </section>
+        }
+      </main>
     </app-workspace-layout>
   `,
 })
@@ -394,10 +443,13 @@ export class EmpleadosPage implements OnInit {
   private readonly builder = inject(FormBuilder).nonNullable;
 
   readonly profile = this.session.profile;
+  readonly Math = Math;
   readonly employees = signal<Empleado[]>([]);
   readonly employeeDetail = signal<Empleado | null>(null);
   readonly selectedEmployees = signal<Set<string>>(new Set());
   readonly searchQuery = signal('');
+  readonly currentPage = signal(0);
+  readonly pageSize = 4;
   readonly deletingEmployees = signal(false);
   readonly confirmingDelete = signal(false);
   readonly loading = signal(false);
@@ -429,7 +481,9 @@ export class EmpleadosPage implements OnInit {
 
   editEmployee(employee: Empleado): void {
     if (this.employeeId === null) {
-      this.updateError.set('No se puede actualizar el empleado porque falta un ID numérico válido.');
+      this.updateError.set(
+        'No se puede actualizar el empleado porque falta un ID numérico válido.',
+      );
       return;
     }
 
@@ -463,7 +517,9 @@ export class EmpleadosPage implements OnInit {
   async saveEmployee(employee: Empleado): Promise<void> {
     const id = this.employeeId;
     if (id === null) {
-      this.updateError.set('No se puede actualizar el empleado porque falta un ID numérico válido.');
+      this.updateError.set(
+        'No se puede actualizar el empleado porque falta un ID numérico válido.',
+      );
       return;
     }
     if (this.employeeForm.invalid) {
@@ -513,6 +569,18 @@ export class EmpleadosPage implements OnInit {
     );
   }
 
+  get totalPages(): number {
+    return Math.ceil(this.filteredEmployees.length / this.pageSize);
+  }
+
+  get startIndex(): number {
+    return this.currentPage() * this.pageSize;
+  }
+
+  get paginatedEmployees(): Empleado[] {
+    return this.filteredEmployees.slice(this.startIndex, this.startIndex + this.pageSize);
+  }
+
   private normalizeSearch(value: string): string {
     return value
       .trim()
@@ -523,6 +591,15 @@ export class EmpleadosPage implements OnInit {
 
   updateSearch(event: Event): void {
     this.searchQuery.set((event.target as HTMLInputElement).value);
+    this.currentPage.set(0);
+  }
+
+  previousPage(): void {
+    this.currentPage.update((page) => Math.max(0, page - 1));
+  }
+
+  nextPage(): void {
+    this.currentPage.update((page) => Math.min(Math.max(0, this.totalPages - 1), page + 1));
   }
 
   toggleEmployeeSelection(numeroEmpleado: string, event: Event): void {
@@ -551,9 +628,7 @@ export class EmpleadosPage implements OnInit {
     if (
       selected.some(
         (employee) =>
-          employee.id === undefined ||
-          !Number.isSafeInteger(employee.id) ||
-          employee.id <= 0,
+          employee.id === undefined || !Number.isSafeInteger(employee.id) || employee.id <= 0,
       )
     ) {
       this.deleteNotice.set(
@@ -578,10 +653,7 @@ export class EmpleadosPage implements OnInit {
     if (
       selected.length === 0 ||
       selected.some(
-        (item) =>
-          item.id === undefined ||
-          !Number.isSafeInteger(item.id) ||
-          item.id <= 0,
+        (item) => item.id === undefined || !Number.isSafeInteger(item.id) || item.id <= 0,
       )
     ) {
       this.confirmingDelete.set(false);
@@ -608,6 +680,7 @@ export class EmpleadosPage implements OnInit {
       this.employees.update((employees) =>
         employees.filter((employee) => !deletedNumbers.has(employee.numeroEmpleado)),
       );
+      this.currentPage.update((page) => Math.min(page, Math.max(0, this.totalPages - 1)));
       this.selectedEmployees.update(
         (selectedEmployees) =>
           new Set([...selectedEmployees].filter((numero) => !deletedNumbers.has(numero))),
@@ -616,7 +689,9 @@ export class EmpleadosPage implements OnInit {
 
       if (failedResult?.status === 'rejected') {
         const message =
-          failedResult.reason instanceof Error ? failedResult.reason.message : 'Error del servidor.';
+          failedResult.reason instanceof Error
+            ? failedResult.reason.message
+            : 'Error del servidor.';
         this.deleteNotice.set(
           `${deletedNumbers.size} empleado(s) eliminado(s); ${results.length - deletedNumbers.size} no se pudieron eliminar. ${message}`,
         );
@@ -646,6 +721,7 @@ export class EmpleadosPage implements OnInit {
         this.employeeDetail.set(await firstValueFrom(this.getEmpleado.execute(id)));
       } else {
         this.employees.set(await firstValueFrom(this.listEmpleados.execute()));
+        this.currentPage.set(0);
       }
     } catch (error: unknown) {
       this.error.set(
