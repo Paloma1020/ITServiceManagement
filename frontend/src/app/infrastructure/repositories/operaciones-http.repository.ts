@@ -5,13 +5,15 @@ import { Operacion } from '../../domain/entities/operacion';
 import { OperacionesRepository } from '../../domain/repositories/operaciones.repository';
 import { ApiConfig, API_CONFIG, endpointUrl, isEndpointConfigured } from '../http/api.config';
 import { mapOperacion } from '../mappers/operacion.mapper';
+import { mapDetalleOperacion } from '../mappers/operacion.mapper';
 import { ActualizarOperacion } from '../../domain/models/actualizar-operacion.model';
-import { Estado } from '../../domain/enums/estado';
 import { ActualizarOperacionDto } from '../dto/actualizar-operacion.dto';
 import { SessionService } from '../../core/auth/services/session.service';
 import { UserRole } from '../../domain/enums/user-role';
-import { ActualizarEstado } from '../../domain/models/actualizar-estado.model';
 import { ActualizarEstadoDto } from '../dto/actualizar-estado.dto';
+import { ActualizarEstadoOperacion } from '../../domain/models/actualizar-estadoOperacion.model';
+import { EstadoOperacion } from '../../domain/enums/estadoOperacion';
+import { OperacionDetalle } from '../../domain/entities/operacion-detalle';
 
 @Injectable({ providedIn: 'root' })
 export class OperacionesHttpRepository extends OperacionesRepository {
@@ -19,7 +21,7 @@ export class OperacionesHttpRepository extends OperacionesRepository {
   private readonly config = inject<ApiConfig>(API_CONFIG);
   private readonly session = inject(SessionService);
 
-  override getById(id: number): Observable<Operacion> {
+  override getById(id: number): Observable<OperacionDetalle> {
     if (!Number.isSafeInteger(id) || id <= 0) {
       throw new Error('El identificador de la operación debe ser un entero positivo.');
     }
@@ -48,8 +50,8 @@ export class OperacionesHttpRepository extends OperacionesRepository {
 
     return this.http.request<unknown>(method, url).pipe(
       map((response) => {
-        const operation = mapOperacion(response);
-        return operation.id === undefined ? { ...operation, id } : operation;
+        const operation = mapDetalleOperacion(response);
+        return operation.idOperacion === undefined ? { ...operation, id } : operation;
       }),
     );
   }
@@ -82,11 +84,11 @@ export class OperacionesHttpRepository extends OperacionesRepository {
       );
   }
 
-  override updateState(id: number, data: ActualizarEstado): Observable<void> {
+  override updateState(id: number, data: ActualizarEstadoOperacion): Observable<void> {
     if (!Number.isSafeInteger(id) || id <= 0) {
       throw new Error('El identificador de la operación debe ser un entero positivo.');
     }
-    if (!Object.values(Estado).includes(data.estado)) {
+    if (!Object.values(EstadoOperacion).includes(data.estado)) {
       throw new Error('El estado de la operación no es válido.');
     }
 
@@ -124,7 +126,7 @@ export class OperacionesHttpRepository extends OperacionesRepository {
     if (!Number.isSafeInteger(data.empleadoId) || data.empleadoId <= 0) {
       throw new Error('El identificador del empleado debe ser un entero positivo.');
     }
-    if (!Object.values(Estado).includes(data.estado)) {
+    if (!Object.values(EstadoOperacion).includes(data.estado)) {
       throw new Error('El estado de la operación no es válido.');
     }
 

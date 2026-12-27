@@ -203,14 +203,73 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                 <input id="client-company-phone" type="tel" formControlName="telefonoEmpresa" />
               </div>
               <div class="form-field form-field-wide">
-                <label for="client-address">Dirección</label>
+                <label for="client-street">Calle</label>
                 <input
-                  id="client-address"
-                  formControlName="direccion"
-                  autocomplete="street-address"
+                  id="client-street"
+                  formControlName="calle"
+                  autocomplete="address-line1"
+                  placeholder="Ej. Calle Pepito, 24"
                 />
-                @if (invalid('direccion')) {
-                  <span class="field-error">Este campo es obligatorio.</span>
+                @if (invalid('calle')) {
+                  <span class="field-error">La calle es obligatoria.</span>
+                }
+              </div>
+              <div class="form-field">
+                <label for="client-number">Número</label>
+                <input id="client-number" formControlName="numero" placeholder="Ej. 24" />
+                @if (invalid('numero')) {
+                  <span class="field-error">El número es obligatorio.</span>
+                }
+              </div>
+              <div class="form-field">
+                <label for="client-postal-code">Código Postal</label>
+                <input
+                  id="client-postal-code"
+                  formControlName="codigoPostal"
+                  autocomplete="postal-code"
+                  placeholder="Ej. 20345"
+                />
+                @if (invalid('codigoPostal')) {
+                  <span class="field-error">El código postal es obligatorio.</span>
+                }
+              </div>
+
+              <div class="form-field">
+                <label for="client-city">Ciudad</label>
+                <input
+                  id="client-city"
+                  formControlName="ciudad"
+                  autocomplete="address-level2"
+                  placeholder="Ej. Madrid"
+                />
+                @if (invalid('ciudad')) {
+                  <span class="field-error">La ciudad es obligatoria.</span>
+                }
+              </div>
+
+              <div class="form-field">
+                <label for="client-province">Provincia</label>
+                <input
+                  id="client-province"
+                  formControlName="provincia"
+                  autocomplete="address-level1"
+                  placeholder="Ej. Madrid"
+                />
+                @if (invalid('provincia')) {
+                  <span class="field-error">La provincia es obligatoria.</span>
+                }
+              </div>
+
+              <div class="form-field">
+                <label for="client-country">País</label>
+                <input
+                  id="client-country"
+                  formControlName="pais"
+                  autocomplete="country-name"
+                  placeholder="Ej. España"
+                />
+                @if (invalid('pais')) {
+                  <span class="field-error">El país es obligatorio.</span>
                 }
               </div>
             </div>
@@ -241,7 +300,12 @@ export class CrearClientePage {
     fechaNacimiento: ['', Validators.required],
     telefono: ['', Validators.required],
     telefonoEmpresa: [''],
-    direccion: ['', Validators.required],
+    calle: ['', Validators.required],
+    numero: ['', Validators.required],
+    codigoPostal: ['', Validators.required],
+    ciudad: ['', Validators.required],
+    provincia: ['', Validators.required],
+    pais: ['', Validators.required],
   });
 
   invalid(field: keyof typeof this.form.controls): boolean {
@@ -258,7 +322,17 @@ export class CrearClientePage {
 
     this.saving.set(true);
     try {
-      const data: RegistroCliente = { ...this.form.getRawValue(), rol: 'CLIENTE' };
+      const { calle, numero, codigoPostal, ciudad, provincia, pais, ...datosCliente } =
+        this.form.getRawValue();
+
+      // Construir la dirección completa
+      const direccion = `${calle}, ${codigoPostal}, ${ciudad}(${provincia}), ${pais}`;
+      const data: RegistroCliente = {
+        ...datosCliente,
+        direccion,
+        rol: 'CLIENTE',
+      };
+
       const client = await firstValueFrom(this.createCliente.execute(data));
       this.createdClient.set(client.numeroCliente);
     } catch (error: unknown) {

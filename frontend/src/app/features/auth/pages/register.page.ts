@@ -61,11 +61,74 @@ import { AuthService } from '../../../core/auth/services/auth.service';
                 <span class="field-error">Usa al menos 6 caracteres.</span>
               }
             </div>
-            <div class="field field-full">
-              <label for="direccion">Dirección</label
-              ><input id="direccion" formControlName="direccion" autocomplete="street-address" />
-              @if (invalid('direccion')) {
-                <span class="field-error">Este campo es obligatorio.</span>
+            <div class="form-field form-field-wide">
+              <label for="client-street">Calle</label>
+              <input
+                id="client-street"
+                formControlName="calle"
+                autocomplete="address-line1"
+                placeholder="Ej. Calle Pepito, 24"
+              />
+              @if (invalid('calle')) {
+                <span class="field-error">La calle es obligatoria.</span>
+              }
+            </div>
+            <div class="form-field">
+              <label for="client-number">Número</label>
+              <input id="client-number" formControlName="numero" placeholder="Ej. 24" />
+              @if (invalid('numero')) {
+                <span class="field-error">El número es obligatorio.</span>
+              }
+            </div>
+            <div class="form-field">
+              <label for="client-postal-code">Código Postal</label>
+              <input
+                id="client-postal-code"
+                formControlName="codigoPostal"
+                autocomplete="postal-code"
+                placeholder="Ej. 20345"
+              />
+              @if (invalid('codigoPostal')) {
+                <span class="field-error">El código postal es obligatorio.</span>
+              }
+            </div>
+
+            <div class="form-field">
+              <label for="client-city">Ciudad</label>
+              <input
+                id="client-city"
+                formControlName="ciudad"
+                autocomplete="address-level2"
+                placeholder="Ej. Madrid"
+              />
+              @if (invalid('ciudad')) {
+                <span class="field-error">La ciudad es obligatoria.</span>
+              }
+            </div>
+
+            <div class="form-field">
+              <label for="client-province">Provincia</label>
+              <input
+                id="client-province"
+                formControlName="provincia"
+                autocomplete="address-level1"
+                placeholder="Ej. Madrid"
+              />
+              @if (invalid('provincia')) {
+                <span class="field-error">La provincia es obligatoria.</span>
+              }
+            </div>
+
+            <div class="form-field">
+              <label for="client-country">País</label>
+              <input
+                id="client-country"
+                formControlName="pais"
+                autocomplete="country-name"
+                placeholder="Ej. España"
+              />
+              @if (invalid('pais')) {
+                <span class="field-error">El país es obligatorio.</span>
               }
             </div>
             <div class="field">
@@ -113,7 +176,12 @@ export class RegisterPage {
     password: ['', [Validators.required, Validators.minLength(6)]],
     nombre: ['', Validators.required],
     apellidos: ['', Validators.required],
-    direccion: ['', Validators.required],
+    calle: ['', Validators.required],
+    numero: ['', Validators.required],
+    codigoPostal: ['', Validators.required],
+    ciudad: ['', Validators.required],
+    provincia: ['', Validators.required],
+    pais: ['', Validators.required],
     fechaNacimiento: ['', Validators.required],
     telefono: ['', [Validators.required, Validators.pattern(/^[+0-9()\s.-]{6,}$/)]],
     telefonoEmpresa: ['', Validators.pattern(/^[+0-9()\s.-]{6,}$/)],
@@ -133,7 +201,14 @@ export class RegisterPage {
     }
     this.loading.set(true);
     try {
-      await firstValueFrom(this.auth.register(this.form.getRawValue()));
+      const { calle, numero, codigoPostal, ciudad, provincia, pais, ...datosCliente } =
+        this.form.getRawValue();
+      const direccion = `${calle}, ${codigoPostal}, ${ciudad}(${provincia}), ${pais}`;
+      const data = {
+        ...datosCliente,
+        direccion,
+      };
+      await firstValueFrom(this.auth.register(data));
       this.success.set(true);
       this.form.reset();
     } catch (error: unknown) {

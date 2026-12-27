@@ -6,6 +6,7 @@ import { AuthService } from '../../../core/auth/services/auth.service';
 import { SessionService } from '../../../core/auth/services/session.service';
 import { Operacion } from '../../../domain/entities/operacion';
 import { Estado } from '../../../domain/enums/estado';
+import { EstadoOperacion } from '../../../domain/enums/estadoOperacion';
 import { UserRole } from '../../../domain/enums/user-role';
 import { DataTableComponent } from '../../../shared/components/data-table/data-table.component';
 import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-layout/workspace-layout.component';
@@ -78,19 +79,19 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
           <section class="operation-summary" aria-label="Resumen de operaciones">
             <article>
               <span>Pendientes</span>
-              <strong>{{ countByState(Estado.PENDIENTE) }}</strong>
+              <strong>{{ countByState(EstadoOperacion.PENDIENTE) }}</strong>
             </article>
             <article>
               <span>En proceso</span>
-              <strong>{{ countByState(Estado.EN_PROCESO) }}</strong>
+              <strong>{{ countByState(EstadoOperacion.EN_PROCESO) }}</strong>
             </article>
             <article>
               <span>Finalizados</span>
-              <strong>{{ countByState(Estado.FINALIZADO) }}</strong>
+              <strong>{{ countByState(EstadoOperacion.FINALIZADO) }}</strong>
             </article>
             <article>
               <span>Cancelados</span>
-              <strong>{{ countByState(Estado.CANCELADO) }}</strong>
+              <strong>{{ countByState(EstadoOperacion.CANCELADO) }}</strong>
             </article>
           </section>
 
@@ -155,12 +156,10 @@ import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-l
                       <td>
                         <span
                           class="status-badge"
-                          [class.status-pending]="operation.estado === Estado.PENDIENTE"
-                          [class.status-progress]="operation.estado === Estado.EN_PROCESO"
-                          [class.status-completed]="operation.estado === Estado.FINALIZADO"
-                          [class.status-repaired]="operation.estado === Estado.REPARADO"
-                          [class.status-delivered]="operation.estado === Estado.ENTREGADO"
-                          [class.status-cancelled]="operation.estado === Estado.CANCELADO"
+                          [class.status-pending]="operation.estado === EstadoOperacion.PENDIENTE"
+                          [class.status-progress]="operation.estado === EstadoOperacion.EN_PROCESO"
+                          [class.status-completed]="operation.estado === EstadoOperacion.FINALIZADO"
+                          [class.status-cancelled]="operation.estado === EstadoOperacion.CANCELADO"
                         >
                           {{ stateLabel(operation.estado) }}
                         </span>
@@ -238,7 +237,7 @@ export class OperacionesPage implements OnInit {
   readonly error = signal('');
   readonly searchQuery = signal('');
   readonly logoutLoading = signal(false);
-  readonly Estado = Estado;
+  readonly EstadoOperacion = EstadoOperacion;
   readonly Math = Math;
   readonly currentPage = signal(0);
   readonly pageSize = 4;
@@ -293,18 +292,16 @@ export class OperacionesPage implements OnInit {
     return this.filteredOperations.slice(this.startIndex, this.startIndex + this.pageSize);
   }
 
-  countByState(state: Estado): number {
+  countByState(state: EstadoOperacion): number {
     return this.operations().filter((operation) => operation.estado === state).length;
   }
 
-  stateLabel(state: Estado): string {
-    const labels: Record<Estado, string> = {
-      [Estado.PENDIENTE]: 'Pendiente',
-      [Estado.EN_PROCESO]: 'En curso',
-      [Estado.FINALIZADO]: 'Finalizada',
-      [Estado.REPARADO]: 'Reparada',
-      [Estado.ENTREGADO]: 'Entregada',
-      [Estado.CANCELADO]: 'Cancelada',
+  stateLabel(state: EstadoOperacion): string {
+    const labels: Record<EstadoOperacion, string> = {
+      [EstadoOperacion.PENDIENTE]: 'Pendiente',
+      [EstadoOperacion.EN_PROCESO]: 'En curso',
+      [EstadoOperacion.FINALIZADO]: 'Finalizada',
+      [EstadoOperacion.CANCELADO]: 'Cancelada',
     };
     return labels[state] ?? String(state);
   }

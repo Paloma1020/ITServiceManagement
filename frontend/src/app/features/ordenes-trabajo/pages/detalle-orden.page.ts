@@ -10,6 +10,7 @@ import { Dispositivo } from '../../../domain/entities/dispositivo';
 import { Empleado } from '../../../domain/entities/empleado';
 import { Operacion } from '../../../domain/entities/operacion';
 import { Estado } from '../../../domain/enums/estado';
+import { EstadoOperacion } from '../../../domain/enums/estadoOperacion';
 import { GetOrdenTrabajoUseCase } from '../../../application/use-cases/ordenes-trabajo/get-orden-trabajo.use-case';
 import { UpdateOrdenTrabajoUseCase } from '../../../application/use-cases/ordenes-trabajo/update-orden-trabajo.use-case';
 import { UpdateEstadoOrdenTrabajoUseCase } from '../../../application/use-cases/ordenes-trabajo/update-estado-orden-trabajo.use-case';
@@ -888,6 +889,7 @@ export class DetalleOrdenPage implements OnInit {
   readonly orderId = signal<number | null>(null);
   readonly deviceId = signal<number | null>(null);
   readonly Estado = Estado;
+  readonly EstadoOperacion = EstadoOperacion;
   readonly operations = signal<Operacion[]>([]);
   readonly employees = signal<Empleado[]>([]);
   readonly estadoControl = this.fb.nonNullable.control(Estado.PENDIENTE);
@@ -910,7 +912,7 @@ export class DetalleOrdenPage implements OnInit {
     }),
     operacion: this.fb.nonNullable.group({
       descripcion: ['', Validators.required],
-      estado: [Estado.PENDIENTE],
+      estado: [EstadoOperacion.PENDIENTE],
       empleadoId: this.fb.control<number | null>(null, [Validators.required, Validators.min(1)]),
     }),
   });
@@ -1176,7 +1178,7 @@ export class DetalleOrdenPage implements OnInit {
     this.editingOperation.set(null);
     this.form.controls.operacion.setValue({
       descripcion: '',
-      estado: Estado.PENDIENTE,
+      estado: EstadoOperacion.PENDIENTE,
       empleadoId: null,
     });
     this.form.controls.operacion.enable();
@@ -1185,7 +1187,7 @@ export class DetalleOrdenPage implements OnInit {
   cancelarNuevaOperacion(): void {
     this.form.controls.operacion.reset({
       descripcion: '',
-      estado: Estado.PENDIENTE,
+      estado: EstadoOperacion.PENDIENTE,
       empleadoId: null,
     });
     this.form.controls.operacion.disable();
@@ -1229,7 +1231,7 @@ export class DetalleOrdenPage implements OnInit {
       const stateSyncError = await this.syncOrderStateWithOperations();
       this.form.controls.operacion.reset({
         descripcion: '',
-        estado: Estado.PENDIENTE,
+        estado: EstadoOperacion.PENDIENTE,
         empleadoId: null,
       });
       this.form.controls.operacion.disable();
@@ -1486,10 +1488,12 @@ export class DetalleOrdenPage implements OnInit {
     }
 
     const operations = this.operations();
-    const nextState = operations.some((operation) => operation.estado === Estado.EN_PROCESO)
+    const nextState = operations.some(
+      (operation) => operation.estado === EstadoOperacion.EN_PROCESO,
+    )
       ? Estado.EN_PROCESO
       : operations.length > 0 &&
-          operations.every((operation) => operation.estado === Estado.FINALIZADO)
+          operations.every((operation) => operation.estado === EstadoOperacion.FINALIZADO)
         ? Estado.FINALIZADO
         : null;
 

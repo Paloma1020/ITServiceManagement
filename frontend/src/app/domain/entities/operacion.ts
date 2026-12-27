@@ -1,4 +1,4 @@
-import { Estado } from '../enums/estado';
+import { EstadoOperacion } from '../enums/estadoOperacion';
 
 export interface Operacion {
   id?: number;
@@ -9,7 +9,7 @@ export interface Operacion {
   empleadoId: number;
   numeroEmpleado: string;
   nombreEmpleado: string;
-  estado: Estado;
+  estado: EstadoOperacion;
   ordenTrabajoId: number;
   numeroOrden: string;
 }

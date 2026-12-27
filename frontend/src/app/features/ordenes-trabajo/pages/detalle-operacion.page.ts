@@ -3,16 +3,16 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { GetOperacionUseCase } from '../../../application/use-cases/operaciones/get-operacion.use-case';
-import { Operacion } from '../../../domain/entities/operacion';
 import { SessionService } from '../../../core/auth/services/session.service';
 import { UserRole } from '../../../domain/enums/user-role';
+import { EstadoOperacion } from '../../../domain/enums/estadoOperacion';
 import { Estado } from '../../../domain/enums/estado';
 import { UpdateOperacionEstadoUseCase } from '../../../application/use-cases/operaciones/update-operacion-estado.use-case';
 import { GetOrdenTrabajoUseCase } from '../../../application/use-cases/ordenes-trabajo/get-orden-trabajo.use-case';
 import { UpdateEstadoOrdenTrabajoUseCase } from '../../../application/use-cases/ordenes-trabajo/update-estado-orden-trabajo.use-case';
 import { WorkspaceLayoutComponent } from '../../../shared/components/workspace-layout/workspace-layout.component';
-import { GetDispositivoUseCase } from '../../../application/use-cases/dispositivos/get-dispositivo.use-case';
 import { DispositivoDetalle } from '../../../domain/entities/dispositivo-detalle';
+import { OperacionDetalle } from '../../../domain/entities/operacion-detalle';
 
 @Component({
   standalone: true,
@@ -56,7 +56,7 @@ import { DispositivoDetalle } from '../../../domain/entities/dispositivo-detalle
             <header class="report-section-header">
               <div>
                 <h2>Operación {{ item.numeroOperacion }}</h2>
-                <p>Identificador #{{ item.id ?? operationId ?? '—' }}</p>
+                <p>Identificador #{{ item.idOperacion ?? operationId ?? '—' }}</p>
               </div>
               <label class="operation-status-field">
                 <span class="report-label">Estado actual</span>
@@ -90,6 +90,7 @@ import { DispositivoDetalle } from '../../../domain/entities/dispositivo-detalle
             }
 
             <div class="report-grid">
+              <!-- Empleado asignado -->
               <section class="report-field">
                 <span class="report-label">Empleado asignado</span>
                 <strong class="report-value">
@@ -97,16 +98,16 @@ import { DispositivoDetalle } from '../../../domain/entities/dispositivo-detalle
                 </strong>
               </section>
 
+              <!-- Orden de trabajo -->
               <section class="report-field">
                 <span class="report-label">Orden de trabajo</span>
                 <strong class="report-value">
                   <a [routerLink]="['/ordenes-trabajo', item.ordenTrabajoId]">
                     {{ item.numeroOrden }}
                   </a>
-                  · ID {{ item.ordenTrabajoId }}
                 </strong>
               </section>
-
+              <!-- Fechas -->
               <section class="report-field">
                 <span class="report-label">Fecha de creación</span>
                 <strong class="report-value">
@@ -120,10 +121,55 @@ import { DispositivoDetalle } from '../../../domain/entities/dispositivo-detalle
                   {{ item.dateUpdate ? (item.dateUpdate | date: 'dd/MM/yyyy HH:mm') : '—' }}
                 </strong>
               </section>
-
+              <!-- Descripción de la operación -->
               <section class="report-field report-field-wide">
                 <span class="report-label">Descripción</span>
-                <strong class="report-value report-value-description">{{ item.descripcion }}</strong>
+                <strong class="report-value report-value-description">
+                  {{ item.descripcion }}
+                </strong>
+              </section>
+
+              <!-- Dispositivo -->
+              <section class="report-field">
+                <span class="report-label">Dispositivo</span>
+                <strong class="report-value">
+                  {{ item.numeroDispositivo }}
+                </strong>
+              </section>
+
+              <section class="report-field">
+                <span class="report-label">Tipo de dispositivo</span>
+                <strong class="report-value">
+                  {{ item.tipo || '—' }}
+                </strong>
+              </section>
+
+              <section class="report-field">
+                <span class="report-label">Marca</span>
+                <strong class="report-value">
+                  {{ item.marca || '—' }}
+                </strong>
+              </section>
+
+              <section class="report-field">
+                <span class="report-label">Modelo</span>
+                <strong class="report-value">
+                  {{ item.modelo || '—' }}
+                </strong>
+              </section>
+
+              <section class="report-field">
+                <span class="report-label">Número de serie</span>
+                <strong class="report-value">
+                  {{ item.numSerie || '—' }}
+                </strong>
+              </section>
+
+              <section class="report-field report-field-wide">
+                <span class="report-label">Descripción del dispositivo</span>
+                <strong class="report-value report-value-description">
+                  {{ item.descriDispo || '—' }}
+                </strong>
               </section>
             </div>
           </article>
@@ -651,30 +697,29 @@ export class DetalleOperacionPage implements OnInit {
   private readonly getOrder = inject(GetOrdenTrabajoUseCase);
   private readonly updateOrderState = inject(UpdateEstadoOrdenTrabajoUseCase);
   private readonly session = inject(SessionService);
-  private readonly listDevices = inject(GetDispositivoUseCase);
   readonly devices = signal<DispositivoDetalle[]>([]);
-  readonly operation = signal<Operacion | null>(null);
+  readonly operation = signal<OperacionDetalle | null>(null);
   readonly loading = signal(false);
   readonly error = signal('');
   readonly success = signal('');
   readonly orderStateSyncWarning = signal('');
   readonly savingState = signal(false);
-  readonly states = Object.values(Estado);
-  readonly selectedState = signal(Estado.PENDIENTE);
+  readonly states = Object.values(EstadoOperacion);
+  readonly selectedState = signal(EstadoOperacion.PENDIENTE);
 
   get dashboardRoute(): string[] {
     return this.session.role() === UserRole.ADMIN ? ['/admin/dashboard'] : ['/employee/dashboard'];
   }
 
-  stateLabel(state: Operacion['estado']): string {
+  stateLabel(state: OperacionDetalle['estado']): string {
     switch (state) {
       case 'PENDIENTE':
         return 'Pendiente';
       case 'EN_PROCESO':
         return 'En proceso';
-      case Estado.FINALIZADO:
+      case EstadoOperacion.FINALIZADO:
         return 'Finalizada';
-      case Estado.CANCELADO:
+      case EstadoOperacion.CANCELADO:
         return 'Cancelada';
       default:
         return 'Desconocido';
@@ -693,7 +738,7 @@ export class DetalleOperacionPage implements OnInit {
   }
 
   onStateChange(event: Event): void {
-    this.selectedState.set((event.target as HTMLSelectElement).value as Estado);
+    this.selectedState.set((event.target as HTMLSelectElement).value as EstadoOperacion);
   }
 
   cancelStateChange(): void {
@@ -728,33 +773,42 @@ export class DetalleOperacionPage implements OnInit {
     }
   }
 
-  private async syncOrderStateWithOperations(updatedOperation: Operacion): Promise<string | null> {
+  private async syncOrderStateWithOperations(
+    updatedOperation: OperacionDetalle,
+  ): Promise<string | null> {
     const orderId = updatedOperation.ordenTrabajoId;
+
     if (!Number.isSafeInteger(orderId) || orderId <= 0) {
       return 'La operación se guardó, pero no se pudo sincronizar la orden: falta un ID de orden válido.';
     }
 
     try {
       const order = await firstValueFrom(this.getOrder.execute(orderId));
+
       const operationIncluded = order.operaciones.some(
         (operation) =>
-          operation.id === updatedOperation.id ||
+          operation.id === updatedOperation.idOperacion ||
           operation.numeroOperacion === updatedOperation.numeroOperacion,
       );
+
       if (!operationIncluded) {
         return 'La operación se guardó, pero la orden no devolvió su lista actualizada de operaciones.';
       }
 
       const operations = order.operaciones.map((operation) =>
-        operation.id === updatedOperation.id ||
+        operation.id === updatedOperation.idOperacion ||
         operation.numeroOperacion === updatedOperation.numeroOperacion
           ? updatedOperation
           : operation,
       );
-      const nextState = operations.some((operation) => operation.estado === Estado.EN_PROCESO)
+
+      // El estado de la orden siempre es Estado.
+      const nextState: Estado | null = operations.some(
+        (operation) => operation.estado === EstadoOperacion.EN_PROCESO,
+      )
         ? Estado.EN_PROCESO
         : operations.length > 0 &&
-            operations.every((operation) => operation.estado === Estado.FINALIZADO)
+            operations.every((operation) => operation.estado === EstadoOperacion.FINALIZADO)
           ? Estado.FINALIZADO
           : null;
 
@@ -763,9 +817,11 @@ export class DetalleOperacionPage implements OnInit {
       }
 
       await firstValueFrom(this.updateOrderState.execute(orderId, { estado: nextState }));
+
       return null;
     } catch (error: unknown) {
       const reason = error instanceof Error ? error.message : 'Error del servidor.';
+
       return `La operación se guardó, pero no se pudo actualizar el estado de la orden: ${reason}`;
     }
   }
@@ -781,7 +837,8 @@ export class DetalleOperacionPage implements OnInit {
         throw new Error('El identificador de la operación debe ser un entero positivo.');
       }
       const operation = await firstValueFrom(this.getOperacion.execute(id));
-      const resolvedOperation = operation.id === undefined ? { ...operation, id } : operation;
+      const resolvedOperation =
+        operation.idOperacion === undefined ? { ...operation, id } : operation;
       this.operation.set(resolvedOperation);
       this.selectedState.set(resolvedOperation.estado);
     } catch (error: unknown) {
