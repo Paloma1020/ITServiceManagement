@@ -1,6 +1,7 @@
 package com.paloma.bitcare.operacion.infrastructure.web;
 
 import com.paloma.bitcare.common.enums.ActualizarEstadoDto;
+import com.paloma.bitcare.operacion.application.dto.DetalleOperacionDto;
 import com.paloma.bitcare.operacion.application.dto.OperacionDto;
 import com.paloma.bitcare.operacion.application.OperacionService;
 import jakarta.validation.Valid;
@@ -26,7 +27,7 @@ public class OperacionController {
     }
     @PreAuthorize("hasAnyAuthority('ADMIN', 'EMPLOYEE')")
     @GetMapping("/veroperacion/{id}")
-    public ResponseEntity<OperacionDto> verOperacion(@PathVariable Long id) {
+    public ResponseEntity<DetalleOperacionDto> verOperacion(@PathVariable Long id) {
         return ResponseEntity.ok(operacionService.verOpertacionById(id));
     }
     @PreAuthorize("hasAnyAuthority('ADMIN', 'EMPLOYEE')")

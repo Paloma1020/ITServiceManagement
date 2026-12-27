@@ -7,6 +7,7 @@ import com.paloma.bitcare.common.enums.Estado;
 import com.paloma.bitcare.empleado.application.port.EmpleadoRepositoryPort;
 import com.paloma.bitcare.empleado.domain.model.Empleado;
 import com.paloma.bitcare.empleado.infrastructure.persistence.EmpleadoRepository;
+import com.paloma.bitcare.operacion.application.dto.DetalleOperacionDto;
 import com.paloma.bitcare.operacion.application.dto.OperacionDto;
 import com.paloma.bitcare.common.exception.NotFoundException;
 import com.paloma.bitcare.operacion.application.mapper.OperacionMapper;
@@ -39,9 +40,9 @@ public class OperacionService {
                 .collect(Collectors.toList());
     }
     // Ver operaciones por id
-    public OperacionDto verOpertacionById(Long id){
+    public DetalleOperacionDto verOpertacionById(Long id){
         Operacion operacion = operacionRepositoryPort.findById(id).orElseThrow(() -> new NotFoundException("Operación no encontrada"));
-        return OperacionMapper.convertDTO(operacion);
+        return OperacionMapper.convertDetalleDispositivoDTO(operacion);
     }
 
     // Actualizar estado operacion
